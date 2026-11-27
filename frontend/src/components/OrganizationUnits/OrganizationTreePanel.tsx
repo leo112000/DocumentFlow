@@ -9,6 +9,7 @@ import {
   FolderAddOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
+import { L, Lf } from '@/lib/abpUtility';
 import type { OrganizationUnitDto } from '@/services/organizationUnitService';
 import { useOrganizationUnitStore } from '@/stores/useOrganizationUnitStore';
 
@@ -57,12 +58,12 @@ export const OrganizationTreePanel: React.FC<OrganizationTreePanelProps> = ({
 
   return (
     <Card
-      className="h-full rounded-xl border-slate-200 shadow-sm"
+      className="h-full border-[#E5E5E0]"
       loading={loadingTree && units.length === 0}
       title={
         <Space>
-          <ApartmentOutlined className="text-indigo-600" />
-          <span>Organization Tree</span>
+          <ApartmentOutlined className="text-[#0F5C5C]" />
+          <span>{L('OrganizationTree')}</span>
         </Space>
       }
       extra={
@@ -72,26 +73,25 @@ export const OrganizationTreePanel: React.FC<OrganizationTreePanelProps> = ({
             size="small"
             icon={<PlusOutlined />}
             onClick={() => onAddUnit(null)}
-            className="!bg-indigo-600"
           >
-            Add Root
+            {L('AddRoot')}
           </Button>
         )
       }
     >
       <Input.Search
         allowClear
-        placeholder="Filter departments..."
+        placeholder={L('FilterDepartments')}
         value={treeSearch}
         onChange={(e) => setTreeSearch(e.target.value)}
         className="mb-3"
       />
 
       {treeData.length === 0 ? (
-        <Empty description="No departments yet" image={Empty.PRESENTED_IMAGE_SIMPLE}>
+        <Empty description={L('NoDepartmentsYet')} image={Empty.PRESENTED_IMAGE_SIMPLE}>
           {canManageTree && (
             <Button type="primary" onClick={() => onAddUnit(null)}>
-              Create Root Department
+              {L('CreateRootDepartment')}
             </Button>
           )}
         </Empty>
@@ -113,12 +113,12 @@ export const OrganizationTreePanel: React.FC<OrganizationTreePanelProps> = ({
             return (
               <div className="group flex items-center justify-between py-0.5 pr-1">
                 <div className="flex items-center gap-2 truncate">
-                  <span className="truncate font-medium text-slate-700">{unit.displayName}</span>
+                  <span className="truncate font-medium text-[#1C1917]">{unit.displayName}</span>
                   <Badge
                     count={unit.memberCount}
                     showZero
-                    color="#e0e7ff"
-                    style={{ color: '#4338ca', fontSize: 11, boxShadow: 'none' }}
+                    color="#E6F2F2"
+                    style={{ color: '#0F5C5C', fontSize: 11, boxShadow: 'none' }}
                   />
                 </div>
 
@@ -127,7 +127,7 @@ export const OrganizationTreePanel: React.FC<OrganizationTreePanelProps> = ({
                     className="hidden items-center gap-0.5 group-hover:flex"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Tooltip title="Add child unit">
+                    <Tooltip title={L('AddChildUnit')}>
                       <Button
                         type="text"
                         size="small"
@@ -135,7 +135,7 @@ export const OrganizationTreePanel: React.FC<OrganizationTreePanelProps> = ({
                         onClick={() => onAddUnit(unit.id)}
                       />
                     </Tooltip>
-                    <Tooltip title="Edit">
+                    <Tooltip title={L('Edit')}>
                       <Button
                         type="text"
                         size="small"
@@ -143,7 +143,7 @@ export const OrganizationTreePanel: React.FC<OrganizationTreePanelProps> = ({
                         onClick={() => onEditUnit(unit)}
                       />
                     </Tooltip>
-                    <Tooltip title="Move">
+                    <Tooltip title={L('Move')}>
                       <Button
                         type="text"
                         size="small"
@@ -152,12 +152,13 @@ export const OrganizationTreePanel: React.FC<OrganizationTreePanelProps> = ({
                       />
                     </Tooltip>
                     <Popconfirm
-                      title={`Delete "${unit.displayName}" and all sub-units?`}
+                      title={Lf('DeleteUnitConfirm', unit.displayName)}
                       onConfirm={async () => {
                         await deleteUnit(unit.id);
-                        message.success('Department deleted');
+                        message.success(L('DepartmentDeleted'));
                       }}
-                      okText="Delete"
+                      okText={L('Delete')}
+                      cancelText={L('Cancel')}
                       okButtonProps={{ danger: true }}
                     >
                       <Button type="text" size="small" danger icon={<DeleteOutlined />} />

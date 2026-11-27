@@ -3,6 +3,7 @@ import { Button, Input, Popconfirm, Table, Tag, message } from 'antd';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import AddUnitItemsModal from '@/components/OrganizationUnits/AddUnitItemsModal';
+import { L, Lf } from '@/lib/abpUtility';
 import {
   type OrganizationUnitDto,
   type OrganizationUnitRoleListDto,
@@ -53,13 +54,13 @@ export const UnitRolesTab: React.FC<UnitRolesTabProps> = ({ unit, canManageRoles
 
   const columns: ColumnsType<OrganizationUnitRoleListDto> = [
     {
-      title: 'Display Name',
+      title: L('DisplayName'),
       dataIndex: 'displayName',
       key: 'displayName',
-      render: (t) => <span className="font-medium text-slate-800">{t}</span>,
+      render: (t) => <span className="font-medium text-[#1C1917]">{t}</span>,
     },
     {
-      title: 'Role Name',
+      title: L('RoleName'),
       dataIndex: 'name',
       key: 'name',
       render: (t) => <Tag>{t}</Tag>,
@@ -67,19 +68,20 @@ export const UnitRolesTab: React.FC<UnitRolesTabProps> = ({ unit, canManageRoles
     ...(canManageRoles
       ? [
           {
-            title: 'Actions',
+            title: L('Actions'),
             key: 'actions',
             width: 90,
             align: 'right' as const,
             render: (_: any, r: OrganizationUnitRoleListDto) => (
               <Popconfirm
-                title={`Remove role ${r.displayName}?`}
+                title={Lf('RemoveRoleConfirm', r.displayName)}
                 onConfirm={async () => {
                   await removeOuRole(unit.id, r.id);
-                  message.success('Role removed');
+                  message.success(L('RoleRemoved'));
                   loadData();
                 }}
-                okText="Remove"
+                okText={L('Delete')}
+                cancelText={L('Cancel')}
                 okButtonProps={{ danger: true }}
               >
                 <Button type="text" size="small" danger icon={<DeleteOutlined />} />
@@ -95,7 +97,7 @@ export const UnitRolesTab: React.FC<UnitRolesTabProps> = ({ unit, canManageRoles
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Input.Search
           allowClear
-          placeholder="Search roles..."
+          placeholder={L('SearchRoles')}
           onSearch={(v) => {
             setPage(1);
             setKeyword(v);
@@ -106,10 +108,9 @@ export const UnitRolesTab: React.FC<UnitRolesTabProps> = ({ unit, canManageRoles
           <Button
             type="primary"
             icon={<PlusOutlined />}
-            className="!bg-indigo-600"
             onClick={() => setAddOpen(true)}
           >
-            Add Roles
+            {L('AddRoles')}
           </Button>
         )}
       </div>
@@ -130,13 +131,13 @@ export const UnitRolesTab: React.FC<UnitRolesTabProps> = ({ unit, canManageRoles
 
       <AddUnitItemsModal
         open={addOpen}
-        title={`Add Roles to ${unit.displayName}`}
-        searchPlaceholder="Filter roles..."
-        emptyText="No available roles"
+        title={Lf('AddRolesToUnit', unit.displayName)}
+        searchPlaceholder={L('FilterRolesPlaceholder')}
+        emptyText={L('NoAvailableRoles')}
         onFetchCandidates={fetchCandidates}
         onSubmit={async (roleIds) => {
           await addOuRoles(unit.id, roleIds);
-          message.success('Roles added');
+          message.success(L('RolesAdded'));
           loadData();
         }}
         onClose={() => setAddOpen(false)}

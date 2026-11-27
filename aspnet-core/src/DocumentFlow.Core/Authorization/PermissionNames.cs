@@ -25,4 +25,7 @@ public static class PermissionNames
     public const string DocumentFlow_Documents_Create = "DocumentFlow.Documents.Create";
     public const string DocumentFlow_Documents_ViewDepartment = "DocumentFlow.Documents.ViewDepartment";
     public const string DocumentFlow_Documents_ViewAll = "DocumentFlow.Documents.ViewAll";
+
+    public const string Pages_AuditLogs = "Pages.AuditLogs";
+    public const string Pages_Settings = "Pages.Settings";
 }

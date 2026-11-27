@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Checkbox, Empty, Input, Modal } from 'antd';
+import { L, Lf } from '@/lib/abpUtility';
 import type { NameValueDto } from '@/services/organizationUnitService';
 
 interface AddUnitItemsModalProps {
@@ -58,7 +59,8 @@ export const AddUnitItemsModal: React.FC<AddUnitItemsModalProps> = ({
       onCancel={onClose}
       confirmLoading={saving}
       destroyOnClose
-      okText={`Add (${selectedIds.length})`}
+      okText={Lf('AddSelectedCount', selectedIds.length)}
+      cancelText={L('Cancel')}
       okButtonProps={{ disabled: selectedIds.length === 0 }}
       onOk={handleOk}
     >

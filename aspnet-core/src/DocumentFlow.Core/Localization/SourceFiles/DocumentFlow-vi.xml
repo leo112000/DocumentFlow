@@ -27,6 +27,77 @@
     <text name="RemoveAvatar" value="Xóa ảnh" />
     <text name="AvatarHint" value="JPG/PNG/WebP, tự động thu gọn 160×160" />
     <text name="InvalidAvatarFormat" value="Vui lòng chọn tệp ảnh hợp lệ (JPG/PNG/WebP)" />
+    <text name="AuditLogs" value="Nhật ký hệ thống" />
+    <text name="SystemSettings" value="Cấu hình hệ thống" />
+    <text name="ServiceName" value="Dịch vụ" />
+    <text name="MethodName" value="Phương thức" />
+    <text name="ExecutionTime" value="Thời điểm" />
+    <text name="DurationMs" value="Thời lượng (ms)" />
+    <text name="ClientIp" value="IP" />
+    <text name="AllLogs" value="Tất cả" />
+    <text name="ExceptionOnly" value="Chỉ lỗi" />
+    <text name="SuccessOnly" value="Chỉ thành công" />
+    <text name="Parameters" value="Tham số" />
+    <text name="ExceptionDetail" value="Chi tiết lỗi" />
+    <text name="BrowserInfo" value="Trình duyệt" />
+    <text name="DocumentPrefixSetting" value="Tiền tố mã hồ sơ mặc định" />
+    <text name="MaxAttachmentSizeMbSetting" value="Dung lượng tối đa file đính kèm (MB)" />
+    <text name="EnableRealtimeNotifSetting" value="Bật thông báo real-time" />
+    <text name="AppNameSetting" value="Tên ứng dụng" />
+    <text name="AppLogoSetting" value="Logo ứng dụng" />
+    <text name="UploadLogo" value="Tải logo lên" />
+    <text name="RemoveLogo" value="Xóa logo" />
+    <text name="LogoHint" value="PNG/JPG/WebP, tự động thu gọn 160×160" />
+    <text name="DashboardSubtitle" value="Tổng quan việc cần duyệt và hồ sơ gần đây" />
+    <text name="ReturnedDocuments" value="Trả lại / Cần sửa" />
+    <text name="RecentPendingTasks" value="Việc cần xử lý mới nhất" />
+    <text name="RecentDocuments" value="Hồ sơ gần đây" />
+    <text name="ViewAll" value="Xem tất cả" />
+    <text name="NoPendingTasks" value="Không có việc nào chờ xử lý" />
+    <text name="CreatedBy" value="Tạo bởi: {0}" />
+    <text name="Hotline" value="Hotline: {0}" />
+    <text name="EnterpriseApproval" value="Phê duyệt doanh nghiệp" />
+    <text name="SelectDepartment" value="Chọn một phòng ban" />
+    <text name="SelectDepartmentHint" value="Chọn phòng ban ở bên trái để xem thành viên và vai trò" />
+    <text name="OrganizationTree" value="Cây phòng ban" />
+    <text name="AddRoot" value="Thêm gốc" />
+    <text name="FilterDepartments" value="Lọc phòng ban..." />
+    <text name="NoDepartmentsYet" value="Chưa có phòng ban nào" />
+    <text name="CreateRootDepartment" value="Tạo phòng ban gốc" />
+    <text name="AddChildUnit" value="Thêm phòng ban con" />
+    <text name="DeleteUnitConfirm" value="Xóa &quot;{0}&quot; và toàn bộ phòng ban con?" />
+    <text name="DepartmentDeleted" value="Đã xóa phòng ban" />
+    <text name="DepartmentUpdated" value="Đã cập nhật phòng ban" />
+    <text name="DepartmentCreated" value="Đã tạo phòng ban" />
+    <text name="EditUnitTitle" value="Chỉnh sửa &quot;{0}&quot;" />
+    <text name="AddChildDepartment" value="Thêm phòng ban con" />
+    <text name="AddRootDepartment" value="Thêm phòng ban gốc" />
+    <text name="DepartmentName" value="Tên phòng ban" />
+    <text name="DepartmentNameRequired" value="Vui lòng nhập tên phòng ban" />
+    <text name="DepartmentNamePlaceholder" value="VD: Phòng Tài Chính - Kế Toán" />
+    <text name="MoveUnitTitle" value="Di chuyển &quot;{0}&quot;" />
+    <text name="DepartmentMoved" value="Đã di chuyển phòng ban" />
+    <text name="SelectNewParentDepartment" value="Chọn phòng ban cha mới:" />
+    <text name="RootTopLevel" value="(Cấp cao nhất — Gốc)" />
+    <text name="MembersCount" value="Thành viên ({0})" />
+    <text name="RolesCount" value="Vai trò ({0})" />
+    <text name="SearchMembers" value="Tìm thành viên..." />
+    <text name="AddMembers" value="Thêm thành viên" />
+    <text name="RemoveMemberConfirm" value="Xóa {0} khỏi phòng ban này?" />
+    <text name="MemberRemoved" value="Đã xóa thành viên" />
+    <text name="AddMembersToUnit" value="Thêm thành viên vào {0}" />
+    <text name="FilterUsersPlaceholder" value="Lọc người dùng..." />
+    <text name="NoAvailableUsers" value="Không có người dùng khả dụng" />
+    <text name="MembersAdded" value="Đã thêm thành viên" />
+    <text name="SearchRoles" value="Tìm vai trò..." />
+    <text name="AddRoles" value="Thêm vai trò" />
+    <text name="RemoveRoleConfirm" value="Gỡ vai trò {0}?" />
+    <text name="RoleRemoved" value="Đã gỡ vai trò" />
+    <text name="AddRolesToUnit" value="Thêm vai trò vào {0}" />
+    <text name="FilterRolesPlaceholder" value="Lọc vai trò..." />
+    <text name="NoAvailableRoles" value="Không có vai trò khả dụng" />
+    <text name="RolesAdded" value="Đã thêm vai trò" />
+    <text name="AddSelectedCount" value="Thêm ({0})" />
     <text name="ManageDelegations" value="Quản lý ủy quyền cá nhân" />
     <text name="ManageAllDelegations" value="Quản lý toàn bộ ủy quyền" />
     <text name="FormIsNotValidMessage" value="Biểu mẫu không hợp lệ. Vui lòng kiểm tra lại." />

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Form, Input, Modal, message } from 'antd';
+import { L, Lf } from '@/lib/abpUtility';
 import type { OrganizationUnitDto } from '@/services/organizationUnitService';
 import { useOrganizationUnitStore } from '@/stores/useOrganizationUnitStore';
 
@@ -30,10 +31,10 @@ export const UnitFormModal: React.FC<UnitFormModalProps> = ({ open, editingUnit,
     try {
       if (editingUnit) {
         await updateUnit({ id: editingUnit.id, displayName: values.displayName });
-        message.success('Department updated');
+        message.success(L('DepartmentUpdated'));
       } else {
         await createUnit({ parentId, displayName: values.displayName });
-        message.success('Department created');
+        message.success(L('DepartmentCreated'));
       }
       onClose();
     } finally {
@@ -45,24 +46,26 @@ export const UnitFormModal: React.FC<UnitFormModalProps> = ({ open, editingUnit,
     <Modal
       title={
         editingUnit
-          ? `Edit "${editingUnit.displayName}"`
+          ? Lf('EditUnitTitle', editingUnit.displayName)
           : parentId
-            ? 'Add Child Department'
-            : 'Add Root Department'
+            ? L('AddChildDepartment')
+            : L('AddRootDepartment')
       }
       open={open}
       onCancel={onClose}
       onOk={handleOk}
+      okText={L('Save')}
+      cancelText={L('Cancel')}
       confirmLoading={saving}
       destroyOnClose
     >
       <Form form={form} layout="vertical" className="mt-2">
         <Form.Item
           name="displayName"
-          label="Department Name"
-          rules={[{ required: true, message: 'Please enter a department name' }]}
+          label={L('DepartmentName')}
+          rules={[{ required: true, message: L('DepartmentNameRequired') }]}
         >
-          <Input placeholder="e.g. Finance Department" autoFocus />
+          <Input placeholder={L('DepartmentNamePlaceholder')} autoFocus />
         </Form.Item>
       </Form>
     </Modal>

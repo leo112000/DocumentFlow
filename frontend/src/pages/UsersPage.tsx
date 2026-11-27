@@ -120,9 +120,6 @@ export const UsersPage: React.FC = () => {
           <Typography.Title level={4} className="!mb-0.5">
             {L('Users') || 'Users'}
           </Typography.Title>
-          <Typography.Text className="text-xs text-slate-500">
-            Manage system accounts, status, and assigned roles
-          </Typography.Text>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Input.Search

@@ -3,7 +3,9 @@ import { Card, Tabs } from 'antd';
 import {
   ApartmentOutlined,
   AppstoreOutlined,
+  HistoryOutlined,
   SafetyCertificateOutlined,
+  SlidersOutlined,
   TeamOutlined,
 } from '@ant-design/icons';
 import { PermissionNames } from '@/lib/appconst';
@@ -12,6 +14,8 @@ import UsersPage from '@/pages/UsersPage';
 import RolesPage from '@/pages/RolesPage';
 import OrganizationUnitsPage from '@/pages/OrganizationUnitsPage';
 import TenantsPage from '@/pages/TenantsPage';
+import AuditLogsPage from '@/pages/AuditLogsPage';
+import SettingsPage from '@/pages/SettingsPage';
 
 export const SystemManagementPage: React.FC = () => {
   const items = [
@@ -61,6 +65,30 @@ export const SystemManagementPage: React.FC = () => {
             </span>
           ),
           children: <TenantsPage />,
+        }
+      : null,
+    isGranted(PermissionNames.Pages_AuditLogs)
+      ? {
+          key: 'audit-logs',
+          label: (
+            <span>
+              <HistoryOutlined className="mr-1.5" />
+              {L('AuditLogs')}
+            </span>
+          ),
+          children: <AuditLogsPage />,
+        }
+      : null,
+    isGranted(PermissionNames.Pages_Settings)
+      ? {
+          key: 'settings',
+          label: (
+            <span>
+              <SlidersOutlined className="mr-1.5" />
+              {L('SystemSettings')}
+            </span>
+          ),
+          children: <SettingsPage />,
         }
       : null,
   ].filter(Boolean) as NonNullable<React.ComponentProps<typeof Tabs>['items']>;

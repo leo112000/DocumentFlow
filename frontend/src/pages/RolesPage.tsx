@@ -85,9 +85,6 @@ export const RolesPage: React.FC = () => {
           <Typography.Title level={4} className="!mb-0.5">
             {L('Roles') || 'Roles'}
           </Typography.Title>
-          <Typography.Text className="text-xs text-slate-500">
-            Configure roles and granular permission assignments
-          </Typography.Text>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Input.Search

@@ -7,7 +7,7 @@ import UnitFormModal from '@/components/OrganizationUnits/UnitFormModal';
 import UnitMembersTab from '@/components/OrganizationUnits/UnitMembersTab';
 import UnitRolesTab from '@/components/OrganizationUnits/UnitRolesTab';
 import { PermissionNames } from '@/lib/appconst';
-import { isGranted } from '@/lib/abpUtility';
+import { isGranted, L, Lf } from '@/lib/abpUtility';
 import type { OrganizationUnitDto } from '@/services/organizationUnitService';
 import { useOrganizationUnitStore } from '@/stores/useOrganizationUnitStore';
 
@@ -43,11 +43,8 @@ export const OrganizationUnitsPage: React.FC = () => {
     <div className="space-y-4">
       <div>
         <Typography.Title level={4} className="!mb-0.5">
-          Organization Units
+          {L('OrganizationUnits')}
         </Typography.Title>
-        <Typography.Text className="text-xs text-slate-500">
-          Manage multi-level department hierarchy, members, and default roles
-        </Typography.Text>
       </div>
 
       <Row gutter={[16, 16]}>
@@ -73,22 +70,22 @@ export const OrganizationUnitsPage: React.FC = () => {
 
         <Col xs={24} lg={15}>
           <Card
-            className="h-full rounded-xl border-slate-200 shadow-sm"
+            className="h-full border-[#E5E5E0]"
             title={
               selectedUnit ? (
                 <Space>
-                  <span className="font-semibold text-slate-800">{selectedUnit.displayName}</span>
-                  <Tag color="indigo" className="rounded-full text-xs">
-                    Code: {selectedUnit.code}
+                  <span className="font-semibold text-[#1C1917]">{selectedUnit.displayName}</span>
+                  <Tag className="tabular-nums rounded-full text-xs">
+                    {selectedUnit.code}
                   </Tag>
                 </Space>
               ) : (
-                'Select a Department'
+                L('SelectDepartment')
               )
             }
           >
             {!selectedUnit ? (
-              <Empty description="Select an organization unit on the left to view members and roles" />
+              <Empty description={L('SelectDepartmentHint')} />
             ) : (
               <Tabs
                 items={[
@@ -97,7 +94,7 @@ export const OrganizationUnitsPage: React.FC = () => {
                     label: (
                       <span>
                         <TeamOutlined className="mr-1.5" />
-                        Members ({selectedUnit.memberCount})
+                        {Lf('MembersCount', selectedUnit.memberCount)}
                       </span>
                     ),
                     children: <UnitMembersTab unit={selectedUnit} canManageMembers={canManageMembers} />,
@@ -107,7 +104,7 @@ export const OrganizationUnitsPage: React.FC = () => {
                     label: (
                       <span>
                         <SafetyCertificateOutlined className="mr-1.5" />
-                        Roles ({selectedUnit.roleCount})
+                        {Lf('RolesCount', selectedUnit.roleCount)}
                       </span>
                     ),
                     children: <UnitRolesTab unit={selectedUnit} canManageRoles={canManageRoles} />,

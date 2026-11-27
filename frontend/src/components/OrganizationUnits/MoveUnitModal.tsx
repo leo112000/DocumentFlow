@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, TreeSelect, Typography, message } from 'antd';
+import { L, Lf } from '@/lib/abpUtility';
 import type { OrganizationUnitDto } from '@/services/organizationUnitService';
 import { useOrganizationUnitStore } from '@/stores/useOrganizationUnitStore';
 
@@ -12,7 +13,7 @@ function buildTreeSelectData(units: OrganizationUnitDto[], excludeId?: number | 
         value: u.id,
         children: build(u.id),
       }));
-  return [{ title: '(Root — Top Level)', value: 0 }, ...build(null)];
+  return [{ title: L('RootTopLevel'), value: 0 }, ...build(null)];
 }
 
 interface MoveUnitModalProps {
@@ -41,7 +42,7 @@ export const MoveUnitModal: React.FC<MoveUnitModalProps> = ({ unit, onClose }) =
         id: unit.id,
         newParentId: newParentId === 0 ? null : newParentId,
       });
-      message.success('Department moved');
+      message.success(L('DepartmentMoved'));
       onClose();
     } finally {
       setSaving(false);
@@ -50,16 +51,18 @@ export const MoveUnitModal: React.FC<MoveUnitModalProps> = ({ unit, onClose }) =
 
   return (
     <Modal
-      title={`Move "${unit?.displayName || ''}"`}
+      title={Lf('MoveUnitTitle', unit?.displayName || '')}
       open={Boolean(unit)}
       onCancel={onClose}
       onOk={handleOk}
+      okText={L('Save')}
+      cancelText={L('Cancel')}
       confirmLoading={saving}
       destroyOnClose
     >
       <div className="mt-2 space-y-2">
-        <Typography.Text className="text-sm text-slate-600">
-          Select new parent department:
+        <Typography.Text className="text-sm text-[#57534E]">
+          {L('SelectNewParentDepartment')}
         </Typography.Text>
         <TreeSelect
           className="w-full"

@@ -26,6 +26,77 @@
     <text name="RemoveAvatar" value="Remove photo" />
     <text name="AvatarHint" value="JPG/PNG/WebP, auto-resized to 160×160" />
     <text name="InvalidAvatarFormat" value="Please select a valid image file (JPG/PNG/WebP)" />
+    <text name="AuditLogs" value="Audit Logs" />
+    <text name="SystemSettings" value="System Settings" />
+    <text name="ServiceName" value="Service" />
+    <text name="MethodName" value="Method" />
+    <text name="ExecutionTime" value="Execution Time" />
+    <text name="DurationMs" value="Duration (ms)" />
+    <text name="ClientIp" value="Client IP" />
+    <text name="AllLogs" value="All logs" />
+    <text name="ExceptionOnly" value="Errors only" />
+    <text name="SuccessOnly" value="Success only" />
+    <text name="Parameters" value="Parameters" />
+    <text name="ExceptionDetail" value="Exception" />
+    <text name="BrowserInfo" value="Browser" />
+    <text name="DocumentPrefixSetting" value="Default document prefix" />
+    <text name="MaxAttachmentSizeMbSetting" value="Max attachment size (MB)" />
+    <text name="EnableRealtimeNotifSetting" value="Enable real-time notifications" />
+    <text name="AppNameSetting" value="Application name" />
+    <text name="AppLogoSetting" value="Application logo" />
+    <text name="UploadLogo" value="Upload logo" />
+    <text name="RemoveLogo" value="Remove logo" />
+    <text name="LogoHint" value="PNG/JPG/WebP, auto-resized to 160×160" />
+    <text name="DashboardSubtitle" value="Overview of your pending approvals and recent documents" />
+    <text name="ReturnedDocuments" value="Returned / Needs Edit" />
+    <text name="RecentPendingTasks" value="Recent Pending Tasks" />
+    <text name="RecentDocuments" value="Recent Documents" />
+    <text name="ViewAll" value="View all" />
+    <text name="NoPendingTasks" value="No pending tasks" />
+    <text name="CreatedBy" value="Created by: {0}" />
+    <text name="Hotline" value="Hotline: {0}" />
+    <text name="EnterpriseApproval" value="Enterprise Approval" />
+    <text name="SelectDepartment" value="Select a Department" />
+    <text name="SelectDepartmentHint" value="Select an organization unit on the left to view members and roles" />
+    <text name="OrganizationTree" value="Organization Tree" />
+    <text name="AddRoot" value="Add Root" />
+    <text name="FilterDepartments" value="Filter departments..." />
+    <text name="NoDepartmentsYet" value="No departments yet" />
+    <text name="CreateRootDepartment" value="Create Root Department" />
+    <text name="AddChildUnit" value="Add child unit" />
+    <text name="DeleteUnitConfirm" value="Delete &quot;{0}&quot; and all sub-units?" />
+    <text name="DepartmentDeleted" value="Department deleted" />
+    <text name="DepartmentUpdated" value="Department updated" />
+    <text name="DepartmentCreated" value="Department created" />
+    <text name="EditUnitTitle" value="Edit &quot;{0}&quot;" />
+    <text name="AddChildDepartment" value="Add Child Department" />
+    <text name="AddRootDepartment" value="Add Root Department" />
+    <text name="DepartmentName" value="Department Name" />
+    <text name="DepartmentNameRequired" value="Please enter a department name" />
+    <text name="DepartmentNamePlaceholder" value="e.g. Finance Department" />
+    <text name="MoveUnitTitle" value="Move &quot;{0}&quot;" />
+    <text name="DepartmentMoved" value="Department moved" />
+    <text name="SelectNewParentDepartment" value="Select new parent department:" />
+    <text name="RootTopLevel" value="(Root — Top Level)" />
+    <text name="MembersCount" value="Members ({0})" />
+    <text name="RolesCount" value="Roles ({0})" />
+    <text name="SearchMembers" value="Search members..." />
+    <text name="AddMembers" value="Add Members" />
+    <text name="RemoveMemberConfirm" value="Remove {0} from this unit?" />
+    <text name="MemberRemoved" value="Member removed" />
+    <text name="AddMembersToUnit" value="Add Members to {0}" />
+    <text name="FilterUsersPlaceholder" value="Filter users..." />
+    <text name="NoAvailableUsers" value="No available users" />
+    <text name="MembersAdded" value="Members added" />
+    <text name="SearchRoles" value="Search roles..." />
+    <text name="AddRoles" value="Add Roles" />
+    <text name="RemoveRoleConfirm" value="Remove role {0}?" />
+    <text name="RoleRemoved" value="Role removed" />
+    <text name="AddRolesToUnit" value="Add Roles to {0}" />
+    <text name="FilterRolesPlaceholder" value="Filter roles..." />
+    <text name="NoAvailableRoles" value="No available roles" />
+    <text name="RolesAdded" value="Roles added" />
+    <text name="AddSelectedCount" value="Add ({0})" />
     <text name="ManageDelegations" value="Manage own delegations" />
     <text name="ManageAllDelegations" value="Manage all delegations" />
     <text name="FormIsNotValidMessage" value="Form is not valid. Please check and fix errors." />

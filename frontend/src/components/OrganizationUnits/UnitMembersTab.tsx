@@ -3,6 +3,7 @@ import { Button, Input, Popconfirm, Table, message } from 'antd';
 import { DeleteOutlined, UserAddOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import AddUnitItemsModal from '@/components/OrganizationUnits/AddUnitItemsModal';
+import { L, Lf } from '@/lib/abpUtility';
 import {
   type OrganizationUnitDto,
   type OrganizationUnitUserListDto,
@@ -53,38 +54,39 @@ export const UnitMembersTab: React.FC<UnitMembersTabProps> = ({ unit, canManageM
 
   const columns: ColumnsType<OrganizationUnitUserListDto> = [
     {
-      title: 'Username',
+      title: L('UserName'),
       dataIndex: 'userName',
       key: 'userName',
-      render: (t) => <span className="font-medium text-slate-800">{t}</span>,
+      render: (t) => <span className="font-medium text-[#1C1917]">{t}</span>,
     },
     {
-      title: 'Full Name',
+      title: L('FullName'),
       key: 'fullName',
       render: (_, r) => `${r.name} ${r.surname}`,
     },
     {
-      title: 'Email',
+      title: L('EmailAddress'),
       dataIndex: 'emailAddress',
       key: 'emailAddress',
-      className: 'text-slate-500',
+      className: 'text-[#57534E]',
     },
     ...(canManageMembers
       ? [
           {
-            title: 'Actions',
+            title: L('Actions'),
             key: 'actions',
             width: 90,
             align: 'right' as const,
             render: (_: any, r: OrganizationUnitUserListDto) => (
               <Popconfirm
-                title={`Remove ${r.userName} from this unit?`}
+                title={Lf('RemoveMemberConfirm', r.userName)}
                 onConfirm={async () => {
                   await removeMember(unit.id, r.id);
-                  message.success('Member removed');
+                  message.success(L('MemberRemoved'));
                   loadData();
                 }}
-                okText="Remove"
+                okText={L('Delete')}
+                cancelText={L('Cancel')}
                 okButtonProps={{ danger: true }}
               >
                 <Button type="text" size="small" danger icon={<DeleteOutlined />} />
@@ -100,7 +102,7 @@ export const UnitMembersTab: React.FC<UnitMembersTabProps> = ({ unit, canManageM
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Input.Search
           allowClear
-          placeholder="Search members..."
+          placeholder={L('SearchMembers')}
           onSearch={(v) => {
             setPage(1);
             setKeyword(v);
@@ -111,10 +113,9 @@ export const UnitMembersTab: React.FC<UnitMembersTabProps> = ({ unit, canManageM
           <Button
             type="primary"
             icon={<UserAddOutlined />}
-            className="!bg-indigo-600"
             onClick={() => setAddOpen(true)}
           >
-            Add Members
+            {L('AddMembers')}
           </Button>
         )}
       </div>
@@ -135,13 +136,13 @@ export const UnitMembersTab: React.FC<UnitMembersTabProps> = ({ unit, canManageM
 
       <AddUnitItemsModal
         open={addOpen}
-        title={`Add Members to ${unit.displayName}`}
-        searchPlaceholder="Filter users..."
-        emptyText="No available users"
+        title={Lf('AddMembersToUnit', unit.displayName)}
+        searchPlaceholder={L('FilterUsersPlaceholder')}
+        emptyText={L('NoAvailableUsers')}
         onFetchCandidates={fetchCandidates}
         onSubmit={async (userIds) => {
           await addMembers(unit.id, userIds);
-          message.success('Members added');
+          message.success(L('MembersAdded'));
           loadData();
         }}
         onClose={() => setAddOpen(false)}

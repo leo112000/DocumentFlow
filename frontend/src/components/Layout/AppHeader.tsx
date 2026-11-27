@@ -1,7 +1,6 @@
 import React from 'react';
-import { Avatar, Badge, Dropdown, Layout, Space, Tag, Typography, type MenuProps } from 'antd';
+import { Avatar, Badge, Dropdown, Layout, Space, Tooltip, Typography, type MenuProps } from 'antd';
 import {
-  GlobalOutlined,
   KeyOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
@@ -38,26 +37,19 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     abp?.localization?.languages?.filter((l: any) => !l.isDisabled) || [];
   const currentLang = abp?.localization?.currentLanguage?.name || 'en';
 
-  const handleChangeLanguage = async (languageName: string) => {
-    await userService.changeLanguage(languageName);
+  const isVietnamese = currentLang.toLowerCase().startsWith('vi');
+  const nextLang = isVietnamese ? 'en' : 'vi';
+
+  const handleToggleLanguage = async () => {
+    await userService.changeLanguage(nextLang);
     abp.utils.setCookieValue(
       'Abp.Localization.CultureName',
-      languageName,
+      nextLang,
       new Date(Date.now() + 5 * 365 * 86400000),
       abp.appPath
     );
     window.location.reload();
   };
-
-  const languageMenu: MenuProps['items'] = languages.map((lang) => ({
-    key: lang.name,
-    label: (
-      <span className={lang.name === currentLang ? 'font-semibold text-[#0F5C5C]' : ''}>
-        {lang.displayName}
-      </span>
-    ),
-    onClick: () => handleChangeLanguage(lang.name),
-  }));
 
   const userMenu: MenuProps['items'] = [
     {
@@ -118,15 +110,32 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         <NotificationBell />
 
         {languages.length > 0 && (
-          <Dropdown menu={{ items: languageMenu }} placement="bottomRight">
+          <Tooltip title={isVietnamese ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}>
             <button
               type="button"
-              className="flex h-8 items-center gap-1.5 rounded-md border border-[#E5E5E0] px-2.5 text-xs font-medium text-[#57534E] transition hover:bg-[#EFEFEB] hover:text-[#1C1917]"
+              onClick={handleToggleLanguage}
+              className="flex h-8 items-center gap-1.5 rounded-md border border-[#E5E5E0] px-2.5 text-xs font-medium text-[#1C1917] transition hover:bg-[#EFEFEB]"
             >
-              <GlobalOutlined className="text-[#A8A29E]" />
-              <span className="uppercase">{currentLang}</span>
+              {isVietnamese ? (
+                <svg viewBox="0 0 24 16" className="h-3.5 w-5 rounded-[2px] border border-[#E5E5E0]" aria-hidden="true">
+                  <rect width="24" height="16" fill="#DA251D" />
+                  <polygon
+                    points="12,3.2 13.35,7.35 17.7,7.35 14.18,9.9 15.52,14.05 12,11.5 8.48,14.05 9.82,9.9 6.3,7.35 10.65,7.35"
+                    fill="#FFFF00"
+                  />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 16" className="h-3.5 w-5 rounded-[2px] border border-[#E5E5E0]" aria-hidden="true">
+                  <rect width="24" height="16" fill="#012169" />
+                  <path d="M0,0 L24,16 M24,0 L0,16" stroke="#FFFFFF" strokeWidth="2.8" />
+                  <path d="M0,0 L24,16 M24,0 L0,16" stroke="#C8102E" strokeWidth="1.4" />
+                  <path d="M12,0 V16 M0,8 H24" stroke="#FFFFFF" strokeWidth="4.4" />
+                  <path d="M12,0 V16 M0,8 H24" stroke="#C8102E" strokeWidth="2.6" />
+                </svg>
+              )}
+              <span className="uppercase">{isVietnamese ? 'VI' : 'EN'}</span>
             </button>
-          </Dropdown>
+          </Tooltip>
         )}
 
         <Dropdown menu={{ items: userMenu }} placement="bottomRight" trigger={['click']}>

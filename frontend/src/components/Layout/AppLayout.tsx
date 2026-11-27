@@ -7,10 +7,11 @@ import {
   DashboardOutlined,
   FileDoneOutlined,
   FileTextOutlined,
+  HistoryOutlined,
   InboxOutlined,
-  InfoCircleOutlined,
   SafetyCertificateOutlined,
   SettingOutlined,
+  SlidersOutlined,
   SwapOutlined,
   TeamOutlined,
 } from '@ant-design/icons';
@@ -18,7 +19,7 @@ import AppHeader from '@/components/Layout/AppHeader';
 import ChangePasswordModal from '@/components/Layout/ChangePasswordModal';
 import ProfileModal from '@/components/Layout/ProfileModal';
 import { PermissionNames } from '@/lib/appconst';
-import { isGranted, L } from '@/lib/abpUtility';
+import { getAbp, isGranted, L, Lf } from '@/lib/abpUtility';
 import { signalRService } from '@/lib/signalrService';
 import { profileService } from '@/services/profileService';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -32,6 +33,26 @@ export const AppLayout: React.FC = () => {
   const [profileOpen, setProfileOpen] = useState(false);
   const [changePassOpen, setChangePassOpen] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [branding, setBranding] = useState<{ appName: string; appLogoUrl: string | null }>(() => {
+    const abp = getAbp();
+    return {
+      appName: abp?.setting?.get?.('DocumentFlow.AppName') || 'DocumentFlow',
+      appLogoUrl: abp?.setting?.get?.('DocumentFlow.AppLogoUrl') || null,
+    };
+  });
+
+  useEffect(() => {
+    const syncBranding = () => {
+      const abp = getAbp();
+      const nextName = abp?.setting?.get?.('DocumentFlow.AppName') || 'DocumentFlow';
+      const nextLogo = abp?.setting?.get?.('DocumentFlow.AppLogoUrl') || null;
+      setBranding({ appName: nextName, appLogoUrl: nextLogo });
+      document.title = `${nextName} — Enterprise Approval & Document System`;
+    };
+    syncBranding();
+    window.addEventListener('df:branding-updated', syncBranding);
+    return () => window.removeEventListener('df:branding-updated', syncBranding);
+  }, []);
   const navigate = useNavigate();
   const location = useLocation();
   const logout = useAuthStore((s) => s.logout);
@@ -42,7 +63,7 @@ export const AppLayout: React.FC = () => {
     profileService
       .getMyProfile()
       .then((p) => setAvatarUrl(p.avatarUrl || null))
-      .catch(() => {});
+      .catch(() => { });
     useNotificationStore.getState().loadNotifications();
     signalRService.start();
     return () => {
@@ -63,6 +84,12 @@ export const AppLayout: React.FC = () => {
     isGranted(PermissionNames.Pages_Tenants)
       ? { key: '/tenants', icon: <AppstoreOutlined />, label: L('Tenants') || 'Tenants' }
       : null,
+    isGranted(PermissionNames.Pages_AuditLogs)
+      ? { key: '/audit-logs', icon: <HistoryOutlined />, label: L('AuditLogs') }
+      : null,
+    isGranted(PermissionNames.Pages_Settings)
+      ? { key: '/settings', icon: <SlidersOutlined />, label: L('SystemSettings') }
+      : null,
   ].filter(Boolean) as MenuProps['items'];
 
   const navItems: MenuProps['items'] = [
@@ -81,13 +108,12 @@ export const AppLayout: React.FC = () => {
       : null,
     systemChildren && systemChildren.length > 0
       ? {
-          key: 'system',
-          icon: <SettingOutlined />,
-          label: L('SystemManagement'),
-          children: systemChildren,
-        }
+        key: 'system',
+        icon: <SettingOutlined />,
+        label: L('SystemManagement'),
+        children: systemChildren,
+      }
       : null,
-    { key: '/about', icon: <InfoCircleOutlined />, label: L('About') || 'About' },
   ].filter(Boolean) as MenuProps['items'];
 
   const findSelectedKey = (): string => {
@@ -105,9 +131,6 @@ export const AppLayout: React.FC = () => {
   };
 
   const selectedKey = findSelectedKey();
-  const isSystemChildActive = ['/users', '/roles', '/organization-units', '/tenants'].some((p) =>
-    location.pathname.startsWith(p)
-  );
 
   return (
     <Layout className="min-h-screen bg-[#F7F7F5]">
@@ -118,30 +141,53 @@ export const AppLayout: React.FC = () => {
         width={240}
         className="border-r border-[#E5E5E0] !bg-[#F2F2EE]"
       >
-        <div
-          onClick={() => navigate('/dashboard')}
-          className="flex h-14 cursor-pointer items-center gap-3 border-b border-[#E5E5E0] px-5"
-        >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#0F5C5C] text-white">
-            <FileDoneOutlined className="text-base" />
+        <div className="flex h-full flex-col">
+          <div
+            onClick={() => navigate('/dashboard')}
+            className="flex h-14 shrink-0 cursor-pointer items-center gap-3 border-b border-[#E5E5E0] px-5"
+          >
+            {branding.appLogoUrl ? (
+              <img
+                src={branding.appLogoUrl}
+                alt={branding.appName}
+                className="h-8 w-8 shrink-0 rounded-md border border-[#E5E5E0] bg-white object-contain p-0.5"
+              />
+            ) : (
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#0F5C5C] text-white">
+                <FileDoneOutlined className="text-base" />
+              </div>
+            )}
+            {!collapsed && (
+              <div className="overflow-hidden">
+                <div className="truncate text-sm font-bold tracking-tight text-[#1C1917]">
+                  {branding.appName}
+                </div>
+                <div className="truncate text-[11px] text-[#57534E]">{L('EnterpriseApproval')}</div>
+              </div>
+            )}
           </div>
-          {!collapsed && (
-            <div className="overflow-hidden">
-              <div className="truncate text-sm font-bold tracking-tight text-[#1C1917]">DocumentFlow</div>
-              <div className="truncate text-[11px] text-[#57534E]">Enterprise Approval</div>
-            </div>
-          )}
-        </div>
 
-        <Menu
-          theme="light"
-          mode="inline"
-          selectedKeys={[String(selectedKey)]}
-          defaultOpenKeys={isSystemChildActive ? ['system'] : []}
-          items={navItems}
-          onClick={({ key }) => navigate(key)}
-          className="!border-none !bg-[#F2F2EE] px-2 py-3 font-medium"
-        />
+          <Menu
+            theme="light"
+            mode="inline"
+            selectedKeys={[String(selectedKey)]}
+            defaultOpenKeys={['system']}
+            items={navItems}
+            onClick={({ key }) => navigate(key)}
+            className="flex-1 overflow-y-auto !border-none !bg-[#F2F2EE] px-2 py-3 font-medium"
+          />
+
+          <div className="shrink-0 border-t border-[#E5E5E0] px-4 py-3 text-[11px] text-[#57534E]">
+            {collapsed ? (
+              <div className="text-center font-medium text-[#1C1917]">leo11</div>
+            ) : (
+              <div className="space-y-0.5 text-center leading-snug">
+                <div className="font-medium text-[#1C1917]">{Lf('CreatedBy', 'leo11')}</div>
+                <div className="tabular-nums text-[#57534E]">{Lf('Hotline', '0965540075')}</div>
+              </div>
+            )}
+          </div>
+        </div>
       </Sider>
 
       <Layout>

@@ -5,7 +5,6 @@ import AppLayout from '@/components/Layout/AppLayout';
 import UserLayout from '@/components/Layout/UserLayout';
 import ProtectedRoute from '@/components/Router/ProtectedRoute';
 import { PermissionNames } from '@/lib/appconst';
-import AboutPage from '@/pages/AboutPage';
 import DashboardPage from '@/pages/DashboardPage';
 import ExceptionPage from '@/pages/ExceptionPage';
 import LoginPage from '@/pages/LoginPage';
@@ -19,6 +18,8 @@ import DelegationsPage from '@/pages/DelegationsPage';
 import DocumentsPage from '@/pages/DocumentsPage';
 import PendingTasksPage from '@/pages/PendingTasksPage';
 import SystemManagementPage from '@/pages/SystemManagementPage';
+import AuditLogsPage from '@/pages/AuditLogsPage';
+import SettingsPage from '@/pages/SettingsPage';
 
 export const App: React.FC = () => {
   return (
@@ -147,7 +148,22 @@ export const App: React.FC = () => {
                 </ProtectedRoute>
               }
             />
-            <Route path="/about" element={<AboutPage />} />
+            <Route
+              path="/audit-logs"
+              element={
+                <ProtectedRoute permission={PermissionNames.Pages_AuditLogs}>
+                  <AuditLogsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <ProtectedRoute permission={PermissionNames.Pages_Settings}>
+                  <SettingsPage />
+                </ProtectedRoute>
+              }
+            />
             <Route path="/exception" element={<ExceptionPage />} />
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="*" element={<Navigate to="/exception?type=404" replace />} />

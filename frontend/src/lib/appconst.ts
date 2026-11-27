@@ -16,6 +16,8 @@ export const PermissionNames = {
   DocumentFlow_Documents_Create: 'DocumentFlow.Documents.Create',
   DocumentFlow_Documents_ViewDepartment: 'DocumentFlow.Documents.ViewDepartment',
   DocumentFlow_Documents_ViewAll: 'DocumentFlow.Documents.ViewAll',
+  Pages_AuditLogs: 'Pages.AuditLogs',
+  Pages_Settings: 'Pages.Settings',
 } as const;
 
 const AppConsts = {

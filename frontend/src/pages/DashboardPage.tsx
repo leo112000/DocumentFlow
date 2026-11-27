@@ -1,97 +1,125 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, Col, Row, Statistic, Tag, Typography } from 'antd';
+import { Button, Card, Col, Empty, Row, Skeleton, Statistic, Table, Typography } from 'antd';
 import {
-  ApartmentOutlined,
-  AppstoreOutlined,
   ArrowRightOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
-  CloseCircleOutlined,
-  FileTextOutlined,
+  EyeOutlined,
   InboxOutlined,
-  SafetyCertificateOutlined,
-  TeamOutlined,
+  PlusOutlined,
+  RollbackOutlined,
 } from '@ant-design/icons';
+import StatusPill, { documentStatusToTone } from '@/components/Common/StatusPill';
+import DocumentDetailModal from '@/components/Documents/DocumentDetailModal';
 import { PermissionNames } from '@/lib/appconst';
 import { isGranted, L } from '@/lib/abpUtility';
-import { documentService, type DashboardStatsDto } from '@/services/documentService';
-import { useRoleStore } from '@/stores/useRoleStore';
-import { useOrganizationUnitStore } from '@/stores/useOrganizationUnitStore';
+import { DocumentStatus, DocumentStatusKey } from '@/lib/enum';
+import {
+  documentService,
+  type DashboardStatsDto,
+  type DocumentDetailDto,
+  type DocumentDto,
+  type PendingTaskDto,
+} from '@/services/documentService';
 import { useSessionStore } from '@/stores/useSessionStore';
-import { useTenantStore } from '@/stores/useTenantStore';
-import { useUserStore } from '@/stores/useUserStore';
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const currentLogin = useSessionStore((s) => s.currentLogin);
-  const { users, fetchUsers } = useUserStore();
-  const { roles, fetchRoles } = useRoleStore();
-  const { units, fetchUnits } = useOrganizationUnitStore();
-  const { tenants, fetchTenants } = useTenantStore();
-  const [docStats, setDocStats] = useState<DashboardStatsDto | null>(null);
+
+  const [loading, setLoading] = useState(false);
+  const [stats, setStats] = useState<DashboardStatsDto | null>(null);
+  const [pendingTasks, setPendingTasks] = useState<PendingTaskDto[]>([]);
+  const [recentDocs, setRecentDocs] = useState<DocumentDto[]>([]);
+  const [detailDoc, setDetailDoc] = useState<DocumentDetailDto | null>(null);
+
+  const hasDocPermission = isGranted(PermissionNames.DocumentFlow_Documents);
+  const canCreateDoc = isGranted(PermissionNames.DocumentFlow_Documents_Create);
 
   useEffect(() => {
-    if (isGranted(PermissionNames.DocumentFlow_Documents)) {
-      documentService
-        .getDashboardStats()
-        .then(setDocStats)
-        .catch(() => {
-          // Non-blocking dashboard stats
-        });
-    }
-    if (isGranted(PermissionNames.Pages_Users)) {
-      fetchUsers({ skipCount: 0, maxResultCount: 1 });
-    }
-    if (isGranted(PermissionNames.Pages_Roles)) {
-      fetchRoles({ skipCount: 0, maxResultCount: 1 });
-    }
-    if (isGranted(PermissionNames.Pages_OrganizationUnits)) {
-      fetchUnits();
-    }
-    if (isGranted(PermissionNames.Pages_Tenants)) {
-      fetchTenants({ skipCount: 0, maxResultCount: 1 });
-    }
-  }, [fetchRoles, fetchTenants, fetchUnits, fetchUsers]);
+    if (!hasDocPermission) return;
+    setLoading(true);
+    Promise.all([
+      documentService.getDashboardStats(),
+      documentService.getMyPendingTasks({ skipCount: 0, maxResultCount: 5 }),
+      documentService.getList({ skipCount: 0, maxResultCount: 5 }),
+    ])
+      .then(([statsRes, tasksRes, docsRes]) => {
+        setStats(statsRes);
+        setPendingTasks(tasksRes.items);
+        setRecentDocs(docsRes.items);
+      })
+      .catch(() => {
+        // Non-blocking dashboard load
+      })
+      .finally(() => setLoading(false));
+  }, [hasDocPermission]);
+
+  const handleOpenDetail = async (documentId: string) => {
+    const detail = await documentService.getDetail(documentId);
+    setDetailDoc(detail);
+  };
+
+  const displayName =
+    [currentLogin?.user?.surname, currentLogin?.user?.name].filter(Boolean).join(' ').trim() ||
+    currentLogin?.user?.userName ||
+    'Admin';
 
   return (
-    <div className="space-y-6">
-      <div className="df-card flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
+    <div className="space-y-4">
+      {/* Tầng 1: Header gọn + 2 nút hành động nhanh */}
+      <div className="df-card flex flex-col justify-between gap-4 px-5 py-4 sm:flex-row sm:items-center">
         <div>
-          <Typography.Title level={3} className="!mb-1 !text-[#1C1917]">
-            Welcome back, {currentLogin?.user?.name || 'Admin'}
+          <Typography.Title level={4} className="!mb-0.5 !text-[#1C1917]">
+            {displayName}
           </Typography.Title>
-          <Typography.Text className="text-sm text-[#57534E]">
-            DocumentFlow — Enterprise Document &amp; Dynamic Approval Workflow Platform
+          <Typography.Text className="text-xs text-[#57534E]">
+            {L('DashboardSubtitle')}
           </Typography.Text>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-[#D1FAE5] bg-[#ECFDF5] px-2.5 py-1 text-xs font-medium text-[#065F46]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
-            System Online
-          </span>
-          {isGranted(PermissionNames.DocumentFlow_Documents) && (
-            <Button type="primary" onClick={() => navigate('/documents')}>
-              {L('DocumentListTitle')}
+        {hasDocPermission && (
+          <div className="flex flex-wrap items-center gap-2">
+            {canCreateDoc && (
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => navigate('/documents')}
+              >
+                {L('CreateDocument')}
+              </Button>
+            )}
+            <Button
+              icon={<InboxOutlined />}
+              onClick={() => navigate('/pending-tasks')}
+            >
+              {L('PendingTasksTitle')}
+              {(stats?.myPendingTaskCount ?? 0) > 0 && (
+                <span className="tabular-nums ml-1.5 rounded-full bg-[#E6F2F2] px-2 py-0.5 text-[11px] font-semibold text-[#0F5C5C]">
+                  {stats?.myPendingTaskCount}
+                </span>
+              )}
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
-      {isGranted(PermissionNames.DocumentFlow_Documents) && (
+      {/* Tầng 2: 4 KPI cốt lõi */}
+      {hasDocPermission && (
         <Row gutter={[16, 16]}>
           <Col xs={24} sm={12} lg={6}>
             <Card
               hoverable
               onClick={() => navigate('/pending-tasks')}
-              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
+              className="border-[#E5E5E0]"
             >
               <Statistic
-                title={<span className="font-medium text-slate-500">{L('MyPendingCount')}</span>}
-                value={docStats?.myPendingTaskCount ?? 0}
-                prefix={<InboxOutlined className="mr-1 text-amber-600" />}
+                title={<span className="text-xs font-medium text-[#57534E]">{L('MyPendingCount')}</span>}
+                value={stats?.myPendingTaskCount ?? 0}
+                valueStyle={{ color: '#0F5C5C', fontVariantNumeric: 'tabular-nums' }}
+                prefix={<InboxOutlined className="mr-1 text-[#0F5C5C]" />}
               />
-              <div className="mt-3 flex items-center text-xs font-medium text-amber-600">
+              <div className="mt-2 flex items-center text-xs font-medium text-[#0F5C5C]">
                 {L('PendingTasksTitle')} <ArrowRightOutlined className="ml-1" />
               </div>
             </Card>
@@ -101,14 +129,15 @@ export const DashboardPage: React.FC = () => {
             <Card
               hoverable
               onClick={() => navigate('/documents')}
-              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
+              className="border-[#E5E5E0]"
             >
               <Statistic
-                title={<span className="font-medium text-slate-500">{L('TotalDocuments')}</span>}
-                value={docStats?.totalDocuments ?? 0}
-                prefix={<FileTextOutlined className="mr-1 text-indigo-600" />}
+                title={<span className="text-xs font-medium text-[#57534E]">{L('InProgressDocuments')}</span>}
+                value={stats?.inProgressCount ?? 0}
+                valueStyle={{ color: '#1E40AF', fontVariantNumeric: 'tabular-nums' }}
+                prefix={<ClockCircleOutlined className="mr-1 text-[#2563EB]" />}
               />
-              <div className="mt-3 flex items-center text-xs font-medium text-indigo-600">
+              <div className="mt-2 flex items-center text-xs font-medium text-[#57534E]">
                 {L('DocumentListTitle')} <ArrowRightOutlined className="ml-1" />
               </div>
             </Card>
@@ -118,14 +147,15 @@ export const DashboardPage: React.FC = () => {
             <Card
               hoverable
               onClick={() => navigate('/documents')}
-              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
+              className="border-[#E5E5E0]"
             >
               <Statistic
-                title={<span className="font-medium text-slate-500">{L('InProgressDocuments')}</span>}
-                value={docStats?.inProgressCount ?? 0}
-                prefix={<ClockCircleOutlined className="mr-1 text-blue-600" />}
+                title={<span className="text-xs font-medium text-[#57534E]">{L('ReturnedDocuments')}</span>}
+                value={stats?.returnedCount ?? 0}
+                valueStyle={{ color: '#92400E', fontVariantNumeric: 'tabular-nums' }}
+                prefix={<RollbackOutlined className="mr-1 text-[#D97706]" />}
               />
-              <div className="mt-3 flex items-center text-xs font-medium text-blue-600">
+              <div className="mt-2 flex items-center text-xs font-medium text-[#57534E]">
                 {L('DocumentListTitle')} <ArrowRightOutlined className="ml-1" />
               </div>
             </Card>
@@ -135,136 +165,173 @@ export const DashboardPage: React.FC = () => {
             <Card
               hoverable
               onClick={() => navigate('/documents')}
-              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
+              className="border-[#E5E5E0]"
             >
               <Statistic
-                title={<span className="font-medium text-slate-500">{L('ApprovedDocuments')}</span>}
-                value={docStats?.approvedCount ?? 0}
-                prefix={<CheckCircleOutlined className="mr-1 text-emerald-600" />}
+                title={<span className="text-xs font-medium text-[#57534E]">{L('ApprovedDocuments')}</span>}
+                value={stats?.approvedCount ?? 0}
+                valueStyle={{ color: '#065F46', fontVariantNumeric: 'tabular-nums' }}
+                prefix={<CheckCircleOutlined className="mr-1 text-[#059669]" />}
               />
-              <div className="mt-3 flex items-center text-xs font-medium text-emerald-600">
-                {L('RejectedDocuments')}: {docStats?.rejectedCount ?? 0}{' '}
-                <CloseCircleOutlined className="ml-1 text-rose-500" />
+              <div className="tabular-nums mt-2 text-xs text-[#57534E]">
+                {L('RejectedDocuments')}: {stats?.rejectedCount ?? 0}
               </div>
             </Card>
           </Col>
         </Row>
       )}
 
-      <Row gutter={[16, 16]}>
-        {isGranted(PermissionNames.Pages_Users) && (
-          <Col xs={24} sm={12} lg={8}>
-            <Card
-              hoverable
-              onClick={() => navigate('/users')}
-              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
-            >
-              <Statistic
-                title={<span className="font-medium text-slate-500">Total Users</span>}
-                value={users.totalCount}
-                prefix={<TeamOutlined className="mr-1 text-indigo-600" />}
-              />
-              <div className="mt-3 flex items-center text-xs font-medium text-indigo-600">
-                Manage Users <ArrowRightOutlined className="ml-1" />
-              </div>
-            </Card>
-          </Col>
-        )}
-
-        {isGranted(PermissionNames.Pages_Roles) && (
-          <Col xs={24} sm={12} lg={8}>
-            <Card
-              hoverable
-              onClick={() => navigate('/roles')}
-              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
-            >
-              <Statistic
-                title={<span className="font-medium text-slate-500">Roles &amp; Permissions</span>}
-                value={roles.totalCount}
-                prefix={<SafetyCertificateOutlined className="mr-1 text-emerald-600" />}
-              />
-              <div className="mt-3 flex items-center text-xs font-medium text-emerald-600">
-                Manage Roles <ArrowRightOutlined className="ml-1" />
-              </div>
-            </Card>
-          </Col>
-        )}
-
-        {isGranted(PermissionNames.Pages_OrganizationUnits) && (
-          <Col xs={24} sm={12} lg={8}>
-            <Card
-              hoverable
-              onClick={() => navigate('/organization-units')}
-              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
-            >
-              <Statistic
-                title={<span className="font-medium text-slate-500">Organization Units</span>}
-                value={units.length}
-                prefix={<ApartmentOutlined className="mr-1 text-indigo-600" />}
-              />
-              <div className="mt-3 flex items-center text-xs font-medium text-indigo-600">
-                Manage Department Tree <ArrowRightOutlined className="ml-1" />
-              </div>
-            </Card>
-          </Col>
-        )}
-
-        {isGranted(PermissionNames.Pages_Tenants) && (
-          <Col xs={24} sm={12} lg={8}>
-            <Card
-              hoverable
-              onClick={() => navigate('/tenants')}
-              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
-            >
-              <Statistic
-                title={<span className="font-medium text-slate-500">Active Tenants</span>}
-                value={tenants.totalCount}
-                prefix={<AppstoreOutlined className="mr-1 text-amber-600" />}
-              />
-              <div className="mt-3 flex items-center text-xs font-medium text-amber-600">
-                Manage Tenants <ArrowRightOutlined className="ml-1" />
-              </div>
-            </Card>
-          </Col>
-        )}
-      </Row>
-
-      <Card title="Platform Architecture" className="rounded-xl border-slate-200 shadow-sm">
+      {/* Tầng 3: 2 cột dữ liệu tác nghiệp trực tiếp */}
+      {hasDocPermission && (
         <Row gutter={[16, 16]}>
-          <Col xs={24} md={8}>
-            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-              <ApartmentOutlined className="mb-2 text-xl text-indigo-600" />
-              <div className="font-semibold text-slate-800">Organization &amp; RBAC</div>
-              <p className="mt-1 text-xs text-slate-500">
-                Users, Roles, Permissions &amp; Multi-Tenancy connected directly to ASP.NET Boilerplate.
-              </p>
-            </div>
+          <Col xs={24} xl={14}>
+            <Card
+              title={L('RecentPendingTasks')}
+              className="border-[#E5E5E0]"
+              extra={
+                <Button type="link" size="small" onClick={() => navigate('/pending-tasks')}>
+                  {L('ViewAll')} <ArrowRightOutlined />
+                </Button>
+              }
+            >
+              {loading ? (
+                <Skeleton active paragraph={{ rows: 4 }} />
+              ) : (
+                <Table
+                  rowKey="taskId"
+                  size="small"
+                  pagination={false}
+                  dataSource={pendingTasks}
+                  locale={{
+                    emptyText: (
+                      <Empty
+                        image={Empty.PRESENTED_IMAGE_SIMPLE}
+                        description={L('NoPendingTasks')}
+                      />
+                    ),
+                  }}
+                  columns={[
+                    {
+                      title: L('DocumentNo'),
+                      dataIndex: 'documentNo',
+                      key: 'documentNo',
+                      width: 145,
+                      render: (val: string) => (
+                        <span className="tabular-nums rounded border border-[#E5E5E0] bg-[#F5F5F4] px-2 py-0.5 text-xs font-semibold text-[#1C1917]">
+                          {val || '—'}
+                        </span>
+                      ),
+                    },
+                    {
+                      title: L('DocumentTitle'),
+                      dataIndex: 'documentTitle',
+                      key: 'documentTitle',
+                      render: (val: string) => <span className="font-medium text-[#1C1917]">{val}</span>,
+                    },
+                    {
+                      title: L('StepName'),
+                      dataIndex: 'stepName',
+                      key: 'stepName',
+                      render: (val: string) => <StatusPill tone="inProgress">{val}</StatusPill>,
+                    },
+                    {
+                      title: '',
+                      key: 'actions',
+                      width: 56,
+                      align: 'right' as const,
+                      render: (_: unknown, row: PendingTaskDto) => (
+                        <Button
+                          size="small"
+                          icon={<EyeOutlined />}
+                          onClick={() => handleOpenDetail(row.documentId)}
+                        />
+                      ),
+                    },
+                  ]}
+                />
+              )}
+            </Card>
           </Col>
-          <Col xs={24} md={8}>
-            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-              <FileTextOutlined className="mb-2 text-xl text-emerald-600" />
-              <div className="font-semibold text-slate-800">Dynamic Forms (Next)</div>
-              <p className="mt-1 text-xs text-slate-500">
-                Ready for configurable form schemas, conditional visibility, and version pinning.
-              </p>
-            </div>
-          </Col>
-          <Col xs={24} md={8}>
-            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-              <SafetyCertificateOutlined className="mb-2 text-xl text-amber-600" />
-              <div className="font-semibold text-slate-800">Approval Engine (Next)</div>
-              <p className="mt-1 text-xs text-slate-500">
-                Sequential, parallel, and conditional branching workflows with audit history.
-              </p>
-            </div>
+
+          <Col xs={24} xl={10}>
+            <Card
+              title={L('RecentDocuments')}
+              className="border-[#E5E5E0]"
+              extra={
+                <Button type="link" size="small" onClick={() => navigate('/documents')}>
+                  {L('ViewAll')} <ArrowRightOutlined />
+                </Button>
+              }
+            >
+              {loading ? (
+                <Skeleton active paragraph={{ rows: 4 }} />
+              ) : (
+                <Table
+                  rowKey="id"
+                  size="small"
+                  pagination={false}
+                  dataSource={recentDocs}
+                  columns={[
+                    {
+                      title: L('DocumentNo'),
+                      dataIndex: 'documentNo',
+                      key: 'documentNo',
+                      width: 140,
+                      render: (val: string) =>
+                        val ? (
+                          <span className="tabular-nums rounded border border-[#E5E5E0] bg-[#F5F5F4] px-2 py-0.5 text-xs font-semibold text-[#1C1917]">
+                            {val}
+                          </span>
+                        ) : (
+                          <span className="text-[#A8A29E]">—</span>
+                        ),
+                    },
+                    {
+                      title: L('DocumentTitle'),
+                      dataIndex: 'title',
+                      key: 'title',
+                      render: (val: string) => (
+                        <span className="font-medium text-[#1C1917]">{val}</span>
+                      ),
+                    },
+                    {
+                      title: L('Status'),
+                      dataIndex: 'status',
+                      key: 'status',
+                      width: 135,
+                      render: (status: DocumentStatus) => {
+                        const meta = DocumentStatusKey[status];
+                        return (
+                          <StatusPill tone={documentStatusToTone(status)}>{L(meta.key)}</StatusPill>
+                        );
+                      },
+                    },
+                    {
+                      title: '',
+                      key: 'actions',
+                      width: 56,
+                      align: 'right' as const,
+                      render: (_: unknown, row: DocumentDto) => (
+                        <Button
+                          size="small"
+                          icon={<EyeOutlined />}
+                          onClick={() => handleOpenDetail(row.id)}
+                        />
+                      ),
+                    },
+                  ]}
+                />
+              )}
+            </Card>
           </Col>
         </Row>
-        <div className="mt-4 flex justify-end">
-          <Button type="default" onClick={() => navigate('/about')}>
-            View System Info
-          </Button>
-        </div>
-      </Card>
+      )}
+
+      <DocumentDetailModal
+        open={!!detailDoc}
+        document={detailDoc}
+        onCancel={() => setDetailDoc(null)}
+      />
     </div>
   );
 };

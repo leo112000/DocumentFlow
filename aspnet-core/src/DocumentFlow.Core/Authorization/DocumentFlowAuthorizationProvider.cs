@@ -29,6 +29,9 @@ public class DocumentFlowAuthorizationProvider : AuthorizationProvider
         documents.CreateChildPermission(PermissionNames.DocumentFlow_Documents_Create, L("CreateDocuments"));
         documents.CreateChildPermission(PermissionNames.DocumentFlow_Documents_ViewDepartment, L("ViewDepartmentDocuments"));
         documents.CreateChildPermission(PermissionNames.DocumentFlow_Documents_ViewAll, L("ViewAllDocuments"));
+
+        context.CreatePermission(PermissionNames.Pages_AuditLogs, L("AuditLogs"));
+        context.CreatePermission(PermissionNames.Pages_Settings, L("SystemSettings"));
     }
 
     private static ILocalizableString L(string name)

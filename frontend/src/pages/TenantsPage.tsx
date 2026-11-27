@@ -90,9 +90,6 @@ export const TenantsPage: React.FC = () => {
           <Typography.Title level={4} className="!mb-0.5">
             {L('Tenants') || 'Tenants'}
           </Typography.Title>
-          <Typography.Text className="text-xs text-slate-500">
-            Manage multi-tenant organizations and isolation
-          </Typography.Text>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Input.Search
