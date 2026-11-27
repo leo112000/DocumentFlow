@@ -56,19 +56,26 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-slate-900 p-6 text-white shadow-md sm:flex-row sm:items-center">
+      <div className="df-card flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
         <div>
-          <Typography.Title level={3} className="!mb-1 !text-white">
+          <Typography.Title level={3} className="!mb-1 !text-[#1C1917]">
             Welcome back, {currentLogin?.user?.name || 'Admin'}
           </Typography.Title>
-          <Typography.Text className="text-indigo-100">
+          <Typography.Text className="text-sm text-[#57534E]">
             DocumentFlow — Enterprise Document &amp; Dynamic Approval Workflow Platform
           </Typography.Text>
         </div>
-        <Tag color="green" className="!m-0 self-start rounded-full px-3 py-1 text-xs font-medium sm:self-center">
-          <CheckCircleOutlined className="mr-1" />
-          System Online
-        </Tag>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-[#D1FAE5] bg-[#ECFDF5] px-2.5 py-1 text-xs font-medium text-[#065F46]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+            System Online
+          </span>
+          {isGranted(PermissionNames.DocumentFlow_Documents) && (
+            <Button type="primary" onClick={() => navigate('/documents')}>
+              {L('DocumentListTitle')}
+            </Button>
+          )}
+        </div>
       </div>
 
       {isGranted(PermissionNames.DocumentFlow_Documents) && (

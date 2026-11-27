@@ -9,6 +9,7 @@
     <text name="ManagingMembers" value="Managing members" />
     <text name="ManagingRoles" value="Managing roles" />
     <text name="Delegations" value="Delegations" />
+    <text name="SystemManagement" value="System Management" />
     <text name="ManageDelegations" value="Manage own delegations" />
     <text name="ManageAllDelegations" value="Manage all delegations" />
     <text name="FormIsNotValidMessage" value="Form is not valid. Please check and fix errors." />

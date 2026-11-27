@@ -10,6 +10,7 @@ import {
   InboxOutlined,
   InfoCircleOutlined,
   SafetyCertificateOutlined,
+  SettingOutlined,
   SwapOutlined,
   TeamOutlined,
 } from '@ant-design/icons';
@@ -39,8 +40,7 @@ export const AppLayout: React.FC = () => {
     };
   }, [fetchCurrentLoginInformations]);
 
-  const navItems: MenuProps['items'] = [
-    { key: '/dashboard', icon: <DashboardOutlined />, label: L('Dashboard') || 'Dashboard' },
+  const systemChildren: MenuProps['items'] = [
     isGranted(PermissionNames.Pages_Users)
       ? { key: '/users', icon: <TeamOutlined />, label: L('Users') || 'Users' }
       : null,
@@ -53,6 +53,10 @@ export const AppLayout: React.FC = () => {
     isGranted(PermissionNames.Pages_Tenants)
       ? { key: '/tenants', icon: <AppstoreOutlined />, label: L('Tenants') || 'Tenants' }
       : null,
+  ].filter(Boolean) as MenuProps['items'];
+
+  const navItems: MenuProps['items'] = [
+    { key: '/dashboard', icon: <DashboardOutlined />, label: L('Dashboard') || 'Dashboard' },
     isGranted(PermissionNames.DocumentFlow_Documents)
       ? { key: '/documents', icon: <FileTextOutlined />, label: L('Documents') }
       : null,
@@ -65,38 +69,68 @@ export const AppLayout: React.FC = () => {
     isGranted(PermissionNames.DocumentFlow_Delegations)
       ? { key: '/delegations', icon: <SwapOutlined />, label: L('Delegations') }
       : null,
+    systemChildren && systemChildren.length > 0
+      ? {
+          key: 'system',
+          icon: <SettingOutlined />,
+          label: L('SystemManagement'),
+          children: systemChildren,
+        }
+      : null,
     { key: '/about', icon: <InfoCircleOutlined />, label: L('About') || 'About' },
   ].filter(Boolean) as MenuProps['items'];
 
-  const selectedKey =
-    navItems?.find((item) => item && location.pathname.startsWith(String(item.key)))?.key ||
-    '/dashboard';
+  const findSelectedKey = (): string => {
+    for (const item of navItems || []) {
+      if (!item) continue;
+      if ('children' in item && Array.isArray(item.children)) {
+        const child = item.children.find((c) => c && location.pathname.startsWith(String(c.key)));
+        if (child) return String(child.key);
+      }
+      if (location.pathname.startsWith(String(item.key))) {
+        return String(item.key);
+      }
+    }
+    return '/dashboard';
+  };
+
+  const selectedKey = findSelectedKey();
+  const isSystemChildActive = ['/users', '/roles', '/organization-units', '/tenants'].some((p) =>
+    location.pathname.startsWith(p)
+  );
 
   return (
-    <Layout className="min-h-screen">
-      <Sider trigger={null} collapsible collapsed={collapsed} width={240} className="!bg-slate-900 shadow-lg">
+    <Layout className="min-h-screen bg-[#F7F7F5]">
+      <Sider
+        trigger={null}
+        collapsible
+        collapsed={collapsed}
+        width={240}
+        className="border-r border-[#E5E5E0] !bg-[#F2F2EE]"
+      >
         <div
           onClick={() => navigate('/dashboard')}
-          className="flex h-16 cursor-pointer items-center gap-3 border-b border-slate-800 px-5"
+          className="flex h-14 cursor-pointer items-center gap-3 border-b border-[#E5E5E0] px-5"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
-            <FileDoneOutlined className="text-lg" />
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#0F5C5C] text-white">
+            <FileDoneOutlined className="text-base" />
           </div>
           {!collapsed && (
             <div className="overflow-hidden">
-              <div className="truncate text-base font-bold tracking-tight text-white">DocumentFlow</div>
-              <div className="truncate text-[11px] text-slate-400">Approval &amp; Workflow</div>
+              <div className="truncate text-sm font-bold tracking-tight text-[#1C1917]">DocumentFlow</div>
+              <div className="truncate text-[11px] text-[#57534E]">Enterprise Approval</div>
             </div>
           )}
         </div>
 
         <Menu
-          theme="dark"
+          theme="light"
           mode="inline"
           selectedKeys={[String(selectedKey)]}
+          defaultOpenKeys={isSystemChildActive ? ['system'] : []}
           items={navItems}
           onClick={({ key }) => navigate(key)}
-          className="!border-none !bg-slate-900 px-2 py-3"
+          className="!border-none !bg-[#F2F2EE] px-2 py-3 font-medium"
         />
       </Sider>
 
@@ -109,8 +143,8 @@ export const AppLayout: React.FC = () => {
           onLogout={logout}
         />
 
-        <Content className="p-6">
-          <div className="mx-auto max-w-7xl">
+        <Content className="p-4">
+          <div className="w-full">
             <Outlet />
           </div>
         </Content>

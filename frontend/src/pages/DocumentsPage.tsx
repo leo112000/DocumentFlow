@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Input, Popconfirm, Select, Space, Table, Tag, Tooltip, message } from 'antd';
+import { Button, Card, Input, Popconfirm, Select, Space, Table, Tooltip, message } from 'antd';
 import { EditOutlined, EyeOutlined, PlusOutlined, SearchOutlined, SendOutlined } from '@ant-design/icons';
+import StatusPill, { documentStatusToTone } from '@/components/Common/StatusPill';
 import DocumentDetailModal from '@/components/Documents/DocumentDetailModal';
 import DocumentFormModal from '@/components/Documents/DocumentFormModal';
 import { PermissionNames } from '@/lib/appconst';
@@ -114,7 +115,14 @@ export const DocumentsPage: React.FC = () => {
       title: L('DocumentNo'),
       dataIndex: 'documentNo',
       key: 'documentNo',
-      render: (val: string) => (val ? <Tag color="blue">{val}</Tag> : '—'),
+      render: (val: string) =>
+        val ? (
+          <span className="tabular-nums rounded border border-[#E5E5E0] bg-[#F5F5F4] px-2 py-0.5 text-xs font-semibold text-[#1C1917]">
+            {val}
+          </span>
+        ) : (
+          <span className="text-[#94A3B8]">—</span>
+        ),
     },
     {
       title: L('DocumentTitle'),
@@ -139,7 +147,7 @@ export const DocumentsPage: React.FC = () => {
       key: 'status',
       render: (status: DocumentStatus) => {
         const meta = DocumentStatusKey[status];
-        return <Tag color={meta.color}>{L(meta.key)}</Tag>;
+        return <StatusPill tone={documentStatusToTone(status)}>{L(meta.key)}</StatusPill>;
       },
     },
     {

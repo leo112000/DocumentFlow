@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Input, Modal, Space, Table, Tag, Tooltip, message } from 'antd';
+import { Button, Card, Input, Modal, Space, Table, Tooltip, message } from 'antd';
 import {
   CheckOutlined,
   CloseOutlined,
   EyeOutlined,
   RollbackOutlined,
 } from '@ant-design/icons';
+import StatusPill from '@/components/Common/StatusPill';
 import DocumentDetailModal from '@/components/Documents/DocumentDetailModal';
 import { L, Lf } from '@/lib/abpUtility';
 import {
@@ -96,7 +97,14 @@ export const PendingTasksPage: React.FC = () => {
       title: L('DocumentNo'),
       dataIndex: 'documentNo',
       key: 'documentNo',
-      render: (val: string) => <Tag color="blue">{val || '—'}</Tag>,
+      render: (val: string) =>
+        val ? (
+          <span className="tabular-nums rounded border border-[#E5E5E0] bg-[#F5F5F4] px-2 py-0.5 text-xs font-semibold text-[#1C1917]">
+            {val}
+          </span>
+        ) : (
+          <span className="text-[#94A3B8]">—</span>
+        ),
     },
     {
       title: L('DocumentTitle'),
@@ -115,9 +123,9 @@ export const PendingTasksPage: React.FC = () => {
       key: 'stepName',
       render: (val: string, row: PendingTaskDto) => (
         <Space>
-          <Tag color="processing">{val}</Tag>
+          <StatusPill tone="inProgress">{val}</StatusPill>
           {row.originalUserName && (
-            <Tag color="purple">{Lf('OnBehalfOf', row.originalUserName)}</Tag>
+            <StatusPill tone="delegated">{Lf('OnBehalfOf', row.originalUserName)}</StatusPill>
           )}
         </Space>
       ),
@@ -131,7 +139,9 @@ export const PendingTasksPage: React.FC = () => {
       title: L('AssignedTime'),
       dataIndex: 'assignedTime',
       key: 'assignedTime',
-      render: (val: string) => new Date(val).toLocaleString(),
+      render: (val: string) => (
+        <span className="tabular-nums text-[#475569]">{new Date(val).toLocaleString()}</span>
+      ),
     },
     {
       title: L('Actions'),

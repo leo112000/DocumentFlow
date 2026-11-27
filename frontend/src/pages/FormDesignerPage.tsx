@@ -146,7 +146,7 @@ export const FormDesignerPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="df-studio-canvas min-h-[calc(100vh-112px)] space-y-4 rounded-[10px] border border-[#E5E5E0] p-4">
       <Card loading={loading}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Space>

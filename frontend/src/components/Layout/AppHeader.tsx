@@ -48,7 +48,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   const languageMenu: MenuProps['items'] = languages.map((lang) => ({
     key: lang.name,
     label: (
-      <span className={lang.name === currentLang ? 'font-semibold text-indigo-600' : ''}>
+      <span className={lang.name === currentLang ? 'font-semibold text-[#0F5C5C]' : ''}>
         {lang.displayName}
       </span>
     ),
@@ -88,23 +88,20 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     ((currentLogin?.user?.name?.[0] || '') + (currentLogin?.user?.surname?.[0] || '')).toUpperCase() || 'A';
 
   return (
-    <Header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-6 shadow-sm">
-      <div className="flex items-center gap-4">
+    <Header className="flex h-14 items-center justify-between border-b border-[#E5E5E0] bg-white px-6 leading-normal">
+      <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onToggleCollapse}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#E5E5E0] text-[#57534E] transition hover:bg-[#EFEFEB] hover:text-[#1C1917]"
           aria-label="Toggle sidebar"
         >
           {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
         </button>
 
-        <Tag
-          color={currentLogin?.tenant ? 'blue' : 'purple'}
-          className="!m-0 rounded-full px-3 py-0.5 text-xs font-medium"
-        >
+        <span className="inline-flex items-center rounded-md border border-[#E5E5E0] bg-[#F7F7F5] px-2.5 py-0.5 text-xs font-medium text-[#57534E]">
           {currentLogin?.tenant ? `Tenant: ${currentLogin.tenant.tenancyName}` : 'Host'}
-        </Tag>
+        </span>
       </div>
 
       <Space size="middle">
@@ -114,26 +111,26 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <Dropdown menu={{ items: languageMenu }} placement="bottomRight">
             <button
               type="button"
-              className="flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              className="flex h-8 items-center gap-1.5 rounded-md border border-[#E5E5E0] px-2.5 text-xs font-medium text-[#57534E] transition hover:bg-[#EFEFEB] hover:text-[#1C1917]"
             >
-              <GlobalOutlined className="text-slate-500" />
+              <GlobalOutlined className="text-[#A8A29E]" />
               <span className="uppercase">{currentLang}</span>
             </button>
           </Dropdown>
         )}
 
         <Dropdown menu={{ items: userMenu }} placement="bottomRight" trigger={['click']}>
-          <div className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1 transition hover:bg-slate-100">
-            <Badge dot status="success" offset={[-2, 28]}>
-              <Avatar className="!bg-indigo-600 font-semibold" icon={!initials && <UserOutlined />}>
+          <div className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1 transition hover:bg-[#EFEFEB]">
+            <Badge dot status="success" offset={[-2, 26]}>
+              <Avatar size={32} className="!bg-[#0F5C5C] text-xs font-semibold" icon={!initials && <UserOutlined />}>
                 {initials}
               </Avatar>
             </Badge>
             <div className="hidden text-left leading-tight sm:block">
-              <Typography.Text strong className="block text-sm text-slate-800">
+              <Typography.Text strong className="block text-sm text-[#1C1917]">
                 {currentLogin?.user?.userName || 'admin'}
               </Typography.Text>
-              <Typography.Text className="block text-[11px] text-slate-500">
+              <Typography.Text className="block text-[11px] text-[#57534E]">
                 {currentLogin?.user?.emailAddress || ''}
               </Typography.Text>
             </div>

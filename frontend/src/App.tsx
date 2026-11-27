@@ -18,14 +18,45 @@ import FormDesignerPage from '@/pages/FormDesignerPage';
 import DelegationsPage from '@/pages/DelegationsPage';
 import DocumentsPage from '@/pages/DocumentsPage';
 import PendingTasksPage from '@/pages/PendingTasksPage';
+import SystemManagementPage from '@/pages/SystemManagementPage';
 
 export const App: React.FC = () => {
   return (
     <ConfigProvider
       theme={{
         token: {
-          colorPrimary: '#4f46e5',
-          borderRadius: 8,
+          colorPrimary: '#0F5C5C',
+          colorPrimaryHover: '#0B4646',
+          colorBgLayout: '#F7F7F5',
+          colorBgContainer: '#FFFFFF',
+          colorBorder: '#E5E5E0',
+          colorBorderSecondary: '#E5E5E0',
+          colorText: '#1C1917',
+          colorTextSecondary: '#57534E',
+          colorTextTertiary: '#A8A29E',
+          borderRadius: 6,
+          borderRadiusLG: 10,
+          boxShadowSecondary: 'none',
+          fontFamily: "'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+        },
+        components: {
+          Table: {
+            headerBg: '#EFEFEB',
+            headerColor: '#57534E',
+            rowHoverBg: '#F7F7F5',
+            borderColor: '#E5E5E0',
+          },
+          Menu: {
+            itemSelectedBg: '#E6F2F2',
+            itemSelectedColor: '#0F5C5C',
+            itemHoverBg: '#EFEFEB',
+          },
+          Card: {
+            borderRadiusLG: 10,
+          },
+          Modal: {
+            borderRadiusLG: 10,
+          },
         },
       }}
     >
@@ -43,6 +74,7 @@ export const App: React.FC = () => {
             }
           >
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/system" element={<SystemManagementPage />} />
             <Route
               path="/users"
               element={

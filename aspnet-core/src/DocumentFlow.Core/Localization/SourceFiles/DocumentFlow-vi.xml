@@ -10,6 +10,7 @@
     <text name="ManagingMembers" value="Quản lý thành viên" />
     <text name="ManagingRoles" value="Quản lý vai trò" />
     <text name="Delegations" value="Ủy quyền" />
+    <text name="SystemManagement" value="Quản lý hệ thống" />
     <text name="ManageDelegations" value="Quản lý ủy quyền cá nhân" />
     <text name="ManageAllDelegations" value="Quản lý toàn bộ ủy quyền" />
     <text name="FormIsNotValidMessage" value="Biểu mẫu không hợp lệ. Vui lòng kiểm tra lại." />
