@@ -17,9 +17,15 @@ public class Program
 
         using (var bootstrapper = AbpBootstrapper.Create<DocumentFlowMigratorModule>())
         {
+            var logConfigPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "log4net.config");
+            if (!System.IO.File.Exists(logConfigPath))
+            {
+                logConfigPath = "log4net.config";
+            }
+
             bootstrapper.IocManager.IocContainer
                 .AddFacility<LoggingFacility>(
-                    f => f.UseAbpLog4Net().WithConfig("log4net.config")
+                    f => f.UseAbpLog4Net().WithConfig(logConfigPath)
                 );
 
             bootstrapper.Initialize();

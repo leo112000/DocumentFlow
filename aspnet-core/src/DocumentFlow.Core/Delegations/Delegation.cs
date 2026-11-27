@@ -29,6 +29,8 @@ public class Delegation : FullAuditedAggregateRoot<Guid>, IMayHaveTenant
 
     public DateTime EndDate { get; private set; }
 
+    public Guid? TemplateId { get; private set; }
+
     public string Reason { get; private set; }
 
     public bool IsActive { get; private set; }
@@ -36,6 +38,8 @@ public class Delegation : FullAuditedAggregateRoot<Guid>, IMayHaveTenant
     public User FromUser { get; private set; }
 
     public User ToUser { get; private set; }
+
+    public Templates.DocumentTemplate Template { get; private set; }
 
     // Parameterless constructor required by EF Core
     private Delegation()
@@ -49,7 +53,8 @@ public class Delegation : FullAuditedAggregateRoot<Guid>, IMayHaveTenant
         long toUserId,
         DateTime startDate,
         DateTime endDate,
-        string reason = null)
+        string reason = null,
+        Guid? templateId = null)
     {
         if (fromUserId <= 0 || toUserId <= 0)
         {
@@ -86,6 +91,7 @@ public class Delegation : FullAuditedAggregateRoot<Guid>, IMayHaveTenant
         StartDate = startDate;
         EndDate = endDate;
         Reason = reason?.Trim();
+        TemplateId = templateId;
         IsActive = true;
     }
 

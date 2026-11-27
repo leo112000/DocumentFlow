@@ -41,6 +41,11 @@ public class DelegationConfiguration : IEntityTypeConfiguration<Delegation>
             .HasForeignKey(x => x.ToUserId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(x => x.Template)
+            .WithMany()
+            .HasForeignKey(x => x.TemplateId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasIndex(x => new { x.FromUserId, x.IsActive, x.StartDate, x.EndDate })
             .HasDatabaseName("IX_Delegations_FromUserId_Active_Range");
 
