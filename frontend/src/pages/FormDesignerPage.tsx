@@ -116,7 +116,7 @@ export const FormDesignerPage: React.FC = () => {
         changeNote: changeNote || undefined,
       });
       setVersion(updated);
-      message.success('Đã lưu bản nháp biểu mẫu & quy trình');
+      message.success(L('SavedSuccessfully'));
     } finally {
       setSaving(false);
     }
@@ -138,7 +138,7 @@ export const FormDesignerPage: React.FC = () => {
         versionId,
         changeNote: changeNote || undefined,
       });
-      message.success('Đã phát hành phiên bản thành công!');
+      message.success(L('PublishedSuccessfully'));
       navigate('/templates');
     } finally {
       setSaving(false);

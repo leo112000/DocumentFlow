@@ -254,5 +254,12 @@
     <text name="DeactivateConfirm">Deactivate this delegation?</text>
     <text name="Effective">Effective</text>
     <text name="Disabled">Disabled</text>
+    <text name="Description">Description</text>
+    <text name="Error">Error</text>
+    <text name="UnknownError">An unknown error occurred</text>
+    <text name="NoRowsYet">No rows yet</text>
+    <text name="NoEdgesYet">No connections yet</text>
+    <text name="PublishedSuccessfully">Published successfully!</text>
+    <text name="DeletedSuccessfully">Deleted successfully</text>
   </texts>
 </localizationDictionary>

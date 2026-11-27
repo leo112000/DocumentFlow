@@ -211,5 +211,12 @@
     <text name="DeactivateConfirm" value="Ngừng hiệu lực ủy quyền này?" />
     <text name="Effective" value="Đang hiệu lực" />
     <text name="Disabled" value="Đã tắt" />
+    <text name="Version" value="Phiên bản" />
+    <text name="Error" value="Lỗi" />
+    <text name="UnknownError" value="Đã xảy ra lỗi không xác định" />
+    <text name="NoRowsYet" value="Chưa có dòng dữ liệu" />
+    <text name="NoEdgesYet" value="Chưa có kết nối nào" />
+    <text name="PublishedSuccessfully" value="Đã phát hành phiên bản thành công!" />
+    <text name="DeletedSuccessfully" value="Đã xóa thành công" />
   </texts>
 </localizationDictionary>

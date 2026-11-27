@@ -73,14 +73,14 @@ export const DocumentTemplatesPage: React.FC = () => {
           description: values.description,
           isActive: values.isActive ?? true,
         });
-        message.success('Cập nhật loại hồ sơ thành công');
+        message.success(L('SavedSuccessfully'));
       } else {
         await documentTemplateService.create({
           code: values.code || '',
           name: values.name,
           description: values.description,
         });
-        message.success('Tạo loại hồ sơ thành công (đã khởi tạo bản nháp v1)');
+        message.success(L('SavedSuccessfully'));
       }
       setFormOpen(false);
       fetchList();
@@ -109,7 +109,7 @@ export const DocumentTemplatesPage: React.FC = () => {
 
   const handleDelete = async (id: string) => {
     await documentTemplateService.delete(id);
-    message.success('Đã xóa loại hồ sơ');
+    message.success(L('DeletedSuccessfully'));
     fetchList();
   };
 

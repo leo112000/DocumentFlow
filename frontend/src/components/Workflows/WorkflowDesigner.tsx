@@ -59,8 +59,8 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
     if (!readOnly && value.nodes.length === 0) {
       onChange({
         nodes: [
-          { id: 'start', type: WorkflowNodeType.Start, label: 'Bắt đầu' },
-          { id: 'end', type: WorkflowNodeType.End, label: 'Hoàn tất' },
+          { id: 'start', type: WorkflowNodeType.Start, label: L('NodeStart') },
+          { id: 'end', type: WorkflowNodeType.End, label: L('NodeEnd') },
         ],
         edges: [],
       });
@@ -82,15 +82,15 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
   const handleInitQuickFlow = () => {
     onChange({
       nodes: [
-        { id: 'start', type: WorkflowNodeType.Start, label: 'Bắt đầu' },
+        { id: 'start', type: WorkflowNodeType.Start, label: L('NodeStart') },
         {
           id: 'step_1',
           type: WorkflowNodeType.Approval,
-          label: 'Trưởng phòng phê duyệt',
+          label: L('NodeApproval'),
           approvalMode: ApprovalMode.Any,
           assigneeConfig: { type: AssigneeType.CreatorOuRole, roleName: 'Admin' },
         },
-        { id: 'end', type: WorkflowNodeType.End, label: 'Hoàn tất' },
+        { id: 'end', type: WorkflowNodeType.End, label: L('NodeEnd') },
       ],
       edges: [
         { id: 'e_1', source: 'start', target: 'step_1' },
@@ -305,7 +305,7 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
           >
             <List
               dataSource={value.edges}
-              locale={{ emptyText: 'Chưa có kết nối nào.' }}
+              locale={{ emptyText: L('NoEdgesYet') }}
               renderItem={(edge) => (
                 <List.Item
                   actions={

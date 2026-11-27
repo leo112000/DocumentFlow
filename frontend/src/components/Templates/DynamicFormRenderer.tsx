@@ -126,7 +126,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({ schema
                 render: (_: unknown, row: { name: number }) => (
                   <Form.Item
                     name={[row.name, col.key]}
-                    rules={col.required ? [{ required: true, message: 'Bắt buộc' }] : undefined}
+                    rules={col.required ? [{ required: true }] : undefined}
                     className="!mb-0"
                   >
                     {col.type === FormFieldType.Number ? (
@@ -162,7 +162,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({ schema
                     pagination={false}
                     dataSource={rows.map((r) => ({ ...r, key: r.key }))}
                     columns={cols}
-                    locale={{ emptyText: 'Chưa có dòng dữ liệu' }}
+                    locale={{ emptyText: L('NoRowsYet') }}
                   />
                   {!readOnly && (
                     <Button
