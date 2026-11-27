@@ -4,6 +4,7 @@ import { ConfigProvider } from 'antd';
 import AppLayout from '@/components/Layout/AppLayout';
 import UserLayout from '@/components/Layout/UserLayout';
 import ProtectedRoute from '@/components/Router/ProtectedRoute';
+import { PermissionNames } from '@/lib/appconst';
 import AboutPage from '@/pages/AboutPage';
 import DashboardPage from '@/pages/DashboardPage';
 import ExceptionPage from '@/pages/ExceptionPage';
@@ -40,7 +41,7 @@ export const App: React.FC = () => {
             <Route
               path="/users"
               element={
-                <ProtectedRoute permission="Pages.Users">
+                <ProtectedRoute permission={PermissionNames.Pages_Users}>
                   <UsersPage />
                 </ProtectedRoute>
               }
@@ -48,7 +49,7 @@ export const App: React.FC = () => {
             <Route
               path="/roles"
               element={
-                <ProtectedRoute permission="Pages.Roles">
+                <ProtectedRoute permission={PermissionNames.Pages_Roles}>
                   <RolesPage />
                 </ProtectedRoute>
               }
@@ -56,7 +57,7 @@ export const App: React.FC = () => {
             <Route
               path="/organization-units"
               element={
-                <ProtectedRoute permission="Pages.OrganizationUnits">
+                <ProtectedRoute permission={PermissionNames.Pages_OrganizationUnits}>
                   <OrganizationUnitsPage />
                 </ProtectedRoute>
               }
@@ -64,7 +65,7 @@ export const App: React.FC = () => {
             <Route
               path="/tenants"
               element={
-                <ProtectedRoute permission="Pages.Tenants">
+                <ProtectedRoute permission={PermissionNames.Pages_Tenants}>
                   <TenantsPage />
                 </ProtectedRoute>
               }

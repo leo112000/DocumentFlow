@@ -13,4 +13,8 @@ public static class PermissionNames
     public const string Pages_OrganizationUnits_ManageOrganizationTree = "Pages.OrganizationUnits.ManageOrganizationTree";
     public const string Pages_OrganizationUnits_ManageMembers = "Pages.OrganizationUnits.ManageMembers";
     public const string Pages_OrganizationUnits_ManageRoles = "Pages.OrganizationUnits.ManageRoles";
+
+    public const string DocumentFlow_Delegations = "DocumentFlow.Delegations";
+    public const string DocumentFlow_Delegations_Manage = "DocumentFlow.Delegations.Manage";
+    public const string DocumentFlow_Delegations_ManageAll = "DocumentFlow.Delegations.ManageAll";
 }

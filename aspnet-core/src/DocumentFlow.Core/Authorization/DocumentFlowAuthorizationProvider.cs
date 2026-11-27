@@ -17,6 +17,10 @@ public class DocumentFlowAuthorizationProvider : AuthorizationProvider
         organizationUnits.CreateChildPermission(PermissionNames.Pages_OrganizationUnits_ManageOrganizationTree, L("ManagingOrganizationTree"));
         organizationUnits.CreateChildPermission(PermissionNames.Pages_OrganizationUnits_ManageMembers, L("ManagingMembers"));
         organizationUnits.CreateChildPermission(PermissionNames.Pages_OrganizationUnits_ManageRoles, L("ManagingRoles"));
+
+        var delegations = context.CreatePermission(PermissionNames.DocumentFlow_Delegations, L("Delegations"));
+        delegations.CreateChildPermission(PermissionNames.DocumentFlow_Delegations_Manage, L("ManageDelegations"));
+        delegations.CreateChildPermission(PermissionNames.DocumentFlow_Delegations_ManageAll, L("ManageAllDelegations"));
     }
 
     private static ILocalizableString L(string name)

@@ -1,44 +1,20 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  Button,
-  Card,
-  Checkbox,
-  Form,
-  Input,
-  Modal,
-  Popconfirm,
-  Space,
-  Table,
-  Tabs,
-  Typography,
-  message,
-} from 'antd';
+import { Button, Card, Input, Popconfirm, Space, Table, Typography, message } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
+import RoleFormModal from '@/components/Roles/RoleFormModal';
 import { L } from '@/lib/abpUtility';
 import type { RoleDto } from '@/services/abpServices';
 import { useRoleStore } from '@/stores/useRoleStore';
 
 export const RolesPage: React.FC = () => {
-  const {
-    roles,
-    allPermissions,
-    loading,
-    fetchRoles,
-    fetchAllPermissions,
-    getRoleForEdit,
-    createRole,
-    updateRole,
-    deleteRole,
-  } = useRoleStore();
+  const { roles, loading, fetchRoles, deleteRole } = useRoleStore();
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [keyword, setKeyword] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [form] = Form.useForm();
 
   const loadData = useCallback(() => {
     fetchRoles({
@@ -51,52 +27,6 @@ export const RolesPage: React.FC = () => {
   useEffect(() => {
     loadData();
   }, [loadData]);
-
-  const openCreateModal = async () => {
-    setEditingId(null);
-    await fetchAllPermissions();
-    form.resetFields();
-    form.setFieldsValue({ grantedPermissions: [] });
-    setModalOpen(true);
-  };
-
-  const openEditModal = async (id: number) => {
-    setEditingId(id);
-    await fetchAllPermissions();
-    const data = await getRoleForEdit(id);
-    form.setFieldsValue({
-      name: data.role.name,
-      displayName: data.role.displayName,
-      description: data.role.description,
-      grantedPermissions: data.grantedPermissionNames || [],
-    });
-    setModalOpen(true);
-  };
-
-  const handleSubmit = async () => {
-    const values = await form.validateFields();
-    setSaving(true);
-    try {
-      const payload = {
-        name: values.name,
-        displayName: values.displayName,
-        description: values.description || '',
-        grantedPermissions: values.grantedPermissions || [],
-        ...(editingId ? { id: editingId } : {}),
-      };
-      if (editingId) {
-        await updateRole(payload);
-        message.success('Role updated');
-      } else {
-        await createRole(payload);
-        message.success('Role created');
-      }
-      setModalOpen(false);
-      loadData();
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const columns: ColumnsType<RoleDto> = [
     {
@@ -127,7 +57,10 @@ export const RolesPage: React.FC = () => {
             type="text"
             size="small"
             icon={<EditOutlined />}
-            onClick={() => openEditModal(record.id)}
+            onClick={() => {
+              setEditingId(record.id);
+              setModalOpen(true);
+            }}
           />
           <Popconfirm
             title="Delete this role?"
@@ -166,7 +99,15 @@ export const RolesPage: React.FC = () => {
             }}
             className="w-60"
           />
-          <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal} className="!bg-indigo-600">
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            className="!bg-indigo-600"
+            onClick={() => {
+              setEditingId(null);
+              setModalOpen(true);
+            }}
+          >
             {L('CreateNewRole') || 'New Role'}
           </Button>
         </div>
@@ -189,63 +130,12 @@ export const RolesPage: React.FC = () => {
         }}
       />
 
-      <Modal
-        title={editingId ? L('EditRole') || 'Edit Role' : L('CreateNewRole') || 'Create Role'}
+      <RoleFormModal
         open={modalOpen}
-        onCancel={() => setModalOpen(false)}
-        onOk={handleSubmit}
-        confirmLoading={saving}
-        destroyOnClose
-        width={560}
-      >
-        <Form form={form} layout="vertical" className="mt-2">
-          <Tabs
-            items={[
-              {
-                key: 'details',
-                label: L('RoleDetails') || 'Role Details',
-                children: (
-                  <>
-                    <Form.Item
-                      name="name"
-                      label={L('RoleName') || 'Role Name'}
-                      rules={[{ required: true, message: 'Required' }]}
-                    >
-                      <Input />
-                    </Form.Item>
-                    <Form.Item
-                      name="displayName"
-                      label={L('DisplayName') || 'Display Name'}
-                      rules={[{ required: true, message: 'Required' }]}
-                    >
-                      <Input />
-                    </Form.Item>
-                    <Form.Item name="description" label={L('Description') || 'Description'}>
-                      <Input.TextArea rows={3} />
-                    </Form.Item>
-                  </>
-                ),
-              },
-              {
-                key: 'permissions',
-                label: L('Permissions') || 'Permissions',
-                forceRender: true,
-                children: (
-                  <Form.Item name="grantedPermissions">
-                    <Checkbox.Group className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {allPermissions.map((p) => (
-                        <Checkbox key={p.name} value={p.name}>
-                          {p.displayName || p.name}
-                        </Checkbox>
-                      ))}
-                    </Checkbox.Group>
-                  </Form.Item>
-                ),
-              },
-            ]}
-          />
-        </Form>
-      </Modal>
+        editingId={editingId}
+        onClose={() => setModalOpen(false)}
+        onSaved={loadData}
+      />
     </Card>
   );
 };

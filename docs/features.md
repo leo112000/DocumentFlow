@@ -1,0 +1,94 @@
+# Tiến độ chức năng — DocumentFlow
+
+> Cập nhật theo code thực tế bằng lệnh `/update-status`.  
+> Trạng thái: **Xong** | **Một phần** | **Đang làm** | **Chưa làm**  
+> Ưu tiên: **P0** (bắt buộc, MVP) | **P1** (quan trọng) | **P2** (nice-to-have)
+
+---
+
+## 2.1 Quản lý tổ chức
+
+| Mã | Chức năng | Ưu tiên | Trạng thái | Ghi chú | Test liên quan |
+|---|---|---|---|---|---|
+| F-01 | Quản lý người dùng (CRUD, tìm kiếm, phân trang) | P0 | **Xong** | `UserAppService`, `UsersPage.tsx` | `UserAppService_Tests.cs`; E2E users |
+| F-02 | Kích hoạt / Vô hiệu hoá người dùng | P0 | **Xong** | `IsActive` trong ABP User | E2E activate/deactivate |
+| F-03 | Đổi mật khẩu (tự đổi) | P0 | **Xong** | `ChangePasswordAsync` | E2E change-password |
+| F-04 | Reset mật khẩu (admin reset) | P0 | **Xong** | `ResetPasswordAsync` | E2E reset-password |
+| F-05 | Quản lý vai trò (CRUD + gán quyền) | P0 | **Xong** | `RoleAppService`, `RolesPage.tsx` | E2E roles |
+| F-06 | Quản lý phòng ban (cây nhiều cấp, CRUD) | P0 | **Xong** | `OrganizationUnitAppService`, `OrganizationUnitsPage.tsx` | `OrganizationUnitAppService_Tests.cs`; E2E org-units |
+| F-07 | Thêm/xoá thành viên khỏi phòng ban | P0 | **Xong** | `AddUsersToUnit`, `RemoveUserFromUnit` | E2E org-units members |
+| F-08 | Thêm/xoá vai trò khỏi phòng ban | P0 | **Xong** | `AddRolesToUnit`, `RemoveRoleFromUnit` | E2E org-units roles |
+| F-09 | Di chuyển phòng ban (thay đổi cha) | P1 | **Xong** | `MoveAsync` | E2E move-unit |
+| F-10 | Quản lý tenant (SaaS multi-tenant) | P1 | **Xong** | `TenantAppService`, `TenantsPage.tsx` | E2E tenants |
+| F-11 | Ủy quyền xử lý (Delegation) | P1 | **Xong** | `DelegationAppService`, entity `Delegation` | `Delegation_Tests.cs`, `DelegationAppService_Tests.cs` |
+
+---
+
+## 2.2 Thiết kế biểu mẫu động
+
+| Mã | Chức năng | Ưu tiên | Trạng thái | Ghi chú | Test liên quan |
+|---|---|---|---|---|---|
+| F-12 | Tạo/sửa loại hồ sơ (`DocumentType`) | P0 | **Chưa làm** | Entity, AppService, UI | — |
+| F-13 | Tạo phiên bản biểu mẫu (`TemplateVersion`) | P0 | **Chưa làm** | Clone, Draft/Publish lifecycle | — |
+| F-14 | Trường Văn bản (Text) | P0 | **Chưa làm** | `FieldType.Text`, validation | — |
+| F-15 | Trường Số (Number) | P0 | **Chưa làm** | `FieldType.Number`, min/max | — |
+| F-16 | Trường Ngày tháng (Date) | P0 | **Chưa làm** | `FieldType.Date` | — |
+| F-17 | Trường Danh sách (Dropdown) | P0 | **Chưa làm** | `FieldType.Dropdown`, options config | — |
+| F-18 | Trường File đính kèm | P0 | **Chưa làm** | `FieldType.File`, upload/storage | — |
+| F-19 | Trường Bảng dữ liệu (Table/Grid) | P1 | **Chưa làm** | `FieldType.Table`, nested rows | — |
+| F-20 | Publish / Deprecate phiên bản | P0 | **Chưa làm** | Bất biến sau publish; clone để sửa | — |
+
+---
+
+## 2.3 Thiết kế quy trình phê duyệt
+
+| Mã | Chức năng | Ưu tiên | Trạng thái | Ghi chú | Test liên quan |
+|---|---|---|---|---|---|
+| F-21 | Thiết kế quy trình (`WorkflowTemplate`) | P0 | **Chưa làm** | Gắn với `TemplateVersion` | — |
+| F-22 | Bước tuần tự (`WorkflowStep`) | P0 | **Chưa làm** | Người xử lý: user/role/OU | — |
+| F-23 | Nhánh song song (`ParallelGateway`) | P1 | **Chưa làm** | Fork/join; chờ tất cả xong | — |
+| F-24 | Rẽ nhánh điều kiện (`ExclusiveGateway`) | P0 | **Chưa làm** | JSON AST condition + ConditionEvaluator | — |
+| F-25 | WorkflowEngine pure domain | P0 | **Chưa làm** | `Core/Workflows/Engine/WorkflowEngine.cs` | — |
+| F-26 | ConditionEvaluator | P0 | **Chưa làm** | `Core/Workflows/Engine/ConditionEvaluator.cs` | — |
+| F-27 | WorkflowDefinitionValidator | P1 | **Chưa làm** | Validate trước khi publish | — |
+
+---
+
+## 2.4 Xử lý hồ sơ
+
+| Mã | Chức năng | Ưu tiên | Trạng thái | Ghi chú | Test liên quan |
+|---|---|---|---|---|---|
+| F-28 | Tạo / Lưu nháp hồ sơ | P0 | **Chưa làm** | `DocumentAppService.CreateAsync` | — |
+| F-29 | Gửi hồ sơ (Submit) | P0 | **Chưa làm** | Đi qua WorkflowEngine; Idempotency-Key | — |
+| F-30 | Phê duyệt (Approve) | P0 | **Chưa làm** | RowVersion + Idempotency-Key; HTTP 409 | — |
+| F-31 | Trả lại (Return/SendBack) | P0 | **Chưa làm** | Vòng xử lý mới | — |
+| F-32 | Từ chối (Reject) | P0 | **Chưa làm** | Kết thúc quy trình | — |
+| F-33 | Xem danh sách việc cần làm (Inbox) | P0 | **Chưa làm** | Filter theo Assignee + DataScope | — |
+| F-34 | Xem lịch sử hồ sơ | P0 | **Chưa làm** | `DocumentHistory` audit trail | — |
+| F-35 | Upload / Xem file đính kèm | P1 | **Chưa làm** | Blob/filesystem storage | — |
+| F-36 | DataScope — phạm vi dữ liệu | P0 | **Chưa làm** | `DocumentDataScope.cs` tại Application | — |
+| F-37 | Concurrency: RowVersion + HTTP 409 | P0 | **Chưa làm** | `[Timestamp] RowVersion` trên Document | — |
+| F-38 | Idempotency-Key chống gửi trùng | P0 | **Chưa làm** | Header + bảng IdempotencyKeys (TTL 24h) | — |
+
+---
+
+## 2.5 Báo cáo và thống kê
+
+| Mã | Chức năng | Ưu tiên | Trạng thái | Ghi chú | Test liên quan |
+|---|---|---|---|---|---|
+| F-39 | Tìm kiếm hồ sơ (full-text / filter) | P1 | **Chưa làm** | JSON_VALUE trên FormData hoặc full-text index | — |
+| F-40 | Dashboard thống kê (số lượng theo trạng thái) | P1 | **Chưa làm** | `DashboardPage.tsx` hiện placeholder | — |
+| F-41 | Export Excel/PDF | P2 | **Chưa làm** | NPOI hoặc QuestPDF | — |
+
+---
+
+## 3. Yêu cầu phi chức năng
+
+| Mã | Yêu cầu | Ưu tiên | Trạng thái | Ghi chú |
+|---|---|---|---|---|
+| F-42 | Real-time thông báo qua SignalR | P0 | **Xong** | `signalrService.ts`, `useNotificationStore.ts`, `/signalr` hub | 
+| F-43 | Localization Tiếng Việt + Tiếng Anh | P1 | **Xong** | `DocumentFlow-vi.xml`, `DocumentFlow-en.xml`, seeded | 
+| F-44 | Swagger API documentation | P1 | **Xong** | Swashbuckle 8.1.2 tại `/swagger` | 
+| F-45 | Unit test domain & AppService | P0 | **Một phần** | 10 test pass (Delegation); thiếu Document/Workflow tests | 
+| F-46 | E2E test Playwright | P1 | **Xong** | 23/23 test pass (users, roles, tenants, org-units) | 
+| F-47 | Integration test SQL Server (concurrency, idempotency) | P0 | **Chưa làm** | `DocumentFlow.IntegrationTests` chưa tạo | 

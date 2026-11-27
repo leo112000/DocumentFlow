@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Threading.Tasks;
+using Abp;
+using Abp.Application.Services.Dto;
+using Abp.Authorization;
+using Abp.Domain.Repositories;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
+using Abp.Runtime.Session;
+using Abp.UI;
+using DocumentFlow.Authorization;
+using DocumentFlow.Delegations.Dto;
+using Microsoft.EntityFrameworkCore;
+
+namespace DocumentFlow.Delegations;
+
+[AbpAuthorize(PermissionNames.DocumentFlow_Delegations)]
+public class DelegationAppService : DocumentFlowAppServiceBase, IDelegationAppService
+{
+    private static readonly IReadOnlyDictionary<string, string> AllowedSortColumns =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["creationTime"] = "CreationTime",
+            ["startDate"] = "StartDate",
+            ["endDate"] = "EndDate",
+            ["isActive"] = "IsActive"
+        };
+
+    private readonly IRepository<Delegation, Guid> _delegationRepository;
+
+    public DelegationAppService(IRepository<Delegation, Guid> delegationRepository)
+    {
+        _delegationRepository = delegationRepository;
+    }
+
+    public async Task<PagedResultDto<DelegationDto>> GetListAsync(GetDelegationsInput input)
+    {
+        var currentUserId = AbpSession.GetUserId();
+        var canManageAll = await PermissionChecker.IsGrantedAsync(PermissionNames.DocumentFlow_Delegations_ManageAll);
+
+        var query = _delegationRepository.GetAll()
+            .AsNoTracking()
+            .WhereIf(!canManageAll, x => x.FromUserId == currentUserId || x.ToUserId == currentUserId)
+            .WhereIf(input.IsActive.HasValue, x => x.IsActive == input.IsActive.Value);
+
+        if (!input.Keyword.IsNullOrWhiteSpace())
+        {
+            var kw = input.Keyword.Trim();
+            query = query.Where(x =>
+                (x.Reason != null && x.Reason.Contains(kw)) ||
+                x.FromUser.UserName.Contains(kw) ||
+                x.ToUser.UserName.Contains(kw));
+        }
+
+        var totalCount = await query.CountAsync();
+        var sorting = ResolveSorting(input.Sorting);
+        var maxCount = Math.Min(input.MaxResultCount, GetDelegationsInput.MaxPageSize);
+
+        var items = await query
+            .OrderBy(sorting)
+            .Skip(input.SkipCount)
+            .Take(maxCount)
+            .Select(x => new DelegationDto
+            {
+                Id = x.Id,
+                FromUserId = x.FromUserId,
+                FromUserName = x.FromUser.UserName,
+                ToUserId = x.ToUserId,
+                ToUserName = x.ToUser.UserName,
+                StartDate = x.StartDate,
+                EndDate = x.EndDate,
+                Reason = x.Reason,
+                IsActive = x.IsActive,
+                CreationTime = x.CreationTime
+            })
+            .ToListAsync();
+
+        return new PagedResultDto<DelegationDto>(totalCount, items);
+    }
+
+    [AbpAuthorize(PermissionNames.DocumentFlow_Delegations_Manage)]
+    public async Task<DelegationDto> CreateAsync(CreateDelegationInput input)
+    {
+        var currentUserId = AbpSession.GetUserId();
+        var fromUserId = input.FromUserId ?? currentUserId;
+
+        if (fromUserId != currentUserId &&
+            !await PermissionChecker.IsGrantedAsync(PermissionNames.DocumentFlow_Delegations_ManageAll))
+        {
+            throw new UserFriendlyException(
+                DelegationErrorCodes.ForbiddenOperation,
+                "Bạn không có quyền tạo ủy quyền thay cho người dùng khác.");
+        }
+
+        var toUser = await UserManager.Users
+            .AsNoTracking()
+            .Where(u => u.Id == input.ToUserId)
+            .Select(u => new { u.Id, u.UserName })
+            .FirstOrDefaultAsync();
+
+        if (toUser == null)
+        {
+            throw new UserFriendlyException(
+                DelegationErrorCodes.InvalidUser,
+                "Người được ủy quyền không tồn tại.");
+        }
+
+        var fromUser = await UserManager.Users
+            .AsNoTracking()
+            .Where(u => u.Id == fromUserId)
+            .Select(u => new { u.Id, u.UserName })
+            .FirstOrDefaultAsync();
+
+        if (fromUser == null)
+        {
+            throw new UserFriendlyException(
+                DelegationErrorCodes.InvalidUser,
+                "Người ủy quyền không tồn tại.");
+        }
+
+        var delegation = new Delegation(
+            SequentialGuidGenerator.Instance.Create(),
+            AbpSession.TenantId,
+            fromUserId,
+            input.ToUserId,
+            input.StartDate,
+            input.EndDate,
+            input.Reason);
+
+        await _delegationRepository.InsertAsync(delegation);
+        await CurrentUnitOfWork.SaveChangesAsync();
+
+        var dto = ObjectMapper.Map<DelegationDto>(delegation);
+        dto.FromUserName = fromUser.UserName;
+        dto.ToUserName = toUser.UserName;
+        return dto;
+    }
+
+    [AbpAuthorize(PermissionNames.DocumentFlow_Delegations_Manage)]
+    public async Task DeactivateAsync(EntityDto<Guid> input)
+    {
+        var delegation = await _delegationRepository.GetAsync(input.Id);
+        var currentUserId = AbpSession.GetUserId();
+
+        if (delegation.FromUserId != currentUserId &&
+            !await PermissionChecker.IsGrantedAsync(PermissionNames.DocumentFlow_Delegations_ManageAll))
+        {
+            throw new UserFriendlyException(
+                DelegationErrorCodes.ForbiddenOperation,
+                "Bạn chỉ có thể hủy ủy quyền do chính mình tạo.");
+        }
+
+        delegation.Deactivate();
+        await CurrentUnitOfWork.SaveChangesAsync();
+    }
+
+    private static string ResolveSorting(string sorting)
+    {
+        if (string.IsNullOrWhiteSpace(sorting))
+        {
+            return "CreationTime DESC";
+        }
+
+        var parts = sorting.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0 || !AllowedSortColumns.TryGetValue(parts[0], out var column))
+        {
+            return "CreationTime DESC";
+        }
+
+        var direction = parts.Length > 1 && parts[1].Equals("ASC", StringComparison.OrdinalIgnoreCase)
+            ? "ASC"
+            : "DESC";
+
+        return $"{column} {direction}";
+    }
+}

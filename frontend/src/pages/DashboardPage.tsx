@@ -10,6 +10,7 @@ import {
   SafetyCertificateOutlined,
   TeamOutlined,
 } from '@ant-design/icons';
+import { PermissionNames } from '@/lib/appconst';
 import { isGranted } from '@/lib/abpUtility';
 import { useRoleStore } from '@/stores/useRoleStore';
 import { useOrganizationUnitStore } from '@/stores/useOrganizationUnitStore';
@@ -26,16 +27,16 @@ export const DashboardPage: React.FC = () => {
   const { tenants, fetchTenants } = useTenantStore();
 
   useEffect(() => {
-    if (isGranted('Pages.Users')) {
+    if (isGranted(PermissionNames.Pages_Users)) {
       fetchUsers({ skipCount: 0, maxResultCount: 1 });
     }
-    if (isGranted('Pages.Roles')) {
+    if (isGranted(PermissionNames.Pages_Roles)) {
       fetchRoles({ skipCount: 0, maxResultCount: 1 });
     }
-    if (isGranted('Pages.OrganizationUnits')) {
+    if (isGranted(PermissionNames.Pages_OrganizationUnits)) {
       fetchUnits();
     }
-    if (isGranted('Pages.Tenants')) {
+    if (isGranted(PermissionNames.Pages_Tenants)) {
       fetchTenants({ skipCount: 0, maxResultCount: 1 });
     }
   }, [fetchRoles, fetchTenants, fetchUnits, fetchUsers]);
@@ -58,7 +59,7 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       <Row gutter={[16, 16]}>
-        {isGranted('Pages.Users') && (
+        {isGranted(PermissionNames.Pages_Users) && (
           <Col xs={24} sm={12} lg={8}>
             <Card
               hoverable
@@ -77,7 +78,7 @@ export const DashboardPage: React.FC = () => {
           </Col>
         )}
 
-        {isGranted('Pages.Roles') && (
+        {isGranted(PermissionNames.Pages_Roles) && (
           <Col xs={24} sm={12} lg={8}>
             <Card
               hoverable
@@ -96,7 +97,7 @@ export const DashboardPage: React.FC = () => {
           </Col>
         )}
 
-        {isGranted('Pages.OrganizationUnits') && (
+        {isGranted(PermissionNames.Pages_OrganizationUnits) && (
           <Col xs={24} sm={12} lg={8}>
             <Card
               hoverable
@@ -115,7 +116,7 @@ export const DashboardPage: React.FC = () => {
           </Col>
         )}
 
-        {isGranted('Pages.Tenants') && (
+        {isGranted(PermissionNames.Pages_Tenants) && (
           <Col xs={24} sm={12} lg={8}>
             <Card
               hoverable

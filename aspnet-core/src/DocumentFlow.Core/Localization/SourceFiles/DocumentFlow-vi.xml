@@ -9,6 +9,9 @@
     <text name="ManagingOrganizationTree" value="Quản lý cây phòng ban" />
     <text name="ManagingMembers" value="Quản lý thành viên" />
     <text name="ManagingRoles" value="Quản lý vai trò" />
+    <text name="Delegations" value="Ủy quyền" />
+    <text name="ManageDelegations" value="Quản lý ủy quyền cá nhân" />
+    <text name="ManageAllDelegations" value="Quản lý toàn bộ ủy quyền" />
     <text name="FormIsNotValidMessage" value="Biểu mẫu không hợp lệ. Vui lòng kiểm tra lại." />
     <text name="TenantNameCanNotBeEmpty" value="Tên tenant không được để trống" />
     <text name="InvalidUserNameOrPassword" value="Tên đăng nhập hoặc mật khẩu không đúng" />

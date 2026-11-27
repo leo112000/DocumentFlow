@@ -1,4 +1,5 @@
 import http from '@/services/httpService';
+import { TenantAvailabilityState } from '@/lib/enum';
 import type { EntityDto, PagedFilterAndSortedRequest, PagedResultDto } from '@/services/dto/common';
 
 // --- TokenAuth ---
@@ -69,12 +70,6 @@ export const sessionService = {
 };
 
 // --- Account ---
-export enum TenantAvailabilityState {
-  Available = 1,
-  InActive = 2,
-  NotFound = 3,
-}
-
 export interface IsTenantAvailableOutput {
   state: TenantAvailabilityState;
   tenantId: number | null;

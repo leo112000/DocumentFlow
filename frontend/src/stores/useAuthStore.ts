@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import AppConsts from '@/lib/appconst';
+import { TenantAvailabilityState } from '@/lib/enum';
 import { getAbp } from '@/lib/abpUtility';
 import { accountService, tokenAuthService } from '@/services/abpServices';
 
@@ -56,11 +57,11 @@ export const useAuthStore = create<AuthState>((set) => ({
       return { ok: true };
     }
     const res = await accountService.isTenantAvailable(tenancyName.trim());
-    if (res.state === 1 && res.tenantId) {
+    if (res.state === TenantAvailabilityState.Available && res.tenantId) {
       abp.multiTenancy.setTenantIdCookie(res.tenantId);
       return { ok: true };
     }
-    if (res.state === 2) {
+    if (res.state === TenantAvailabilityState.InActive) {
       return { ok: false, message: `Tenant "${tenancyName}" is not active.` };
     }
     return { ok: false, message: `Tenant "${tenancyName}" not found.` };

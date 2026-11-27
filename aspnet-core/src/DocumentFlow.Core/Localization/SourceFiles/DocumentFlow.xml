@@ -8,6 +8,9 @@
     <text name="ManagingOrganizationTree" value="Managing organization tree" />
     <text name="ManagingMembers" value="Managing members" />
     <text name="ManagingRoles" value="Managing roles" />
+    <text name="Delegations" value="Delegations" />
+    <text name="ManageDelegations" value="Manage own delegations" />
+    <text name="ManageAllDelegations" value="Manage all delegations" />
     <text name="FormIsNotValidMessage" value="Form is not valid. Please check and fix errors." />
     <text name="TenantNameCanNotBeEmpty" value="Tenant name can not be empty" />
     <text name="InvalidUserNameOrPassword" value="Invalid user name or password" />

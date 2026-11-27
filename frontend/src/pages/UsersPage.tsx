@@ -1,53 +1,24 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  Button,
-  Card,
-  Checkbox,
-  Form,
-  Input,
-  Modal,
-  Popconfirm,
-  Space,
-  Switch,
-  Table,
-  Tabs,
-  Tag,
-  Tooltip,
-  Typography,
-  message,
-} from 'antd';
+import { Button, Card, Input, Popconfirm, Space, Switch, Table, Tag, Tooltip, Typography, message } from 'antd';
 import { DeleteOutlined, EditOutlined, KeyOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
+import ResetPasswordModal from '@/components/Users/ResetPasswordModal';
+import UserFormModal from '@/components/Users/UserFormModal';
+import { PermissionNames } from '@/lib/appconst';
 import { isGranted, L } from '@/lib/abpUtility';
-import { type UserDto, userService } from '@/services/abpServices';
+import type { UserDto } from '@/services/abpServices';
 import { useUserStore } from '@/stores/useUserStore';
 
 export const UsersPage: React.FC = () => {
-  const {
-    users,
-    roles,
-    loading,
-    fetchUsers,
-    fetchRoles,
-    getUser,
-    createUser,
-    updateUser,
-    deleteUser,
-    toggleUserActive,
-  } = useUserStore();
-  const canActivate = isGranted('Pages.Users.Activation');
+  const { users, loading, fetchUsers, deleteUser, toggleUserActive } = useUserStore();
+  const canActivate = isGranted(PermissionNames.Pages_Users_Activation);
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [keyword, setKeyword] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [form] = Form.useForm();
-
   const [resetTarget, setResetTarget] = useState<UserDto | null>(null);
-  const [resetting, setResetting] = useState(false);
-  const [resetForm] = Form.useForm();
 
   const loadData = useCallback(() => {
     fetchUsers({
@@ -60,52 +31,6 @@ export const UsersPage: React.FC = () => {
   useEffect(() => {
     loadData();
   }, [loadData]);
-
-  const openCreateModal = async () => {
-    setEditingId(null);
-    await fetchRoles();
-    form.resetFields();
-    form.setFieldsValue({ isActive: true, roleNames: [] });
-    setModalOpen(true);
-  };
-
-  const openEditModal = async (id: number) => {
-    setEditingId(id);
-    await fetchRoles();
-    const user = await getUser(id);
-    form.setFieldsValue({
-      ...user,
-      roleNames: user.roleNames || [],
-    });
-    setModalOpen(true);
-  };
-
-  const handleSubmit = async () => {
-    const values = await form.validateFields();
-    setSaving(true);
-    try {
-      const payload = {
-        userName: values.userName,
-        name: values.name,
-        surname: values.surname,
-        emailAddress: values.emailAddress,
-        isActive: Boolean(values.isActive),
-        roleNames: values.roleNames || [],
-        ...(editingId ? { id: editingId } : { password: values.password }),
-      };
-      if (editingId) {
-        await updateUser(payload);
-        message.success('User updated');
-      } else {
-        await createUser(payload);
-        message.success('User created');
-      }
-      setModalOpen(false);
-      loadData();
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const columns: ColumnsType<UserDto> = [
     {
@@ -158,7 +83,10 @@ export const UsersPage: React.FC = () => {
               type="text"
               size="small"
               icon={<EditOutlined />}
-              onClick={() => openEditModal(record.id)}
+              onClick={() => {
+                setEditingId(record.id);
+                setModalOpen(true);
+              }}
             />
           </Tooltip>
           <Tooltip title={L('ResetPassword') || 'Reset Password'}>
@@ -166,10 +94,7 @@ export const UsersPage: React.FC = () => {
               type="text"
               size="small"
               icon={<KeyOutlined />}
-              onClick={() => {
-                resetForm.resetFields();
-                setResetTarget(record);
-              }}
+              onClick={() => setResetTarget(record)}
             />
           </Tooltip>
           <Popconfirm
@@ -209,7 +134,15 @@ export const UsersPage: React.FC = () => {
             }}
             className="w-60"
           />
-          <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal} className="!bg-indigo-600">
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            className="!bg-indigo-600"
+            onClick={() => {
+              setEditingId(null);
+              setModalOpen(true);
+            }}
+          >
             {L('CreateNewUser') || 'New User'}
           </Button>
         </div>
@@ -232,170 +165,14 @@ export const UsersPage: React.FC = () => {
         }}
       />
 
-      <Modal
-        title={editingId ? L('EditUser') || 'Edit User' : L('CreateNewUser') || 'Create User'}
+      <UserFormModal
         open={modalOpen}
-        onCancel={() => setModalOpen(false)}
-        onOk={handleSubmit}
-        confirmLoading={saving}
-        destroyOnClose
-        width={560}
-      >
-        <Form form={form} layout="vertical" className="mt-2">
-          <Tabs
-            items={[
-              {
-                key: 'details',
-                label: L('UserDetails') || 'User Details',
-                children: (
-                  <>
-                    <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-                      <Form.Item
-                        name="name"
-                        label={L('Name') || 'First Name'}
-                        rules={[{ required: true, message: 'Required' }]}
-                      >
-                        <Input />
-                      </Form.Item>
-                      <Form.Item
-                        name="surname"
-                        label={L('Surname') || 'Last Name'}
-                        rules={[{ required: true, message: 'Required' }]}
-                      >
-                        <Input />
-                      </Form.Item>
-                    </div>
-                    <Form.Item
-                      name="userName"
-                      label={L('UserName') || 'Username'}
-                      rules={[{ required: true, message: 'Required' }]}
-                    >
-                      <Input />
-                    </Form.Item>
-                    <Form.Item
-                      name="emailAddress"
-                      label={L('EmailAddress') || 'Email'}
-                      rules={[
-                        { required: true, message: 'Required' },
-                        { type: 'email', message: 'Invalid email' },
-                      ]}
-                    >
-                      <Input />
-                    </Form.Item>
-                    {!editingId && (
-                      <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-                        <Form.Item
-                          name="password"
-                          label={L('Password') || 'Password'}
-                          rules={[{ required: true, message: 'Required' }]}
-                        >
-                          <Input.Password />
-                        </Form.Item>
-                        <Form.Item
-                          name="confirmPassword"
-                          label={L('ConfirmPassword') || 'Confirm Password'}
-                          dependencies={['password']}
-                          rules={[
-                            { required: true, message: 'Required' },
-                            ({ getFieldValue }) => ({
-                              validator(_, value) {
-                                if (!value || getFieldValue('password') === value) {
-                                  return Promise.resolve();
-                                }
-                                return Promise.reject(new Error('Passwords do not match'));
-                              },
-                            }),
-                          ]}
-                        >
-                          <Input.Password />
-                        </Form.Item>
-                      </div>
-                    )}
-                    <Form.Item name="isActive" valuePropName="checked">
-                      <Checkbox>{L('IsActive') || 'Active'}</Checkbox>
-                    </Form.Item>
-                  </>
-                ),
-              },
-              {
-                key: 'roles',
-                label: L('Roles') || 'Roles',
-                forceRender: true,
-                children: (
-                  <Form.Item name="roleNames">
-                    <Checkbox.Group className="grid grid-cols-2 gap-2">
-                      {roles.map((r) => (
-                        <Checkbox key={r.normalizedName} value={r.normalizedName}>
-                          {r.displayName}
-                        </Checkbox>
-                      ))}
-                    </Checkbox.Group>
-                  </Form.Item>
-                ),
-              },
-            ]}
-          />
-        </Form>
-      </Modal>
+        editingId={editingId}
+        onClose={() => setModalOpen(false)}
+        onSaved={loadData}
+      />
 
-      <Modal
-        title={`${L('ResetPassword') || 'Reset Password'} — ${resetTarget?.userName || ''}`}
-        open={Boolean(resetTarget)}
-        onCancel={() => setResetTarget(null)}
-        confirmLoading={resetting}
-        destroyOnClose
-        onOk={async () => {
-          if (!resetTarget) return;
-          const values = await resetForm.validateFields();
-          setResetting(true);
-          try {
-            await userService.resetPassword({
-              adminPassword: values.adminPassword,
-              userId: resetTarget.id,
-              newPassword: values.newPassword,
-            });
-            message.success(L('SavedSuccessfully') || 'Password reset successfully');
-            setResetTarget(null);
-          } finally {
-            setResetting(false);
-          }
-        }}
-      >
-        <Form form={resetForm} layout="vertical" className="mt-2">
-          <Form.Item
-            name="adminPassword"
-            label={L('AdminPassword') || 'Your Admin Password'}
-            rules={[{ required: true, message: 'Required' }]}
-          >
-            <Input.Password />
-          </Form.Item>
-          <Form.Item
-            name="newPassword"
-            label={L('NewPassword') || 'New Password'}
-            rules={[{ required: true, message: 'Required' }]}
-          >
-            <Input.Password />
-          </Form.Item>
-          <Form.Item
-            name="confirmNewPassword"
-            label={L('ConfirmNewPassword') || 'Confirm New Password'}
-            dependencies={['newPassword']}
-            rules={[
-              { required: true, message: 'Required' },
-              ({ getFieldValue }) => ({
-                validator(_, value) {
-                  if (!value || getFieldValue('newPassword') === value) {
-                    return Promise.resolve();
-                  }
-                  return Promise.reject(new Error(L('PasswordsDoNotMatch') || 'Passwords do not match'));
-                },
-              }),
-            ]}
-          >
-            <Input.Password />
-          </Form.Item>
-        </Form>
-      </Modal>
+      <ResetPasswordModal target={resetTarget} onClose={() => setResetTarget(null)} />
     </Card>
   );
 };

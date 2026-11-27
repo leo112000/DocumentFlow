@@ -1,3 +1,14 @@
+export const PermissionNames = {
+  Pages_Tenants: 'Pages.Tenants',
+  Pages_Users: 'Pages.Users',
+  Pages_Users_Activation: 'Pages.Users.Activation',
+  Pages_Roles: 'Pages.Roles',
+  Pages_OrganizationUnits: 'Pages.OrganizationUnits',
+  Pages_OrganizationUnits_ManageOrganizationTree: 'Pages.OrganizationUnits.ManageOrganizationTree',
+  Pages_OrganizationUnits_ManageMembers: 'Pages.OrganizationUnits.ManageMembers',
+  Pages_OrganizationUnits_ManageRoles: 'Pages.OrganizationUnits.ManageRoles',
+} as const;
+
 const AppConsts = {
   userManagement: {
     defaultAdminUserName: 'admin',
@@ -8,6 +19,7 @@ const AppConsts = {
   authorization: {
     encryptedAuthTokenName: 'enc_auth_token',
   },
+  permissions: PermissionNames,
   appBaseUrl: import.meta.env.VITE_APP_BASE_URL || 'http://localhost:3000',
   remoteServiceBaseUrl: import.meta.env.VITE_REMOTE_SERVICE_BASE_URL || 'https://localhost:44311/',
 };

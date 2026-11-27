@@ -33,7 +33,7 @@ test.describe('Password Management', () => {
     await expect(row).toBeVisible();
 
     // Click Reset Password button (second icon button in Actions column)
-    await row.locator('button').nth(1).click();
+    await row.locator('td').last().locator('button').nth(1).click();
 
     const modal = page.getByRole('dialog', { name: new RegExp(userName, 'i') });
     await expect(modal).toBeVisible();
