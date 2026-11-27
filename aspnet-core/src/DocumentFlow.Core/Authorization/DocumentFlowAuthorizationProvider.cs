@@ -24,6 +24,11 @@ public class DocumentFlowAuthorizationProvider : AuthorizationProvider
 
         var templates = context.CreatePermission(PermissionNames.DocumentFlow_Templates, L("DocumentTemplates"));
         templates.CreateChildPermission(PermissionNames.DocumentFlow_Templates_Manage, L("ManageDocumentTemplates"));
+
+        var documents = context.CreatePermission(PermissionNames.DocumentFlow_Documents, L("Documents"));
+        documents.CreateChildPermission(PermissionNames.DocumentFlow_Documents_Create, L("CreateDocuments"));
+        documents.CreateChildPermission(PermissionNames.DocumentFlow_Documents_ViewDepartment, L("ViewDepartmentDocuments"));
+        documents.CreateChildPermission(PermissionNames.DocumentFlow_Documents_ViewAll, L("ViewAllDocuments"));
     }
 
     private static ILocalizableString L(string name)

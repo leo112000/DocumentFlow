@@ -103,7 +103,7 @@ public class Document : FullAuditedAggregateRoot<Guid>, IMayHaveTenant
         Histories = new List<DocumentHistory>();
     }
 
-    public void UpdateDraft(string title, string data)
+    public void UpdateDraft(string title, string data, long? creatorOuId = null)
     {
         if (Status != DocumentStatus.Draft && Status != DocumentStatus.Returned)
         {
@@ -113,6 +113,21 @@ public class Document : FullAuditedAggregateRoot<Guid>, IMayHaveTenant
         if (string.IsNullOrWhiteSpace(title))
         {
             throw new UserFriendlyException("Tiêu đề hồ sơ không được để trống.");
+        }
+
+        if (creatorOuId.HasValue && creatorOuId.Value != CreatorOuId)
+        {
+            if (Status != DocumentStatus.Draft)
+            {
+                throw new UserFriendlyException("Chỉ được thay đổi phòng ban khi hồ sơ ở trạng thái Nháp.");
+            }
+
+            if (creatorOuId.Value <= 0)
+            {
+                throw new UserFriendlyException("Phòng ban khởi tạo không hợp lệ.");
+            }
+
+            CreatorOuId = creatorOuId.Value;
         }
 
         Title = title.Trim();

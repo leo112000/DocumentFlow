@@ -6,6 +6,8 @@ import {
   AppstoreOutlined,
   DashboardOutlined,
   FileDoneOutlined,
+  FileTextOutlined,
+  InboxOutlined,
   InfoCircleOutlined,
   SafetyCertificateOutlined,
   SwapOutlined,
@@ -50,6 +52,12 @@ export const AppLayout: React.FC = () => {
       : null,
     isGranted(PermissionNames.Pages_Tenants)
       ? { key: '/tenants', icon: <AppstoreOutlined />, label: L('Tenants') || 'Tenants' }
+      : null,
+    isGranted(PermissionNames.DocumentFlow_Documents)
+      ? { key: '/documents', icon: <FileTextOutlined />, label: L('Documents') }
+      : null,
+    isGranted(PermissionNames.DocumentFlow_Documents)
+      ? { key: '/pending-tasks', icon: <InboxOutlined />, label: L('PendingTasksTitle') }
       : null,
     isGranted(PermissionNames.DocumentFlow_Templates)
       ? { key: '/templates', icon: <FileDoneOutlined />, label: L('TemplatesAndWorkflows') }

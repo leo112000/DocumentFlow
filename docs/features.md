@@ -58,17 +58,17 @@
 
 | Mã | Chức năng | Ưu tiên | Trạng thái | Ghi chú | Test liên quan |
 |---|---|---|---|---|---|
-| F-28 | Tạo / Lưu nháp hồ sơ | P0 | **Chưa làm** | `DocumentAppService.CreateAsync` | — |
-| F-29 | Gửi hồ sơ (Submit) | P0 | **Chưa làm** | Đi qua WorkflowEngine; Idempotency-Key | — |
-| F-30 | Phê duyệt (Approve) | P0 | **Chưa làm** | RowVersion + Idempotency-Key; HTTP 409 | — |
-| F-31 | Trả lại (Return/SendBack) | P0 | **Chưa làm** | Vòng xử lý mới | — |
-| F-32 | Từ chối (Reject) | P0 | **Chưa làm** | Kết thúc quy trình | — |
-| F-33 | Xem danh sách việc cần làm (Inbox) | P0 | **Chưa làm** | Filter theo Assignee + DataScope | — |
-| F-34 | Xem lịch sử hồ sơ | P0 | **Chưa làm** | `DocumentHistory` audit trail | — |
-| F-35 | Upload / Xem file đính kèm | P1 | **Chưa làm** | Blob/filesystem storage | — |
-| F-36 | DataScope — phạm vi dữ liệu | P0 | **Chưa làm** | `DocumentDataScope.cs` tại Application | — |
-| F-37 | Concurrency: RowVersion + HTTP 409 | P0 | **Chưa làm** | `[Timestamp] RowVersion` trên Document | — |
-| F-38 | Idempotency-Key chống gửi trùng | P0 | **Chưa làm** | Header + bảng IdempotencyKeys (TTL 24h) | — |
+| F-28 | Tạo / Lưu nháp hồ sơ | P0 | **Xong** | `DocumentAppService.CreateAsync` / `UpdateAsync` + `DocumentFormModal` | `DocumentAppService_Tests.cs` |
+| F-29 | Gửi hồ sơ (Submit) | P0 | **Xong** | Đi qua `WorkflowEngine`; `Idempotency-Key` + `DocumentFieldValues` | `DocumentAppService_Tests.cs` |
+| F-30 | Phê duyệt (Approve) | P0 | **Xong** | `RowVersion` + `Idempotency-Key` + Delegation + SignalR | `DocumentAppService_Tests.cs` |
+| F-31 | Trả lại (Return/SendBack) | P0 | **Xong** | Quay về `Returned` & resubmit từ `Returned` | `DocumentAppService_Tests.cs` |
+| F-32 | Từ chối (Reject) | P0 | **Xong** | Kết thúc quy trình (`Rejected`) | `DocumentAppService_Tests.cs` |
+| F-33 | Xem danh sách việc cần làm (Inbox) | P0 | **Xong** | `GetMyPendingTasksAsync` + `PendingTasksPage` | `DocumentAppService_Tests.cs` |
+| F-34 | Xem lịch sử hồ sơ | P0 | **Xong** | `DocumentHistory` audit trail + `DocumentDetailModal` | `DocumentAppService_Tests.cs` |
+| F-35 | Upload / Xem file đính kèm | P1 | **Xong** | `FormAttachment` (`FormFileService` / `DynamicFormRenderer`) | `FormFileService` |
+| F-36 | DataScope — phạm vi dữ liệu | P0 | **Xong** | `DocumentDataScope.ApplyDataScope()` tại Application | `DocumentAppService_Tests.cs` |
+| F-37 | Concurrency: RowVersion + HTTP 409 | P0 | **Xong** | `[Timestamp] RowVersion` check (`UserFriendlyException` 409); test SQL thật ở F-47 | `DocumentAppService.cs` |
+| F-38 | Idempotency-Key chống gửi trùng | P0 | **Xong** | Header `Idempotency-Key` + bảng `IdempotencyKeys` (TTL 24h) | `DocumentAppService_Tests.cs` |
 
 ---
 
@@ -76,8 +76,8 @@
 
 | Mã | Chức năng | Ưu tiên | Trạng thái | Ghi chú | Test liên quan |
 |---|---|---|---|---|---|
-| F-39 | Tìm kiếm hồ sơ (full-text / filter) | P1 | **Chưa làm** | JSON_VALUE trên FormData hoặc full-text index | — |
-| F-40 | Dashboard thống kê (số lượng theo trạng thái) | P1 | **Chưa làm** | `DashboardPage.tsx` hiện placeholder | — |
+| F-39 | Tìm kiếm hồ sơ (full-text / filter) | P1 | **Chưa làm** | Đã có filter từ khóa/trạng thái; còn JSON_VALUE / full-text index | — |
+| F-40 | Dashboard thống kê (số lượng theo trạng thái) | P1 | **Xong** | `GetDashboardStatsAsync` + `DashboardPage.tsx` | `DocumentAppService.cs` |
 | F-41 | Export Excel/PDF | P2 | **Chưa làm** | NPOI hoặc QuestPDF | — |
 
 ---

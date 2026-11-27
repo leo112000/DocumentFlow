@@ -1,0 +1,261 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Button, Card, Input, Popconfirm, Select, Space, Table, Tag, Tooltip, message } from 'antd';
+import { EditOutlined, EyeOutlined, PlusOutlined, SearchOutlined, SendOutlined } from '@ant-design/icons';
+import DocumentDetailModal from '@/components/Documents/DocumentDetailModal';
+import DocumentFormModal from '@/components/Documents/DocumentFormModal';
+import { PermissionNames } from '@/lib/appconst';
+import { isGranted, L } from '@/lib/abpUtility';
+import { DocumentStatus, DocumentStatusKey, getDocumentStatusOptions } from '@/lib/enum';
+import {
+  documentService,
+  type DocumentDetailDto,
+  type DocumentDto,
+} from '@/services/documentService';
+
+export const DocumentsPage: React.FC = () => {
+  const [items, setItems] = useState<DocumentDto[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [keyword, setKeyword] = useState('');
+  const [statusFilter, setStatusFilter] = useState<DocumentStatus | undefined>(undefined);
+  const [page, setPage] = useState(1);
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingDoc, setEditingDoc] = useState<DocumentDetailDto | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [selectedDetail, setSelectedDetail] = useState<DocumentDetailDto | null>(null);
+
+  const canCreate = isGranted(PermissionNames.DocumentFlow_Documents_Create);
+
+  const fetchList = useCallback(async (kw = keyword, st = statusFilter, p = page) => {
+    setLoading(true);
+    try {
+      const res = await documentService.getList({
+        keyword: kw || undefined,
+        status: st,
+        skipCount: (p - 1) * 10,
+        maxResultCount: 10,
+      });
+      setItems(res.items);
+      setTotalCount(res.totalCount);
+    } finally {
+      setLoading(false);
+    }
+  }, [keyword, statusFilter, page]);
+
+  useEffect(() => {
+    fetchList();
+  }, [fetchList]);
+
+  const handleOpenEdit = async (id: string) => {
+    const detail = await documentService.getDetail(id);
+    setEditingDoc(detail);
+    setFormOpen(true);
+  };
+
+  const handleOpenDetail = async (id: string) => {
+    const detail = await documentService.getDetail(id);
+    setSelectedDetail(detail);
+    setDetailOpen(true);
+  };
+
+  const handleSaveForm = async (values: {
+    templateId: string;
+    title: string;
+    creatorOuId: number;
+    data: string;
+    attachmentIds: string[];
+    submitNow: boolean;
+  }) => {
+    setSaving(true);
+    try {
+      let saved: DocumentDto;
+      if (editingDoc) {
+        saved = await documentService.update({
+          id: editingDoc.id,
+          title: values.title,
+          creatorOuId: editingDoc.status === DocumentStatus.Draft ? values.creatorOuId : undefined,
+          data: values.data,
+          rowVersion: editingDoc.rowVersion,
+          attachmentIds: values.attachmentIds,
+        });
+      } else {
+        saved = await documentService.create({
+          templateId: values.templateId,
+          title: values.title,
+          creatorOuId: values.creatorOuId,
+          data: values.data,
+          attachmentIds: values.attachmentIds,
+        });
+      }
+
+      if (values.submitNow) {
+        await documentService.submit({ documentId: saved.id, rowVersion: saved.rowVersion });
+      }
+
+      message.success(L('SavedSuccessfully'));
+      setFormOpen(false);
+      fetchList();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDirectSubmit = async (row: DocumentDto) => {
+    await documentService.submit({ documentId: row.id, rowVersion: row.rowVersion });
+    message.success(L('SavedSuccessfully'));
+    fetchList();
+  };
+
+  const columns = [
+    {
+      title: L('DocumentNo'),
+      dataIndex: 'documentNo',
+      key: 'documentNo',
+      render: (val: string) => (val ? <Tag color="blue">{val}</Tag> : '—'),
+    },
+    {
+      title: L('DocumentTitle'),
+      dataIndex: 'title',
+      key: 'title',
+      render: (val: string) => <span className="font-medium">{val}</span>,
+    },
+    {
+      title: L('TemplateName'),
+      dataIndex: 'templateName',
+      key: 'templateName',
+    },
+    {
+      title: L('CurrentStep'),
+      dataIndex: 'currentStepName',
+      key: 'currentStepName',
+      render: (val: string) => val || '—',
+    },
+    {
+      title: L('Status'),
+      dataIndex: 'status',
+      key: 'status',
+      render: (status: DocumentStatus) => {
+        const meta = DocumentStatusKey[status];
+        return <Tag color={meta.color}>{L(meta.key)}</Tag>;
+      },
+    },
+    {
+      title: L('Actions'),
+      key: 'actions',
+      align: 'right' as const,
+      render: (_: unknown, row: DocumentDto) => {
+        const isEditable =
+          canCreate && (row.status === DocumentStatus.Draft || row.status === DocumentStatus.Returned);
+        return (
+          <Space>
+            <Tooltip title={L('View')}>
+              <Button
+                size="small"
+                icon={<EyeOutlined />}
+                onClick={() => handleOpenDetail(row.id)}
+              />
+            </Tooltip>
+            {isEditable && (
+              <>
+                <Tooltip title={L('Edit')}>
+                  <Button
+                    size="small"
+                    icon={<EditOutlined />}
+                    onClick={() => handleOpenEdit(row.id)}
+                  />
+                </Tooltip>
+                <Popconfirm
+                  title={L('SubmitDocument')}
+                  onConfirm={() => handleDirectSubmit(row)}
+                  okText={L('Confirm')}
+                  cancelText={L('Cancel')}
+                >
+                  <Tooltip title={L('SubmitDocument')}>
+                    <Button size="small" type="primary" icon={<SendOutlined />} />
+                  </Tooltip>
+                </Popconfirm>
+              </>
+            )}
+          </Space>
+        );
+      },
+    },
+  ];
+
+  return (
+    <Card
+      title={L('DocumentListTitle')}
+      extra={
+        canCreate && (
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => {
+              setEditingDoc(null);
+              setFormOpen(true);
+            }}
+          >
+            {L('CreateDocument')}
+          </Button>
+        )
+      }
+    >
+      <div className="mb-4 flex flex-wrap gap-3">
+        <Input
+          placeholder={L('SearchWithThreeDot')}
+          prefix={<SearchOutlined className="text-slate-400" />}
+          value={keyword}
+          onChange={(e) => {
+            setKeyword(e.target.value);
+            setPage(1);
+          }}
+          className="max-w-sm"
+          allowClear
+        />
+        <Select
+          placeholder={L('Status')}
+          allowClear
+          value={statusFilter}
+          onChange={(val) => {
+            setStatusFilter(val);
+            setPage(1);
+          }}
+          className="w-44"
+          options={getDocumentStatusOptions()}
+        />
+      </div>
+
+      <Table
+        rowKey="id"
+        loading={loading}
+        dataSource={items}
+        columns={columns}
+        pagination={{
+          current: page,
+          pageSize: 10,
+          total: totalCount,
+          onChange: (p) => setPage(p),
+        }}
+      />
+
+      <DocumentFormModal
+        open={formOpen}
+        editingDoc={editingDoc}
+        saving={saving}
+        onCancel={() => setFormOpen(false)}
+        onSave={handleSaveForm}
+      />
+
+      <DocumentDetailModal
+        open={detailOpen}
+        document={selectedDetail}
+        onCancel={() => setDetailOpen(false)}
+      />
+    </Card>
+  );
+};
+
+export default DocumentsPage;

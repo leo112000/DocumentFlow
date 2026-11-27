@@ -13,7 +13,7 @@ import {
 import DynamicFormRenderer from '@/components/Templates/DynamicFormRenderer';
 import FieldConfigModal from '@/components/Templates/FieldConfigModal';
 import WorkflowDesigner from '@/components/Workflows/WorkflowDesigner';
-import { L } from '@/lib/abpUtility';
+import { L, Lf } from '@/lib/abpUtility';
 import { getFormFieldTypeLabel, TemplateVersionStatus } from '@/lib/enum';
 import {
   documentTemplateService,
@@ -79,7 +79,7 @@ export const FormDesignerPage: React.FC = () => {
       setFields((prev) => prev.map((f) => (f.key === editingField.key ? field : f)));
     } else {
       if (fields.some((f) => f.key.toLowerCase() === field.key.toLowerCase())) {
-        message.error(`Mã trường '${field.key}' đã tồn tại.`);
+        message.error(Lf('FieldKeyExists', field.key));
         return;
       }
       setFields((prev) => [...prev, field]);

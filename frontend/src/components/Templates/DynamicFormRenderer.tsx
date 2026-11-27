@@ -2,10 +2,49 @@ import React from 'react';
 import { Button, DatePicker, Form, Input, InputNumber, Select, Table, Upload, message } from 'antd';
 import type { FormInstance, UploadFile } from 'antd';
 import { DeleteOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons';
-import { L } from '@/lib/abpUtility';
+import dayjs from 'dayjs';
+import { L, Lf } from '@/lib/abpUtility';
 import { FormFieldType } from '@/lib/enum';
 import { attachmentService } from '@/services/attachmentService';
 import type { FormFieldDefinition, FormSchema, VisibleCondition } from '@/services/documentTemplateService';
+
+export const toDayjsValue = (value: unknown): dayjs.Dayjs | undefined => {
+  if (value === undefined || value === null || value === '') return undefined;
+  if (dayjs.isDayjs(value)) return value.isValid() ? value : undefined;
+  const parsed = dayjs(value as string | number | Date);
+  return parsed.isValid() ? parsed : undefined;
+};
+
+export const hydrateFormData = (
+  schema: FormSchema,
+  rawData?: string,
+): Record<string, unknown> => {
+  let parsed: Record<string, unknown> = {};
+  try {
+    parsed = rawData ? (JSON.parse(rawData) as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+
+  for (const field of schema.fields) {
+    if (field.type === FormFieldType.Date) {
+      parsed[field.key] = toDayjsValue(parsed[field.key]);
+    } else if (field.type === FormFieldType.Table && Array.isArray(parsed[field.key])) {
+      const dateCols = (field.columns || []).filter((c) => c.type === FormFieldType.Date);
+      if (dateCols.length > 0) {
+        parsed[field.key] = (parsed[field.key] as Record<string, unknown>[]).map((row) => {
+          const nextRow = { ...row };
+          for (const col of dateCols) {
+            nextRow[col.key] = toDayjsValue(nextRow[col.key]);
+          }
+          return nextRow;
+        });
+      }
+    }
+  }
+
+  return parsed;
+};
 
 interface DynamicFormRendererProps {
   schema: FormSchema;
@@ -41,7 +80,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({ schema
       case FormFieldType.Text:
         return (
           <Input
-            placeholder={field.placeholder || `Nhập ${field.label.toLowerCase()}...`}
+            placeholder={field.placeholder || Lf('EnterFieldPlaceholder', field.label.toLowerCase())}
             maxLength={field.maxLength}
             disabled={readOnly}
           />
@@ -74,7 +113,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({ schema
             beforeUpload={(file) => {
               const maxMb = field.maxSizeMb || 20;
               if (file.size > maxMb * 1024 * 1024) {
-                message.error(`Tệp tin không được vượt quá ${maxMb} MB.`);
+                message.error(Lf('FileSizeLimitExceeded', maxMb));
                 return Upload.LIST_IGNORE;
               }
               if (field.allowedExtensions) {
@@ -84,7 +123,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({ schema
                   .filter(Boolean);
                 const ext = `.${file.name.split('.').pop()?.toLowerCase() || ''}`;
                 if (allowed.length > 0 && !allowed.includes(ext)) {
-                  message.error(`Chỉ cho phép định dạng: ${field.allowedExtensions}`);
+                  message.error(Lf('AllowedExtensionsError', field.allowedExtensions));
                   return Upload.LIST_IGNORE;
                 }
               }
@@ -93,7 +132,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({ schema
             customRequest={async ({ file, onSuccess, onError }) => {
               try {
                 const dto = await attachmentService.upload(file as File, field.key);
-                message.success(`Đã tải lên ${dto.fileName}`);
+                message.success(Lf('UploadedSuccessfully', dto.fileName));
                 onSuccess?.({
                   id: dto.id,
                   name: dto.fileName,
@@ -127,6 +166,11 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({ schema
                   <Form.Item
                     name={[row.name, col.key]}
                     rules={col.required ? [{ required: true }] : undefined}
+                    getValueProps={
+                      col.type === FormFieldType.Date
+                        ? (val) => ({ value: toDayjsValue(val) })
+                        : undefined
+                    }
                     className="!mb-0"
                   >
                     {col.type === FormFieldType.Number ? (
@@ -193,16 +237,16 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({ schema
 
         const rules: Record<string, unknown>[] = [];
         if (field.required && field.type !== FormFieldType.Table) {
-          rules.push({ required: true, message: `Vui lòng nhập ${field.label}` });
+          rules.push({ required: true, message: Lf('PleaseEnterField', field.label) });
         }
         if (field.type === FormFieldType.Text && field.maxLength) {
-          rules.push({ max: field.maxLength, message: `Không được vượt quá ${field.maxLength} ký tự` });
+          rules.push({ max: field.maxLength, message: Lf('MaxLengthError', field.maxLength) });
         }
         if (field.type === FormFieldType.Text && field.pattern) {
           try {
             rules.push({
               pattern: new RegExp(field.pattern),
-              message: field.patternMessage || `${field.label} không đúng định dạng`,
+              message: field.patternMessage || Lf('InvalidFormatError', field.label),
             });
           } catch {
             // Bỏ qua regex không hợp lệ khi đang nhập
@@ -222,7 +266,16 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({ schema
             key={field.key}
             name={field.key}
             label={field.label}
-            initialValue={field.defaultValue}
+            initialValue={
+              field.type === FormFieldType.Date
+                ? toDayjsValue(field.defaultValue)
+                : field.defaultValue
+            }
+            getValueProps={
+              field.type === FormFieldType.Date
+                ? (val) => ({ value: toDayjsValue(val) })
+                : undefined
+            }
             rules={rules}
           >
             {renderFieldInput(field)}

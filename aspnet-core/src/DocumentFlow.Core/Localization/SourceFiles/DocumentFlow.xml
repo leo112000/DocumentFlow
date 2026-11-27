@@ -261,5 +261,67 @@
     <text name="NoEdgesYet">No connections yet</text>
     <text name="PublishedSuccessfully">Published successfully!</text>
     <text name="DeletedSuccessfully">Deleted successfully</text>
+    <text name="DraftCreatedVersion">Created draft v{0}</text>
+    <text name="FieldKeyExists">Field key '{0}' already exists.</text>
+    <text name="EnterFieldPlaceholder">Enter {0}...</text>
+    <text name="FileSizeLimitExceeded">File size must not exceed {0} MB.</text>
+    <text name="AllowedExtensionsError">Only allowed extensions: {0}</text>
+    <text name="UploadedSuccessfully">Uploaded {0}</text>
+    <text name="PleaseEnterField">Please enter {0}</text>
+    <text name="MaxLengthError">Must not exceed {0} characters</text>
+    <text name="InvalidFormatError">{0} format is invalid</text>
+
+    <!-- Documents & Tasks (2.4) -->
+    <text name="Documents">Documents</text>
+    <text name="CreateDocuments">Create Documents</text>
+    <text name="ViewDepartmentDocuments">View Department Documents</text>
+    <text name="ViewAllDocuments">View All Documents</text>
+    <text name="DocumentListTitle">Document Management</text>
+    <text name="PendingTasksTitle">My Pending Tasks</text>
+    <text name="CreateDocument">Create Document</text>
+    <text name="EditDocument">Edit Document</text>
+    <text name="DocumentNo">Document No</text>
+    <text name="DocumentTitle">Title</text>
+    <text name="CurrentStep">Current Step</text>
+    <text name="Creator">Creator</text>
+    <text name="CreatorOu">Department</text>
+    <text name="SubmittedTime">Submitted Time</text>
+    <text name="SubmitDocument">Submit Document</text>
+    <text name="SaveAsDraft">Save as Draft</text>
+    <text name="SaveAndSubmit">Save &amp; Submit</text>
+    <text name="Approve">Approve</text>
+    <text name="Return">Return</text>
+    <text name="Reject">Reject</text>
+    <text name="Comment">Comment / Reason</text>
+    <text name="CommentRequired">Please enter a comment or reason</text>
+    <text name="DocumentDetailTitle">Document Details</text>
+    <text name="DocumentDataTab">Form Data</text>
+    <text name="DocumentHistoryTab">Approval History</text>
+    <text name="OnBehalfOf">On behalf of {0}</text>
+    <text name="StepName">Step</text>
+    <text name="AssignedTime">Assigned Time</text>
+    <text name="TotalDocuments">Total Documents</text>
+    <text name="InProgressDocuments">In Progress</text>
+    <text name="ApprovedDocuments">Approved</text>
+    <text name="RejectedDocuments">Rejected</text>
+    <text name="MyPendingCount">Pending My Approval</text>
+
+    <!-- Document Status & History Actions -->
+    <text name="DocStatusDraft">Draft</text>
+    <text name="DocStatusInProgress">In Progress</text>
+    <text name="DocStatusReturned">Returned</text>
+    <text name="DocStatusApproved">Approved</text>
+    <text name="DocStatusRejected">Rejected</text>
+    <text name="DocStatusCancelled">Cancelled</text>
+    <text name="HistoryCreated">Created draft</text>
+    <text name="HistoryUpdated">Updated draft</text>
+    <text name="HistorySubmitted">Submitted</text>
+    <text name="HistoryApproved">Approved</text>
+    <text name="HistoryReturned">Returned</text>
+    <text name="HistoryRejected">Rejected</text>
+    <text name="HistoryCancelled">Cancelled</text>
+    <text name="HistoryStepStarted">Step started</text>
+    <text name="HistoryCompleted">Completed</text>
+    <text name="HistoryResubmitted">Resubmitted</text>
   </texts>
 </localizationDictionary>

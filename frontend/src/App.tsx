@@ -16,6 +16,8 @@ import UsersPage from '@/pages/UsersPage';
 import DocumentTemplatesPage from '@/pages/DocumentTemplatesPage';
 import FormDesignerPage from '@/pages/FormDesignerPage';
 import DelegationsPage from '@/pages/DelegationsPage';
+import DocumentsPage from '@/pages/DocumentsPage';
+import PendingTasksPage from '@/pages/PendingTasksPage';
 
 export const App: React.FC = () => {
   return (
@@ -94,6 +96,22 @@ export const App: React.FC = () => {
               element={
                 <ProtectedRoute permission={PermissionNames.DocumentFlow_Delegations}>
                   <DelegationsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/documents"
+              element={
+                <ProtectedRoute permission={PermissionNames.DocumentFlow_Documents}>
+                  <DocumentsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/pending-tasks"
+              element={
+                <ProtectedRoute permission={PermissionNames.DocumentFlow_Documents}>
+                  <PendingTasksPage />
                 </ProtectedRoute>
               }
             />

@@ -12,6 +12,10 @@ export const PermissionNames = {
   DocumentFlow_Delegations: 'DocumentFlow.Delegations',
   DocumentFlow_Delegations_Manage: 'DocumentFlow.Delegations.Manage',
   DocumentFlow_Delegations_ManageAll: 'DocumentFlow.Delegations.ManageAll',
+  DocumentFlow_Documents: 'DocumentFlow.Documents',
+  DocumentFlow_Documents_Create: 'DocumentFlow.Documents.Create',
+  DocumentFlow_Documents_ViewDepartment: 'DocumentFlow.Documents.ViewDepartment',
+  DocumentFlow_Documents_ViewAll: 'DocumentFlow.Documents.ViewAll',
 } as const;
 
 const AppConsts = {

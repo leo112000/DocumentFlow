@@ -20,4 +20,9 @@ public static class PermissionNames
 
     public const string DocumentFlow_Templates = "DocumentFlow.Templates";
     public const string DocumentFlow_Templates_Manage = "DocumentFlow.Templates.Manage";
+
+    public const string DocumentFlow_Documents = "DocumentFlow.Documents";
+    public const string DocumentFlow_Documents_Create = "DocumentFlow.Documents.Create";
+    public const string DocumentFlow_Documents_ViewDepartment = "DocumentFlow.Documents.ViewDepartment";
+    public const string DocumentFlow_Documents_ViewAll = "DocumentFlow.Documents.ViewAll";
 }

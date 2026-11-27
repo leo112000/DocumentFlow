@@ -27,6 +27,14 @@ export function L(key: string, sourceName?: string): string {
   return localized || key;
 }
 
+export function Lf(key: string, ...args: (string | number)[]): string {
+  let text = L(key);
+  args.forEach((arg, idx) => {
+    text = text.replace(`{${idx}}`, String(arg));
+  });
+  return text;
+}
+
 export function isGranted(permissionName: string): boolean {
   if (!permissionName) return true;
   const abp = getAbp();

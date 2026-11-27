@@ -150,4 +150,112 @@ public class WorkflowEngine_Tests
         var afterGd = _engine.AdvanceAfterApproval(def, formData, gdToken, new[] { kttToken, gdToken });
         afterGd.IsWorkflowCompleted.ShouldBeTrue();
     }
+
+    [Fact]
+    public void ConditionEvaluator_Should_Support_Or_Not_In_Operators()
+    {
+        var json = """
+        {
+          "op": "or",
+          "children": [
+            { "op": "in", "left": { "field": "department" }, "right": { "const": ["IT", "RD"] } },
+            { "op": "not", "child": { "op": "==", "left": { "field": "urgent" }, "right": { "const": false } } }
+          ]
+        }
+        """;
+
+        using var doc = JsonDocument.Parse(json);
+
+        ConditionEvaluator.Evaluate(doc.RootElement, new Dictionary<string, object>
+        {
+            ["department"] = "IT",
+            ["urgent"] = false
+        }).ShouldBeTrue();
+
+        ConditionEvaluator.Evaluate(doc.RootElement, new Dictionary<string, object>
+        {
+            ["department"] = "HR",
+            ["urgent"] = true
+        }).ShouldBeTrue();
+
+        ConditionEvaluator.Evaluate(doc.RootElement, new Dictionary<string, object>
+        {
+            ["department"] = "HR",
+            ["urgent"] = false
+        }).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Validator_Should_Reject_Missing_Start_Or_End_And_Invalid_Condition_Op()
+    {
+        var missingEndJson = """
+        {
+          "nodes": [
+            { "id": "s", "type": "start" },
+            { "id": "a1", "type": "approval", "label": "Duyệt", "assigneeConfig": { "type": "role", "roleName": "Manager" } }
+          ],
+          "edges": [
+            { "id": "e1", "source": "s", "target": "a1" }
+          ]
+        }
+        """;
+
+        Should.Throw<UserFriendlyException>(() =>
+            WorkflowDefinitionValidator.ParseAndValidate(missingEndJson));
+
+        var invalidOpJson = """
+        {
+          "nodes": [
+            { "id": "s", "type": "start" },
+            { "id": "c", "type": "condition", "label": "Điều kiện" },
+            { "id": "a1", "type": "approval", "label": "Nhánh 1", "assigneeConfig": { "type": "role", "roleName": "R1" } },
+            { "id": "a2", "type": "approval", "label": "Nhánh 2", "assigneeConfig": { "type": "role", "roleName": "R2" } },
+            { "id": "e", "type": "end" }
+          ],
+          "edges": [
+            { "id": "e1", "source": "s", "target": "c" },
+            { "id": "e2", "source": "c", "target": "a1", "isDefault": false, "condition": { "op": "regex", "left": { "field": "x" }, "right": { "const": "a" } } },
+            { "id": "e3", "source": "c", "target": "a2", "isDefault": true },
+            { "id": "e4", "source": "a1", "target": "e" },
+            { "id": "e5", "source": "a2", "target": "e" }
+          ]
+        }
+        """;
+
+        Should.Throw<UserFriendlyException>(() =>
+            WorkflowDefinitionValidator.ParseAndValidate(invalidOpJson));
+    }
+
+    [Fact]
+    public void Engine_Should_Take_Default_Branch_When_Condition_Not_Met()
+    {
+        var workflowJson = """
+        {
+          "nodes": [
+            { "id": "start", "type": "start" },
+            { "id": "cond", "type": "condition" },
+            { "id": "high", "type": "approval", "label": "Giám đốc", "assigneeConfig": { "type": "role", "roleName": "Director" } },
+            { "id": "low", "type": "approval", "label": "Trưởng phòng", "assigneeConfig": { "type": "role", "roleName": "Manager" } },
+            { "id": "end", "type": "end" }
+          ],
+          "edges": [
+            { "id": "e1", "source": "start", "target": "cond" },
+            {
+              "id": "e2", "source": "cond", "target": "high", "isDefault": false,
+              "condition": { "op": ">", "left": { "field": "amount" }, "right": { "const": 10000000 } }
+            },
+            { "id": "e3", "source": "cond", "target": "low", "isDefault": true },
+            { "id": "e4", "source": "high", "target": "end" },
+            { "id": "e5", "source": "low", "target": "end" }
+          ]
+        }
+        """;
+
+        var def = WorkflowDefinitionValidator.ParseAndValidate(workflowJson);
+        var res = _engine.Start(def, new Dictionary<string, object> { ["amount"] = 5000000m });
+
+        res.IsWorkflowCompleted.ShouldBeFalse();
+        res.NewTasks.Count.ShouldBe(1);
+        res.NewTasks[0].NodeId.ShouldBe("low");
+    }
 }

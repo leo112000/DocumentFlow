@@ -60,11 +60,7 @@ export interface GetCurrentLoginInformationsOutput {
 
 export const sessionService = {
   async getCurrentLoginInformations(): Promise<GetCurrentLoginInformationsOutput> {
-    const res = await http.get('api/services/app/Session/GetCurrentLoginInformations', {
-      headers: {
-        'Abp.TenantId': window.abp?.multiTenancy?.getTenantIdCookie?.(),
-      },
-    });
+    const res = await http.get('api/services/app/Session/GetCurrentLoginInformations');
     return res.data.result;
   },
 };

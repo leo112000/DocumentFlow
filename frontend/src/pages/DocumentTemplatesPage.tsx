@@ -12,7 +12,7 @@ import {
 import TemplateFormModal from '@/components/Templates/TemplateFormModal';
 import TemplateVersionHistoryModal from '@/components/Templates/TemplateVersionHistoryModal';
 import { PermissionNames } from '@/lib/appconst';
-import { isGranted, L } from '@/lib/abpUtility';
+import { isGranted, L, Lf } from '@/lib/abpUtility';
 import {
   documentTemplateService,
   type DocumentTemplateDetailDto,
@@ -99,7 +99,7 @@ export const DocumentTemplatesPage: React.FC = () => {
     setCreatingDraft(true);
     try {
       const draft = await documentTemplateService.createNewDraft(templateId);
-      message.success(`Đã tạo bản nháp v${draft.versionNo}`);
+      message.success(Lf('DraftCreatedVersion', draft.versionNo));
       setHistoryOpen(false);
       navigate(`/templates/${templateId}/designer/${draft.id}`);
     } finally {

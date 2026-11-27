@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Card, Col, Row, Statistic, Tag, Typography } from 'antd';
 import {
@@ -6,12 +6,16 @@ import {
   AppstoreOutlined,
   ArrowRightOutlined,
   CheckCircleOutlined,
+  ClockCircleOutlined,
+  CloseCircleOutlined,
   FileTextOutlined,
+  InboxOutlined,
   SafetyCertificateOutlined,
   TeamOutlined,
 } from '@ant-design/icons';
 import { PermissionNames } from '@/lib/appconst';
-import { isGranted } from '@/lib/abpUtility';
+import { isGranted, L } from '@/lib/abpUtility';
+import { documentService, type DashboardStatsDto } from '@/services/documentService';
 import { useRoleStore } from '@/stores/useRoleStore';
 import { useOrganizationUnitStore } from '@/stores/useOrganizationUnitStore';
 import { useSessionStore } from '@/stores/useSessionStore';
@@ -25,8 +29,17 @@ export const DashboardPage: React.FC = () => {
   const { roles, fetchRoles } = useRoleStore();
   const { units, fetchUnits } = useOrganizationUnitStore();
   const { tenants, fetchTenants } = useTenantStore();
+  const [docStats, setDocStats] = useState<DashboardStatsDto | null>(null);
 
   useEffect(() => {
+    if (isGranted(PermissionNames.DocumentFlow_Documents)) {
+      documentService
+        .getDashboardStats()
+        .then(setDocStats)
+        .catch(() => {
+          // Non-blocking dashboard stats
+        });
+    }
     if (isGranted(PermissionNames.Pages_Users)) {
       fetchUsers({ skipCount: 0, maxResultCount: 1 });
     }
@@ -57,6 +70,79 @@ export const DashboardPage: React.FC = () => {
           System Online
         </Tag>
       </div>
+
+      {isGranted(PermissionNames.DocumentFlow_Documents) && (
+        <Row gutter={[16, 16]}>
+          <Col xs={24} sm={12} lg={6}>
+            <Card
+              hoverable
+              onClick={() => navigate('/pending-tasks')}
+              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
+            >
+              <Statistic
+                title={<span className="font-medium text-slate-500">{L('MyPendingCount')}</span>}
+                value={docStats?.myPendingTaskCount ?? 0}
+                prefix={<InboxOutlined className="mr-1 text-amber-600" />}
+              />
+              <div className="mt-3 flex items-center text-xs font-medium text-amber-600">
+                {L('PendingTasksTitle')} <ArrowRightOutlined className="ml-1" />
+              </div>
+            </Card>
+          </Col>
+
+          <Col xs={24} sm={12} lg={6}>
+            <Card
+              hoverable
+              onClick={() => navigate('/documents')}
+              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
+            >
+              <Statistic
+                title={<span className="font-medium text-slate-500">{L('TotalDocuments')}</span>}
+                value={docStats?.totalDocuments ?? 0}
+                prefix={<FileTextOutlined className="mr-1 text-indigo-600" />}
+              />
+              <div className="mt-3 flex items-center text-xs font-medium text-indigo-600">
+                {L('DocumentListTitle')} <ArrowRightOutlined className="ml-1" />
+              </div>
+            </Card>
+          </Col>
+
+          <Col xs={24} sm={12} lg={6}>
+            <Card
+              hoverable
+              onClick={() => navigate('/documents')}
+              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
+            >
+              <Statistic
+                title={<span className="font-medium text-slate-500">{L('InProgressDocuments')}</span>}
+                value={docStats?.inProgressCount ?? 0}
+                prefix={<ClockCircleOutlined className="mr-1 text-blue-600" />}
+              />
+              <div className="mt-3 flex items-center text-xs font-medium text-blue-600">
+                {L('DocumentListTitle')} <ArrowRightOutlined className="ml-1" />
+              </div>
+            </Card>
+          </Col>
+
+          <Col xs={24} sm={12} lg={6}>
+            <Card
+              hoverable
+              onClick={() => navigate('/documents')}
+              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
+            >
+              <Statistic
+                title={<span className="font-medium text-slate-500">{L('ApprovedDocuments')}</span>}
+                value={docStats?.approvedCount ?? 0}
+                prefix={<CheckCircleOutlined className="mr-1 text-emerald-600" />}
+              />
+              <div className="mt-3 flex items-center text-xs font-medium text-emerald-600">
+                {L('RejectedDocuments')}: {docStats?.rejectedCount ?? 0}{' '}
+                <CloseCircleOutlined className="ml-1 text-rose-500" />
+              </div>
+            </Card>
+          </Col>
+        </Row>
+      )}
 
       <Row gutter={[16, 16]}>
         {isGranted(PermissionNames.Pages_Users) && (

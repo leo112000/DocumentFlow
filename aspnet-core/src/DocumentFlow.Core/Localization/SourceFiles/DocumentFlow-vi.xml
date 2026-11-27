@@ -218,5 +218,67 @@
     <text name="NoEdgesYet" value="Chưa có kết nối nào" />
     <text name="PublishedSuccessfully" value="Đã phát hành phiên bản thành công!" />
     <text name="DeletedSuccessfully" value="Đã xóa thành công" />
+    <text name="DraftCreatedVersion" value="Đã tạo bản nháp v{0}" />
+    <text name="FieldKeyExists" value="Mã trường '{0}' đã tồn tại." />
+    <text name="EnterFieldPlaceholder" value="Nhập {0}..." />
+    <text name="FileSizeLimitExceeded" value="Tệp tin không được vượt quá {0} MB." />
+    <text name="AllowedExtensionsError" value="Chỉ cho phép định dạng: {0}" />
+    <text name="UploadedSuccessfully" value="Đã tải lên {0}" />
+    <text name="PleaseEnterField" value="Vui lòng nhập {0}" />
+    <text name="MaxLengthError" value="Không được vượt quá {0} ký tự" />
+    <text name="InvalidFormatError" value="{0} không đúng định dạng" />
+
+    <!-- Documents & Tasks (2.4) -->
+    <text name="Documents" value="Quản lý hồ sơ" />
+    <text name="CreateDocuments" value="Tạo hồ sơ" />
+    <text name="ViewDepartmentDocuments" value="Xem hồ sơ phòng ban" />
+    <text name="ViewAllDocuments" value="Xem tất cả hồ sơ" />
+    <text name="DocumentListTitle" value="Danh sách Hồ sơ" />
+    <text name="PendingTasksTitle" value="Việc cần xử lý" />
+    <text name="CreateDocument" value="Tạo hồ sơ mới" />
+    <text name="EditDocument" value="Chỉnh sửa hồ sơ" />
+    <text name="DocumentNo" value="Số hồ sơ" />
+    <text name="DocumentTitle" value="Tiêu đề hồ sơ" />
+    <text name="CurrentStep" value="Bước hiện tại" />
+    <text name="Creator" value="Người tạo" />
+    <text name="CreatorOu" value="Phòng ban" />
+    <text name="SubmittedTime" value="Ngày gửi" />
+    <text name="SubmitDocument" value="Gửi duyệt" />
+    <text name="SaveAsDraft" value="Lưu nháp" />
+    <text name="SaveAndSubmit" value="Lưu &amp; Gửi duyệt" />
+    <text name="Approve" value="Phê duyệt" />
+    <text name="Return" value="Trả lại" />
+    <text name="Reject" value="Từ chối" />
+    <text name="Comment" value="Ý kiến / Lý do" />
+    <text name="CommentRequired" value="Vui lòng nhập ý kiến hoặc lý do" />
+    <text name="DocumentDetailTitle" value="Chi tiết Hồ sơ" />
+    <text name="DocumentDataTab" value="Nội dung biểu mẫu" />
+    <text name="DocumentHistoryTab" value="Lịch sử &amp; Ý kiến phê duyệt" />
+    <text name="OnBehalfOf" value="Thay mặt {0}" />
+    <text name="StepName" value="Bước xử lý" />
+    <text name="AssignedTime" value="Ngày giao" />
+    <text name="TotalDocuments" value="Tổng số hồ sơ" />
+    <text name="InProgressDocuments" value="Đang xử lý" />
+    <text name="ApprovedDocuments" value="Đã phê duyệt" />
+    <text name="RejectedDocuments" value="Đã từ chối" />
+    <text name="MyPendingCount" value="Chờ tôi duyệt" />
+
+    <!-- Document Status & History Actions -->
+    <text name="DocStatusDraft" value="Nháp" />
+    <text name="DocStatusInProgress" value="Đang xử lý" />
+    <text name="DocStatusReturned" value="Bị trả lại" />
+    <text name="DocStatusApproved" value="Đã duyệt" />
+    <text name="DocStatusRejected" value="Từ chối" />
+    <text name="DocStatusCancelled" value="Đã hủy" />
+    <text name="HistoryCreated" value="Tạo hồ sơ nháp" />
+    <text name="HistoryUpdated" value="Cập nhật hồ sơ" />
+    <text name="HistorySubmitted" value="Gửi hồ sơ" />
+    <text name="HistoryApproved" value="Phê duyệt" />
+    <text name="HistoryReturned" value="Trả lại hồ sơ" />
+    <text name="HistoryRejected" value="Từ chối hồ sơ" />
+    <text name="HistoryCancelled" value="Hủy hồ sơ" />
+    <text name="HistoryStepStarted" value="Bắt đầu bước" />
+    <text name="HistoryCompleted" value="Hoàn tất quy trình" />
+    <text name="HistoryResubmitted" value="Gửi lại hồ sơ" />
   </texts>
 </localizationDictionary>

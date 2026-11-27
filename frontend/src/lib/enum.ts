@@ -137,3 +137,58 @@ export const getApprovalModeOptions = () => [
   { label: L('ApprovalModeAny'), value: ApprovalMode.Any },
   { label: L('ApprovalModeAll'), value: ApprovalMode.All },
 ];
+
+export enum DocumentStatus {
+  Draft = 0,
+  InProgress = 1,
+  Returned = 2,
+  Approved = 3,
+  Rejected = 4,
+  Cancelled = 5,
+}
+
+export const DocumentStatusKey: Record<
+  DocumentStatus,
+  { key: string; color: string }
+> = {
+  [DocumentStatus.Draft]: { key: 'DocStatusDraft', color: 'default' },
+  [DocumentStatus.InProgress]: { key: 'DocStatusInProgress', color: 'processing' },
+  [DocumentStatus.Returned]: { key: 'DocStatusReturned', color: 'warning' },
+  [DocumentStatus.Approved]: { key: 'DocStatusApproved', color: 'success' },
+  [DocumentStatus.Rejected]: { key: 'DocStatusRejected', color: 'error' },
+  [DocumentStatus.Cancelled]: { key: 'DocStatusCancelled', color: 'default' },
+};
+
+export const getDocumentStatusOptions = () =>
+  (Object.values(DocumentStatus).filter((v) => typeof v === 'number') as DocumentStatus[]).map(
+    (value) => ({
+      label: L(DocumentStatusKey[value].key),
+      value,
+    })
+  );
+
+export enum DocumentHistoryAction {
+  Created = 0,
+  Updated = 1,
+  Submitted = 2,
+  Approved = 3,
+  Returned = 4,
+  Rejected = 5,
+  Cancelled = 6,
+  StepStarted = 7,
+  Completed = 8,
+  Resubmitted = 9,
+}
+
+export const DocumentHistoryActionKey: Record<DocumentHistoryAction, string> = {
+  [DocumentHistoryAction.Created]: 'HistoryCreated',
+  [DocumentHistoryAction.Updated]: 'HistoryUpdated',
+  [DocumentHistoryAction.Submitted]: 'HistorySubmitted',
+  [DocumentHistoryAction.Approved]: 'HistoryApproved',
+  [DocumentHistoryAction.Returned]: 'HistoryReturned',
+  [DocumentHistoryAction.Rejected]: 'HistoryRejected',
+  [DocumentHistoryAction.Cancelled]: 'HistoryCancelled',
+  [DocumentHistoryAction.StepStarted]: 'HistoryStepStarted',
+  [DocumentHistoryAction.Completed]: 'HistoryCompleted',
+  [DocumentHistoryAction.Resubmitted]: 'HistoryResubmitted',
+};

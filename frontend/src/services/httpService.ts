@@ -25,7 +25,7 @@ http.interceptors.request.use(
 
     const tenantId = abp?.multiTenancy?.getTenantIdCookie?.();
     if (tenantId !== null && tenantId !== undefined) {
-      config.headers['Abp.TenantId'] = tenantId;
+      config.headers['Abp-TenantId'] = tenantId;
     }
 
     return config;
