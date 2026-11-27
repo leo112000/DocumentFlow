@@ -1,0 +1,154 @@
+import React, { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button, Card, Col, Row, Statistic, Tag, Typography } from 'antd';
+import {
+  ApartmentOutlined,
+  AppstoreOutlined,
+  ArrowRightOutlined,
+  CheckCircleOutlined,
+  FileTextOutlined,
+  SafetyCertificateOutlined,
+  TeamOutlined,
+} from '@ant-design/icons';
+import { isGranted } from '@/lib/abpUtility';
+import { useRoleStore } from '@/stores/useRoleStore';
+import { useSessionStore } from '@/stores/useSessionStore';
+import { useTenantStore } from '@/stores/useTenantStore';
+import { useUserStore } from '@/stores/useUserStore';
+
+export const DashboardPage: React.FC = () => {
+  const navigate = useNavigate();
+  const currentLogin = useSessionStore((s) => s.currentLogin);
+  const { users, fetchUsers } = useUserStore();
+  const { roles, fetchRoles } = useRoleStore();
+  const { tenants, fetchTenants } = useTenantStore();
+
+  useEffect(() => {
+    if (isGranted('Pages.Users')) {
+      fetchUsers({ skipCount: 0, maxResultCount: 1 });
+    }
+    if (isGranted('Pages.Roles')) {
+      fetchRoles({ skipCount: 0, maxResultCount: 1 });
+    }
+    if (isGranted('Pages.Tenants')) {
+      fetchTenants({ skipCount: 0, maxResultCount: 1 });
+    }
+  }, [fetchRoles, fetchTenants, fetchUsers]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-slate-900 p-6 text-white shadow-md sm:flex-row sm:items-center">
+        <div>
+          <Typography.Title level={3} className="!mb-1 !text-white">
+            Welcome back, {currentLogin?.user?.name || 'Admin'}
+          </Typography.Title>
+          <Typography.Text className="text-indigo-100">
+            DocumentFlow — Enterprise Document &amp; Dynamic Approval Workflow Platform
+          </Typography.Text>
+        </div>
+        <Tag color="green" className="!m-0 self-start rounded-full px-3 py-1 text-xs font-medium sm:self-center">
+          <CheckCircleOutlined className="mr-1" />
+          System Online
+        </Tag>
+      </div>
+
+      <Row gutter={[16, 16]}>
+        {isGranted('Pages.Users') && (
+          <Col xs={24} sm={12} lg={8}>
+            <Card
+              hoverable
+              onClick={() => navigate('/users')}
+              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
+            >
+              <Statistic
+                title={<span className="font-medium text-slate-500">Total Users</span>}
+                value={users.totalCount}
+                prefix={<TeamOutlined className="mr-1 text-indigo-600" />}
+              />
+              <div className="mt-3 flex items-center text-xs font-medium text-indigo-600">
+                Manage Users <ArrowRightOutlined className="ml-1" />
+              </div>
+            </Card>
+          </Col>
+        )}
+
+        {isGranted('Pages.Roles') && (
+          <Col xs={24} sm={12} lg={8}>
+            <Card
+              hoverable
+              onClick={() => navigate('/roles')}
+              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
+            >
+              <Statistic
+                title={<span className="font-medium text-slate-500">Roles &amp; Permissions</span>}
+                value={roles.totalCount}
+                prefix={<SafetyCertificateOutlined className="mr-1 text-emerald-600" />}
+              />
+              <div className="mt-3 flex items-center text-xs font-medium text-emerald-600">
+                Manage Roles <ArrowRightOutlined className="ml-1" />
+              </div>
+            </Card>
+          </Col>
+        )}
+
+        {isGranted('Pages.Tenants') && (
+          <Col xs={24} sm={12} lg={8}>
+            <Card
+              hoverable
+              onClick={() => navigate('/tenants')}
+              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
+            >
+              <Statistic
+                title={<span className="font-medium text-slate-500">Active Tenants</span>}
+                value={tenants.totalCount}
+                prefix={<AppstoreOutlined className="mr-1 text-amber-600" />}
+              />
+              <div className="mt-3 flex items-center text-xs font-medium text-amber-600">
+                Manage Tenants <ArrowRightOutlined className="ml-1" />
+              </div>
+            </Card>
+          </Col>
+        )}
+      </Row>
+
+      <Card title="Platform Architecture" className="rounded-xl border-slate-200 shadow-sm">
+        <Row gutter={[16, 16]}>
+          <Col xs={24} md={8}>
+            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+              <ApartmentOutlined className="mb-2 text-xl text-indigo-600" />
+              <div className="font-semibold text-slate-800">Organization &amp; RBAC</div>
+              <p className="mt-1 text-xs text-slate-500">
+                Users, Roles, Permissions &amp; Multi-Tenancy connected directly to ASP.NET Boilerplate.
+              </p>
+            </div>
+          </Col>
+          <Col xs={24} md={8}>
+            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+              <FileTextOutlined className="mb-2 text-xl text-emerald-600" />
+              <div className="font-semibold text-slate-800">Dynamic Forms (Next)</div>
+              <p className="mt-1 text-xs text-slate-500">
+                Ready for configurable form schemas, conditional visibility, and version pinning.
+              </p>
+            </div>
+          </Col>
+          <Col xs={24} md={8}>
+            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+              <SafetyCertificateOutlined className="mb-2 text-xl text-amber-600" />
+              <div className="font-semibold text-slate-800">Approval Engine (Next)</div>
+              <p className="mt-1 text-xs text-slate-500">
+                Sequential, parallel, and conditional branching workflows with audit history.
+              </p>
+            </div>
+          </Col>
+        </Row>
+        <div className="mt-4 flex justify-end">
+          <Button type="default" onClick={() => navigate('/about')}>
+            View System Info
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+export default DashboardPage;

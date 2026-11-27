@@ -1,0 +1,74 @@
+import React from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ConfigProvider } from 'antd';
+import AppLayout from '@/components/Layout/AppLayout';
+import UserLayout from '@/components/Layout/UserLayout';
+import ProtectedRoute from '@/components/Router/ProtectedRoute';
+import AboutPage from '@/pages/AboutPage';
+import DashboardPage from '@/pages/DashboardPage';
+import ExceptionPage from '@/pages/ExceptionPage';
+import LoginPage from '@/pages/LoginPage';
+import RolesPage from '@/pages/RolesPage';
+import TenantsPage from '@/pages/TenantsPage';
+import UsersPage from '@/pages/UsersPage';
+
+export const App: React.FC = () => {
+  return (
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: '#4f46e5',
+          borderRadius: 8,
+        },
+      }}
+    >
+      <BrowserRouter>
+        <Routes>
+          <Route element={<UserLayout />}>
+            <Route path="/user/login" element={<LoginPage />} />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute>
+                <AppLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route
+              path="/users"
+              element={
+                <ProtectedRoute permission="Pages.Users">
+                  <UsersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/roles"
+              element={
+                <ProtectedRoute permission="Pages.Roles">
+                  <RolesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/tenants"
+              element={
+                <ProtectedRoute permission="Pages.Tenants">
+                  <TenantsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/exception" element={<ExceptionPage />} />
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/exception?type=404" replace />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </ConfigProvider>
+  );
+};
+
+export default App;
