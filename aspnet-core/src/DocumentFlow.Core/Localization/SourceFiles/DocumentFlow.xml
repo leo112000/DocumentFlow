@@ -129,5 +129,130 @@
     <text name="403PageButton">Go back to Dashboard</text>
     <text name="DocumentTemplates">Document Templates</text>
     <text name="ManageDocumentTemplates">Manage document templates</text>
+    <text name="TemplatesAndWorkflows">Templates &amp; Workflows</text>
+
+    <!-- Template & Version Status / Actions -->
+    <text name="TemplateManagementTitle">Document Templates &amp; Workflows</text>
+    <text name="CreateTemplate">Create Template</text>
+    <text name="EditTemplate">Edit Template</text>
+    <text name="TemplateCode">Code</text>
+    <text name="TemplateName">Template Name</text>
+    <text name="Status">Status</text>
+    <text name="Active">Active</text>
+    <text name="Inactive">Inactive</text>
+    <text name="Design">Design</text>
+    <text name="View">View</text>
+    <text name="VersionHistory">Version History</text>
+    <text name="CreateNewDraft">Create New Draft (Clone latest)</text>
+    <text name="DraftVersion">Draft</text>
+    <text name="PublishedVersion">Published</text>
+    <text name="ArchivedVersion">Archived</text>
+    <text name="NotPublished">Not published</text>
+    <text name="ChangeNote">Change Note</text>
+    <text name="PublishedTime">Published Time</text>
+    <text name="Close">Close</text>
+    <text name="Confirm">Confirm</text>
+    <text name="SaveDraft">Save Draft</text>
+    <text name="Publish">Publish</text>
+    <text name="PublishConfirmTitle">Publish this version?</text>
+    <text name="PublishConfirmDesc">Once published, this version becomes immutable and applies to new documents.</text>
+    <text name="DeleteTemplateConfirmTitle">Delete this template?</text>
+    <text name="DeleteTemplateConfirmDesc">This action is only allowed when no documents have been created from this template.</text>
+    <text name="SearchCodeOrName">Search by code or name...</text>
+
+    <!-- Form Designer -->
+    <text name="TabFormDesign">1. Form Design</text>
+    <text name="TabWorkflowDesign">2. Workflow Design</text>
+    <text name="FormFieldsConfig">Form Fields Configuration</text>
+    <text name="AddField">Add Field</text>
+    <text name="LivePreview">Live Preview</text>
+    <text name="ValidateForm">Validate Form</text>
+    <text name="Required">Required</text>
+    <text name="FieldConfigTitle">Field Configuration</text>
+    <text name="AddFieldTitle">Add New Field</text>
+    <text name="FieldLabel">Display Label</text>
+    <text name="FieldKey">Field Key</text>
+    <text name="FieldType">Data Type</text>
+    <text name="IsRequired">Required</text>
+    <text name="IsIndexed">Indexed for Search</text>
+    <text name="DefaultValue">Default Value</text>
+    <text name="MaxLength">Max Length</text>
+    <text name="RegexPattern">Regex Pattern</text>
+    <text name="RegexMessage">Regex Error Message</text>
+    <text name="MinValue">Min Value</text>
+    <text name="MaxValue">Max Value</text>
+    <text name="AllowedExtensions">Allowed Extensions</text>
+    <text name="MaxSizeMb">Max Size (MB)</text>
+    <text name="DropdownOptions">Dropdown Options</text>
+    <text name="AddOption">Add Option</text>
+    <text name="OptionLabel">Display Label</text>
+    <text name="OptionValue">Stored Value</text>
+    <text name="TableColumns">Table Columns</text>
+    <text name="AddColumn">Add Column</text>
+    <text name="AddRow">Add Row</text>
+    <text name="VisibleCondition">Visible Condition (Optional)</text>
+    <text name="WhenField">When field...</text>
+    <text name="CompareValue">Compare value</text>
+    <text name="SelectFile">Select Attachment</text>
+    <text name="SelectValue">Select value...</text>
+    <text name="NoFieldsYet">No fields yet. Click "Add Field".</text>
+
+    <!-- Field Types & Operators -->
+    <text name="FieldTypeText">Text</text>
+    <text name="FieldTypeNumber">Number</text>
+    <text name="FieldTypeDate">Date</text>
+    <text name="FieldTypeDropdown">Dropdown</text>
+    <text name="FieldTypeFile">Attachment (File)</text>
+    <text name="FieldTypeTable">Multi-row Table</text>
+    <text name="OpEqual">Equals (==)</text>
+    <text name="OpNotEqual">Not Equals (!=)</text>
+    <text name="OpGreater">Greater Than (&gt;)</text>
+    <text name="OpGreaterOrEqual">Greater or Equal (&gt;=)</text>
+    <text name="OpLess">Less Than (&lt;)</text>
+    <text name="OpLessOrEqual">Less or Equal (&lt;=)</text>
+
+    <!-- Workflow Designer -->
+    <text name="WorkflowPreviewTitle">Visual Workflow Diagram (Preview)</text>
+    <text name="WorkflowStepsTitle">1. Steps &amp; Gateways</text>
+    <text name="WorkflowEdgesTitle">2. Connections &amp; Conditions</text>
+    <text name="AddNode">Add Step / Gateway</text>
+    <text name="AddEdge">Add Connection</text>
+    <text name="QuickInitFlow">Quick Add 1 Approval Step &amp; Connect</text>
+    <text name="NodeConfigTitle">Step Configuration</text>
+    <text name="AddNodeTitle">Add New Step / Gateway</text>
+    <text name="NodeType">Node Type</text>
+    <text name="ApprovalMode">Approval Mode</text>
+    <text name="ApprovalModeAny">Any assignee can approve (Any)</text>
+    <text name="ApprovalModeAll">All assignees must approve (All)</text>
+    <text name="AssigneeType">Assignee Strategy</text>
+    <text name="AssigneeSpecificUsers">Specific Users</text>
+    <text name="AssigneeRole">By Role</text>
+    <text name="AssigneeOu">By Organization Unit</text>
+    <text name="AssigneeCreatorOuRole">Role in Creator's OU (e.g. Manager)</text>
+    <text name="NodeStart">Start</text>
+    <text name="NodeApproval">Approval Step</text>
+    <text name="NodeCondition">Condition Gateway</text>
+    <text name="NodeParallelSplit">Parallel Split</text>
+    <text name="NodeParallelJoin">Parallel Join</text>
+    <text name="NodeEnd">End</text>
+    <text name="SourceNode">From Node</text>
+    <text name="TargetNode">To Node</text>
+    <text name="IsDefaultBranch">Default Branch (When other conditions fail)</text>
+    <text name="EdgeModalEdit">Edit Connection</text>
+    <text name="EdgeModalAdd">Add New Connection</text>
+
+    <!-- Delegations -->
+    <text name="DelegationTitle">Delegation Management</text>
+    <text name="CreateDelegation">Create Delegation</text>
+    <text name="FromUser">From User</text>
+    <text name="ToUser">To User</text>
+    <text name="StartDate">Effective From</text>
+    <text name="EndDate">Effective Until</text>
+    <text name="DateRange">Effective Period</text>
+    <text name="Reason">Reason</text>
+    <text name="Deactivate">Deactivate</text>
+    <text name="DeactivateConfirm">Deactivate this delegation?</text>
+    <text name="Effective">Effective</text>
+    <text name="Disabled">Disabled</text>
   </texts>
 </localizationDictionary>

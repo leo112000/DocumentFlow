@@ -8,6 +8,7 @@ import {
   FileDoneOutlined,
   InfoCircleOutlined,
   SafetyCertificateOutlined,
+  SwapOutlined,
   TeamOutlined,
 } from '@ant-design/icons';
 import AppHeader from '@/components/Layout/AppHeader';
@@ -51,7 +52,10 @@ export const AppLayout: React.FC = () => {
       ? { key: '/tenants', icon: <AppstoreOutlined />, label: L('Tenants') || 'Tenants' }
       : null,
     isGranted(PermissionNames.DocumentFlow_Templates)
-      ? { key: '/templates', icon: <FileDoneOutlined />, label: L('DocumentTemplates') || 'Biểu mẫu hồ sơ' }
+      ? { key: '/templates', icon: <FileDoneOutlined />, label: L('TemplatesAndWorkflows') }
+      : null,
+    isGranted(PermissionNames.DocumentFlow_Delegations)
+      ? { key: '/delegations', icon: <SwapOutlined />, label: L('Delegations') }
       : null,
     { key: '/about', icon: <InfoCircleOutlined />, label: L('About') || 'About' },
   ].filter(Boolean) as MenuProps['items'];

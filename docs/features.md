@@ -44,13 +44,13 @@
 
 | Mã | Chức năng | Ưu tiên | Trạng thái | Ghi chú | Test liên quan |
 |---|---|---|---|---|---|
-| F-21 | Thiết kế quy trình (`WorkflowTemplate`) | P0 | **Chưa làm** | Gắn với `TemplateVersion` | — |
-| F-22 | Bước tuần tự (`WorkflowStep`) | P0 | **Chưa làm** | Người xử lý: user/role/OU | — |
-| F-23 | Nhánh song song (`ParallelGateway`) | P1 | **Chưa làm** | Fork/join; chờ tất cả xong | — |
-| F-24 | Rẽ nhánh điều kiện (`ExclusiveGateway`) | P0 | **Chưa làm** | JSON AST condition + ConditionEvaluator | — |
-| F-25 | WorkflowEngine pure domain | P0 | **Chưa làm** | `Core/Workflows/Engine/WorkflowEngine.cs` | — |
-| F-26 | ConditionEvaluator | P0 | **Chưa làm** | `Core/Workflows/Engine/ConditionEvaluator.cs` | — |
-| F-27 | WorkflowDefinitionValidator | P1 | **Chưa làm** | Validate trước khi publish | — |
+| F-21 | Thiết kế quy trình (`WorkflowTemplate`) | P0 | **Xong** | `WorkflowDesigner.tsx` (Tab 2 trong FormDesignerPage) | `WorkflowEngine_Tests.cs` |
+| F-22 | Bước tuần tự (`WorkflowStep`) | P0 | **Xong** | `WorkflowNodeModal.tsx`: User/Role/OU/CreatorOuRole, mode Any/All | `WorkflowEngine_Tests.cs` |
+| F-23 | Nhánh song song (`ParallelGateway`) | P1 | **Xong** | `ParallelSplit` / `ParallelJoin` với token đồng bộ | `WorkflowEngine_Tests.cs` |
+| F-24 | Rẽ nhánh điều kiện (`ExclusiveGateway`) | P0 | **Xong** | JSON AST Condition Builder (`WorkflowEdgeModal.tsx`) | `WorkflowEngine_Tests.cs` |
+| F-25 | WorkflowEngine pure domain | P0 | **Xong** | `Core/Workflows/Engine/WorkflowEngine.cs` (pure domain) | `WorkflowEngine_Tests.cs` |
+| F-26 | ConditionEvaluator | P0 | **Xong** | `Core/Workflows/Engine/ConditionEvaluator.cs` (AST evaluator) | `WorkflowEngine_Tests.cs` |
+| F-27 | WorkflowDefinitionValidator | P1 | **Xong** | Chặn node cô lập, cycle, thiếu Start/End trong AppService | `WorkflowEngine_Tests.cs` |
 
 ---
 

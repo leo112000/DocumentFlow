@@ -9,6 +9,9 @@ export const PermissionNames = {
   Pages_OrganizationUnits_ManageRoles: 'Pages.OrganizationUnits.ManageRoles',
   DocumentFlow_Templates: 'DocumentFlow.Templates',
   DocumentFlow_Templates_Manage: 'DocumentFlow.Templates.Manage',
+  DocumentFlow_Delegations: 'DocumentFlow.Delegations',
+  DocumentFlow_Delegations_Manage: 'DocumentFlow.Delegations.Manage',
+  DocumentFlow_Delegations_ManageAll: 'DocumentFlow.Delegations.ManageAll',
 } as const;
 
 const AppConsts = {

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Form, Input, Modal, Switch } from 'antd';
+import { L } from '@/lib/abpUtility';
 import type { DocumentTemplateDto } from '@/services/documentTemplateService';
 
 interface TemplateFormModalProps {
@@ -38,9 +39,9 @@ export const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
   return (
     <Modal
       open={open}
-      title={editingTemplate ? 'Chỉnh sửa loại hồ sơ' : 'Tạo mới loại hồ sơ'}
-      okText="Lưu"
-      cancelText="Hủy"
+      title={editingTemplate ? L('EditTemplate') : L('CreateTemplate')}
+      okText={L('Save')}
+      cancelText={L('Cancel')}
       confirmLoading={saving}
       onCancel={onCancel}
       onOk={() => form.submit()}
@@ -49,11 +50,11 @@ export const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
       <Form form={form} layout="vertical" onFinish={onSubmit} className="mt-4">
         <Form.Item
           name="code"
-          label="Mã loại hồ sơ"
-          rules={[{ required: true, message: 'Vui lòng nhập mã loại hồ sơ' }]}
+          label={L('TemplateCode')}
+          rules={[{ required: true }]}
         >
           <Input
-            placeholder="Ví dụ: MUASAM, NGHIPHEP"
+            placeholder="MUASAM, NGHIPHEP..."
             disabled={!!editingTemplate}
             maxLength={50}
             className="uppercase"
@@ -62,19 +63,19 @@ export const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
 
         <Form.Item
           name="name"
-          label="Tên loại hồ sơ"
-          rules={[{ required: true, message: 'Vui lòng nhập tên loại hồ sơ' }]}
+          label={L('TemplateName')}
+          rules={[{ required: true }]}
         >
-          <Input placeholder="Ví dụ: Đề nghị mua sắm thiết bị" maxLength={256} />
+          <Input maxLength={256} />
         </Form.Item>
 
-        <Form.Item name="description" label="Mô tả">
-          <Input.TextArea rows={3} placeholder="Mô tả mục đích biểu mẫu..." maxLength={1000} />
+        <Form.Item name="description" label={L('Description')}>
+          <Input.TextArea rows={3} maxLength={1000} />
         </Form.Item>
 
         {editingTemplate && (
-          <Form.Item name="isActive" label="Trạng thái kích hoạt" valuePropName="checked">
-            <Switch checkedChildren="Hoạt động" unCheckedChildren="Ngừng" />
+          <Form.Item name="isActive" label={L('Status')} valuePropName="checked">
+            <Switch checkedChildren={L('Active')} unCheckedChildren={L('Inactive')} />
           </Form.Item>
         )}
       </Form>

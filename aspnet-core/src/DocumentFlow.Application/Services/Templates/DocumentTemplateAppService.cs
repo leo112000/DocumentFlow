@@ -15,6 +15,7 @@ using Abp.UI;
 using DocumentFlow.Authorization;
 using DocumentFlow.Documents;
 using DocumentFlow.Templates.Dto;
+using DocumentFlow.Workflows.Engine;
 using Microsoft.EntityFrameworkCore;
 
 namespace DocumentFlow.Templates;
@@ -258,6 +259,15 @@ public class DocumentTemplateAppService : DocumentFlowAppServiceBase, IDocumentT
             ? version.WorkflowDefinition
             : input.WorkflowDefinition;
 
+        if (!string.IsNullOrWhiteSpace(input.WorkflowDefinition))
+        {
+            var parsed = System.Text.Json.JsonSerializer.Deserialize<WorkflowDefinitionModel>(workflowJson);
+            if (parsed != null && parsed.Nodes.Count > 0)
+            {
+                WorkflowDefinitionValidator.Validate(parsed, requireAtLeastOneApproval: false);
+            }
+        }
+
         version.UpdateSchema(input.FormSchema, workflowJson, input.ChangeNote);
         await CurrentUnitOfWork.SaveChangesAsync();
 
@@ -275,6 +285,15 @@ public class DocumentTemplateAppService : DocumentFlowAppServiceBase, IDocumentT
 
         version.EnsureEditable();
         FormSchemaValidator.Validate(version.FormSchema);
+
+        if (!string.IsNullOrWhiteSpace(version.WorkflowDefinition))
+        {
+            var parsedWf = System.Text.Json.JsonSerializer.Deserialize<WorkflowDefinitionModel>(version.WorkflowDefinition);
+            if (parsedWf != null && parsedWf.Nodes.Count > 0)
+            {
+                WorkflowDefinitionValidator.Validate(parsedWf, requireAtLeastOneApproval: true);
+            }
+        }
 
         var template = await _templateRepository.FirstOrDefaultAsync(version.TemplateId);
         if (template == null)

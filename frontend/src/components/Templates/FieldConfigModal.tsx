@@ -1,12 +1,13 @@
 import React, { useEffect } from 'react';
 import { Button, Col, Form, Input, InputNumber, Modal, Row, Select, Switch } from 'antd';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import { L } from '@/lib/abpUtility';
 import {
   ConditionOperator,
-  ConditionOperatorOptions,
   FormFieldType,
-  FormFieldTypeOptions,
-  TableColumnTypeOptions,
+  getConditionOperatorOptions,
+  getFormFieldTypeOptions,
+  getTableColumnTypeOptions,
 } from '@/lib/enum';
 import type { FormFieldDefinition } from '@/services/documentTemplateService';
 
@@ -54,10 +55,10 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
   return (
     <Modal
       open={open}
-      title={editingField ? 'Cấu hình trường dữ liệu' : 'Thêm trường dữ liệu mới'}
+      title={editingField ? L('FieldConfigTitle') : L('AddFieldTitle')}
       width={680}
-      okText="Xác nhận"
-      cancelText="Hủy"
+      okText={L('Confirm')}
+      cancelText={L('Cancel')}
       onCancel={onCancel}
       onOk={() => form.submit()}
       destroyOnClose
@@ -65,37 +66,37 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
       <Form form={form} layout="vertical" onFinish={handleFinish} className="mt-4">
         <Row gutter={16}>
           <Col span={12}>
-            <Form.Item name="label" label="Tên hiển thị (Label)" rules={[{ required: true, message: 'Bắt buộc' }]}>
-              <Input placeholder="Ví dụ: Tổng số tiền" />
+            <Form.Item name="label" label={L('FieldLabel')} rules={[{ required: true }]}>
+              <Input />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
               name="key"
-              label="Mã trường (Key)"
+              label={L('FieldKey')}
               rules={[
-                { required: true, message: 'Bắt buộc' },
-                { pattern: /^[a-zA-Z0-9_]+$/, message: 'Chỉ chứa chữ, số, dấu gạch dưới' },
+                { required: true },
+                { pattern: /^[a-zA-Z0-9_]+$/ },
               ]}
             >
-              <Input placeholder="Ví dụ: amount" disabled={!!editingField} />
+              <Input disabled={!!editingField} />
             </Form.Item>
           </Col>
         </Row>
 
         <Row gutter={16}>
           <Col span={12}>
-            <Form.Item name="type" label="Kiểu dữ liệu" rules={[{ required: true }]}>
-              <Select options={FormFieldTypeOptions} />
+            <Form.Item name="type" label={L('FieldType')} rules={[{ required: true }]}>
+              <Select options={getFormFieldTypeOptions()} />
             </Form.Item>
           </Col>
           <Col span={6}>
-            <Form.Item name="required" label="Bắt buộc nhập" valuePropName="checked">
+            <Form.Item name="required" label={L('IsRequired')} valuePropName="checked">
               <Switch />
             </Form.Item>
           </Col>
           <Col span={6}>
-            <Form.Item name="indexed" label="Đánh chỉ mục lọc" valuePropName="checked">
+            <Form.Item name="indexed" label={L('IsIndexed')} valuePropName="checked">
               <Switch />
             </Form.Item>
           </Col>
@@ -104,11 +105,11 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
         {(fieldType === FormFieldType.Text ||
           fieldType === FormFieldType.Number ||
           fieldType === FormFieldType.Dropdown) && (
-          <Form.Item name="defaultValue" label="Giá trị mặc định">
+          <Form.Item name="defaultValue" label={L('DefaultValue')}>
             {fieldType === FormFieldType.Number ? (
-              <InputNumber className="w-full" placeholder="Nhập số mặc định..." />
+              <InputNumber className="w-full" />
             ) : (
-              <Input placeholder="Nhập giá trị mặc định..." />
+              <Input />
             )}
           </Form.Item>
         )}
@@ -116,18 +117,18 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
         {fieldType === FormFieldType.Text && (
           <Row gutter={16}>
             <Col span={8}>
-              <Form.Item name="maxLength" label="Độ dài tối đa">
-                <InputNumber className="w-full" min={1} max={4000} placeholder="Ví dụ: 256" />
+              <Form.Item name="maxLength" label={L('MaxLength')}>
+                <InputNumber className="w-full" min={1} max={4000} />
               </Form.Item>
             </Col>
             <Col span={8}>
-              <Form.Item name="pattern" label="Biểu thức Regex">
-                <Input placeholder="Ví dụ: ^[A-Z0-9]+$" />
+              <Form.Item name="pattern" label={L('RegexPattern')}>
+                <Input placeholder="^[A-Z0-9]+$" />
               </Form.Item>
             </Col>
             <Col span={8}>
-              <Form.Item name="patternMessage" label="Thông báo lỗi Regex">
-                <Input placeholder="Sai định dạng..." />
+              <Form.Item name="patternMessage" label={L('RegexMessage')}>
+                <Input />
               </Form.Item>
             </Col>
           </Row>
@@ -136,12 +137,12 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
         {fieldType === FormFieldType.Number && (
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item name="min" label="Giá trị nhỏ nhất (Min)">
+              <Form.Item name="min" label={L('MinValue')}>
                 <InputNumber className="w-full" />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="max" label="Giá trị lớn nhất (Max)">
+              <Form.Item name="max" label={L('MaxValue')}>
                 <InputNumber className="w-full" />
               </Form.Item>
             </Col>
@@ -151,33 +152,33 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
         {fieldType === FormFieldType.File && (
           <Row gutter={16}>
             <Col span={14}>
-              <Form.Item name="allowedExtensions" label="Định dạng cho phép">
-                <Input placeholder="Ví dụ: .pdf,.docx,.xlsx,.png,.jpg" />
+              <Form.Item name="allowedExtensions" label={L('AllowedExtensions')}>
+                <Input placeholder=".pdf,.docx,.xlsx,.png,.jpg" />
               </Form.Item>
             </Col>
             <Col span={10}>
-              <Form.Item name="maxSizeMb" label="Dung lượng tối đa (MB)">
-                <InputNumber className="w-full" min={1} max={20} placeholder="Tối đa 20 MB" />
+              <Form.Item name="maxSizeMb" label={L('MaxSizeMb')}>
+                <InputNumber className="w-full" min={1} max={20} />
               </Form.Item>
             </Col>
           </Row>
         )}
 
         {fieldType === FormFieldType.Dropdown && (
-          <Form.Item label="Danh sách lựa chọn (Options)">
+          <Form.Item label={L('DropdownOptions')}>
             <Form.List name="options">
               {(fields, { add, remove }) => (
                 <div className="space-y-2">
                   {fields.map(({ key, name }) => (
                     <Row key={key} gutter={8} align="middle">
                       <Col span={10}>
-                        <Form.Item name={[name, 'label']} rules={[{ required: true, message: 'Nhập nhãn' }]} className="!mb-0">
-                          <Input placeholder="Nhãn hiển thị" />
+                        <Form.Item name={[name, 'label']} rules={[{ required: true }]} className="!mb-0">
+                          <Input placeholder={L('OptionLabel')} />
                         </Form.Item>
                       </Col>
                       <Col span={10}>
-                        <Form.Item name={[name, 'value']} rules={[{ required: true, message: 'Nhập giá trị' }]} className="!mb-0">
-                          <Input placeholder="Giá trị lưu" />
+                        <Form.Item name={[name, 'value']} rules={[{ required: true }]} className="!mb-0">
+                          <Input placeholder={L('OptionValue')} />
                         </Form.Item>
                       </Col>
                       <Col span={4}>
@@ -186,7 +187,7 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
                     </Row>
                   ))}
                   <Button type="dashed" onClick={() => add()} icon={<PlusOutlined />}>
-                    Thêm lựa chọn
+                    {L('AddOption')}
                   </Button>
                 </div>
               )}
@@ -195,25 +196,25 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
         )}
 
         {fieldType === FormFieldType.Table && (
-          <Form.Item label="Cấu hình các cột của bảng">
+          <Form.Item label={L('TableColumns')}>
             <Form.List name="columns">
               {(fields, { add, remove }) => (
                 <div className="space-y-2">
                   {fields.map(({ key, name }) => (
                     <Row key={key} gutter={8} align="middle">
                       <Col span={7}>
-                        <Form.Item name={[name, 'label']} rules={[{ required: true, message: 'Nhãn cột' }]} className="!mb-0">
-                          <Input placeholder="Tên cột" />
+                        <Form.Item name={[name, 'label']} rules={[{ required: true }]} className="!mb-0">
+                          <Input placeholder={L('OptionLabel')} />
                         </Form.Item>
                       </Col>
                       <Col span={7}>
-                        <Form.Item name={[name, 'key']} rules={[{ required: true, message: 'Mã cột' }]} className="!mb-0">
-                          <Input placeholder="Mã cột" />
+                        <Form.Item name={[name, 'key']} rules={[{ required: true }]} className="!mb-0">
+                          <Input placeholder={L('FieldKey')} />
                         </Form.Item>
                       </Col>
                       <Col span={6}>
                         <Form.Item name={[name, 'type']} initialValue={FormFieldType.Text} className="!mb-0">
-                          <Select options={TableColumnTypeOptions} />
+                          <Select options={getTableColumnTypeOptions()} />
                         </Form.Item>
                       </Col>
                       <Col span={4}>
@@ -222,7 +223,7 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
                     </Row>
                   ))}
                   <Button type="dashed" onClick={() => add()} icon={<PlusOutlined />}>
-                    Thêm cột
+                    {L('AddColumn')}
                   </Button>
                 </div>
               )}
@@ -231,21 +232,21 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
         )}
 
         <div className="rounded-md bg-slate-50 p-3">
-          <div className="mb-2 text-xs font-semibold text-slate-600">Điều kiện hiển thị (Tùy chọn)</div>
+          <div className="mb-2 text-xs font-semibold text-slate-600">{L('VisibleCondition')}</div>
           <Row gutter={8}>
             <Col span={10}>
               <Form.Item name={['visibleCondition', 'field']} className="!mb-0">
-                <Select allowClear placeholder="Khi trường..." options={otherFields} />
+                <Select allowClear placeholder={L('WhenField')} options={otherFields} />
               </Form.Item>
             </Col>
             <Col span={6}>
               <Form.Item name={['visibleCondition', 'operator']} initialValue={ConditionOperator.Equal} className="!mb-0">
-                <Select options={ConditionOperatorOptions} />
+                <Select options={getConditionOperatorOptions()} />
               </Form.Item>
             </Col>
             <Col span={8}>
               <Form.Item name={['visibleCondition', 'value']} className="!mb-0">
-                <Input placeholder="Giá trị so sánh" />
+                <Input placeholder={L('CompareValue')} />
               </Form.Item>
             </Col>
           </Row>

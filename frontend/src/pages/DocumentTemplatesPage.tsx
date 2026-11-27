@@ -12,7 +12,7 @@ import {
 import TemplateFormModal from '@/components/Templates/TemplateFormModal';
 import TemplateVersionHistoryModal from '@/components/Templates/TemplateVersionHistoryModal';
 import { PermissionNames } from '@/lib/appconst';
-import { isGranted } from '@/lib/abpUtility';
+import { isGranted, L } from '@/lib/abpUtility';
 import {
   documentTemplateService,
   type DocumentTemplateDetailDto,
@@ -115,41 +115,47 @@ export const DocumentTemplatesPage: React.FC = () => {
 
   const columns = [
     {
-      title: 'Mã',
+      title: L('TemplateCode'),
       dataIndex: 'code',
       key: 'code',
       render: (val: string) => <Tag color="blue">{val}</Tag>,
     },
     {
-      title: 'Tên loại hồ sơ',
+      title: L('TemplateName'),
       dataIndex: 'name',
       key: 'name',
       render: (val: string) => <span className="font-medium">{val}</span>,
     },
     {
-      title: 'Phiên bản',
+      title: L('Version'),
       key: 'version',
       render: (_: unknown, row: DocumentTemplateDto) => (
         <Space>
           {row.currentVersionNo ? (
-            <Tag color="green">Đang phát hành: v{row.currentVersionNo}</Tag>
+            <Tag color="green">
+              {L('PublishedVersion')}: v{row.currentVersionNo}
+            </Tag>
           ) : (
-            <Tag>Chưa phát hành</Tag>
+            <Tag>{L('NotPublished')}</Tag>
           )}
-          {row.draftVersionNo && <Tag color="orange">Nháp: v{row.draftVersionNo}</Tag>}
+          {row.draftVersionNo && (
+            <Tag color="orange">
+              {L('DraftVersion')}: v{row.draftVersionNo}
+            </Tag>
+          )}
         </Space>
       ),
     },
     {
-      title: 'Trạng thái',
+      title: L('Status'),
       dataIndex: 'isActive',
       key: 'isActive',
       render: (val: boolean) => (
-        <Tag color={val ? 'success' : 'error'}>{val ? 'Hoạt động' : 'Ngừng'}</Tag>
+        <Tag color={val ? 'success' : 'error'}>{val ? L('Active') : L('Inactive')}</Tag>
       ),
     },
     {
-      title: 'Thao tác',
+      title: L('Actions'),
       key: 'actions',
       align: 'right' as const,
       render: (_: unknown, row: DocumentTemplateDto) => {
@@ -157,18 +163,18 @@ export const DocumentTemplatesPage: React.FC = () => {
         return (
           <Space>
             {targetVersionId && (
-              <Tooltip title={row.draftVersionId ? 'Thiết kế bản nháp' : 'Xem biểu mẫu'}>
+              <Tooltip title={row.draftVersionId ? L('Design') : L('View')}>
                 <Button
                   size="small"
                   type="primary"
                   icon={<FormOutlined />}
                   onClick={() => navigate(`/templates/${row.id}/designer/${targetVersionId}`)}
                 >
-                  Thiết kế
+                  {L('Design')}
                 </Button>
               </Tooltip>
             )}
-            <Tooltip title="Lịch sử phiên bản">
+            <Tooltip title={L('VersionHistory')}>
               <Button
                 size="small"
                 icon={<HistoryOutlined />}
@@ -177,7 +183,7 @@ export const DocumentTemplatesPage: React.FC = () => {
             </Tooltip>
             {canManage && (
               <>
-                <Tooltip title="Sửa thông tin">
+                <Tooltip title={L('Edit')}>
                   <Button
                     size="small"
                     icon={<EditOutlined />}
@@ -188,14 +194,14 @@ export const DocumentTemplatesPage: React.FC = () => {
                   />
                 </Tooltip>
                 <Popconfirm
-                  title="Xóa loại hồ sơ này?"
-                  description="Thao tác chỉ thực hiện được khi chưa có hồ sơ nào phát sinh từ mẫu này."
+                  title={L('DeleteTemplateConfirmTitle')}
+                  description={L('DeleteTemplateConfirmDesc')}
                   onConfirm={() => handleDelete(row.id)}
-                  okText="Xóa"
-                  cancelText="Hủy"
+                  okText={L('Delete')}
+                  cancelText={L('Cancel')}
                   okButtonProps={{ danger: true }}
                 >
-                  <Tooltip title="Xóa">
+                  <Tooltip title={L('Delete')}>
                     <Button size="small" danger icon={<DeleteOutlined />} />
                   </Tooltip>
                 </Popconfirm>
@@ -209,7 +215,7 @@ export const DocumentTemplatesPage: React.FC = () => {
 
   return (
     <Card
-      title="Quản lý Biểu mẫu & Loại hồ sơ"
+      title={L('TemplateManagementTitle')}
       extra={
         canManage && (
           <Button
@@ -220,14 +226,14 @@ export const DocumentTemplatesPage: React.FC = () => {
               setFormOpen(true);
             }}
           >
-            Tạo loại hồ sơ
+            {L('CreateTemplate')}
           </Button>
         )
       }
     >
       <div className="mb-4 flex flex-wrap gap-3">
         <Input
-          placeholder="Tìm kiếm theo mã hoặc tên..."
+          placeholder={L('SearchCodeOrName')}
           prefix={<SearchOutlined className="text-slate-400" />}
           value={keyword}
           onChange={(e) => {
@@ -238,7 +244,7 @@ export const DocumentTemplatesPage: React.FC = () => {
           allowClear
         />
         <Select
-          placeholder="Trạng thái"
+          placeholder={L('Status')}
           allowClear
           value={isActiveFilter}
           onChange={(val) => {
@@ -247,8 +253,8 @@ export const DocumentTemplatesPage: React.FC = () => {
           }}
           className="w-44"
           options={[
-            { label: 'Hoạt động', value: true },
-            { label: 'Ngừng hoạt động', value: false },
+            { label: L('Active'), value: true },
+            { label: L('Inactive'), value: false },
           ]}
         />
       </div>

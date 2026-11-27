@@ -86,5 +86,130 @@
     <text name="UsersActivation" value="Kích hoạt người dùng" />
     <text name="DocumentTemplates" value="Biểu mẫu hồ sơ" />
     <text name="ManageDocumentTemplates" value="Quản lý biểu mẫu hồ sơ" />
+    <text name="TemplatesAndWorkflows" value="Biểu mẫu &amp; Quy trình" />
+
+    <!-- Template & Version Status / Actions -->
+    <text name="TemplateManagementTitle" value="Quản lý Biểu mẫu &amp; Quy trình" />
+    <text name="CreateTemplate" value="Tạo loại hồ sơ" />
+    <text name="EditTemplate" value="Chỉnh sửa loại hồ sơ" />
+    <text name="TemplateCode" value="Mã" />
+    <text name="TemplateName" value="Tên loại hồ sơ" />
+    <text name="Status" value="Trạng thái" />
+    <text name="Active" value="Hoạt động" />
+    <text name="Inactive" value="Ngừng hoạt động" />
+    <text name="Design" value="Thiết kế" />
+    <text name="View" value="Xem" />
+    <text name="VersionHistory" value="Lịch sử phiên bản" />
+    <text name="CreateNewDraft" value="Tạo bản nháp mới (Nhân bản từ bản mới nhất)" />
+    <text name="DraftVersion" value="Bản nháp" />
+    <text name="PublishedVersion" value="Đang phát hành" />
+    <text name="ArchivedVersion" value="Đã lưu trữ" />
+    <text name="NotPublished" value="Chưa phát hành" />
+    <text name="ChangeNote" value="Ghi chú thay đổi" />
+    <text name="PublishedTime" value="Ngày phát hành" />
+    <text name="Close" value="Đóng" />
+    <text name="Confirm" value="Xác nhận" />
+    <text name="SaveDraft" value="Lưu bản nháp" />
+    <text name="Publish" value="Phát hành (Publish)" />
+    <text name="PublishConfirmTitle" value="Phát hành phiên bản này?" />
+    <text name="PublishConfirmDesc" value="Sau khi phát hành, phiên bản sẽ trở thành bất biến và áp dụng cho hồ sơ mới." />
+    <text name="DeleteTemplateConfirmTitle" value="Xóa loại hồ sơ này?" />
+    <text name="DeleteTemplateConfirmDesc" value="Thao tác chỉ thực hiện được khi chưa có hồ sơ nào phát sinh từ mẫu này." />
+    <text name="SearchCodeOrName" value="Tìm kiếm theo mã hoặc tên..." />
+
+    <!-- Form Designer -->
+    <text name="TabFormDesign" value="1. Thiết kế Biểu mẫu" />
+    <text name="TabWorkflowDesign" value="2. Thiết kế Quy trình phê duyệt" />
+    <text name="FormFieldsConfig" value="Cấu hình trường dữ liệu" />
+    <text name="AddField" value="Thêm trường" />
+    <text name="LivePreview" value="Xem trước biểu mẫu (Live Preview)" />
+    <text name="ValidateForm" value="Kiểm tra hợp lệ" />
+    <text name="Required" value="Bắt buộc" />
+    <text name="FieldConfigTitle" value="Cấu hình trường dữ liệu" />
+    <text name="AddFieldTitle" value="Thêm trường dữ liệu mới" />
+    <text name="FieldLabel" value="Tên hiển thị (Label)" />
+    <text name="FieldKey" value="Mã trường (Key)" />
+    <text name="FieldType" value="Kiểu dữ liệu" />
+    <text name="IsRequired" value="Bắt buộc nhập" />
+    <text name="IsIndexed" value="Đánh chỉ mục lọc" />
+    <text name="DefaultValue" value="Giá trị mặc định" />
+    <text name="MaxLength" value="Độ dài tối đa" />
+    <text name="RegexPattern" value="Biểu thức Regex" />
+    <text name="RegexMessage" value="Thông báo lỗi Regex" />
+    <text name="MinValue" value="Giá trị nhỏ nhất (Min)" />
+    <text name="MaxValue" value="Giá trị lớn nhất (Max)" />
+    <text name="AllowedExtensions" value="Định dạng cho phép" />
+    <text name="MaxSizeMb" value="Dung lượng tối đa (MB)" />
+    <text name="DropdownOptions" value="Danh sách lựa chọn (Options)" />
+    <text name="AddOption" value="Thêm lựa chọn" />
+    <text name="OptionLabel" value="Nhãn hiển thị" />
+    <text name="OptionValue" value="Giá trị lưu" />
+    <text name="TableColumns" value="Cấu hình các cột của bảng" />
+    <text name="AddColumn" value="Thêm cột" />
+    <text name="AddRow" value="Thêm dòng" />
+    <text name="VisibleCondition" value="Điều kiện hiển thị (Tùy chọn)" />
+    <text name="WhenField" value="Khi trường..." />
+    <text name="CompareValue" value="Giá trị so sánh" />
+    <text name="SelectFile" value="Chọn tệp đính kèm" />
+    <text name="SelectValue" value="Chọn giá trị..." />
+    <text name="NoFieldsYet" value="Chưa có trường nào. Hãy bấm Thêm trường." />
+
+    <!-- Field Types & Operators -->
+    <text name="FieldTypeText" value="Văn bản (Text)" />
+    <text name="FieldTypeNumber" value="Số (Number)" />
+    <text name="FieldTypeDate" value="Ngày tháng (Date)" />
+    <text name="FieldTypeDropdown" value="Danh sách lựa chọn (Dropdown)" />
+    <text name="FieldTypeFile" value="Tệp đính kèm (File)" />
+    <text name="FieldTypeTable" value="Bảng dữ liệu nhiều dòng (Table)" />
+    <text name="OpEqual" value="Bằng (==)" />
+    <text name="OpNotEqual" value="Khác (!=)" />
+    <text name="OpGreater" value="Lớn hơn (&gt;)" />
+    <text name="OpGreaterOrEqual" value="Lớn hơn hoặc bằng (&gt;=)" />
+    <text name="OpLess" value="Nhỏ hơn (&lt;)" />
+    <text name="OpLessOrEqual" value="Nhỏ hơn hoặc bằng (&lt;=)" />
+
+    <!-- Workflow Designer -->
+    <text name="WorkflowPreviewTitle" value="Sơ đồ luồng quy trình trực quan (Preview)" />
+    <text name="WorkflowStepsTitle" value="1. Các bước &amp; Cổng xử lý" />
+    <text name="WorkflowEdgesTitle" value="2. Luồng kết nối &amp; Điều kiện" />
+    <text name="AddNode" value="Thêm bước / cổng" />
+    <text name="AddEdge" value="Thêm kết nối" />
+    <text name="QuickInitFlow" value="Thêm nhanh 1 bước duyệt &amp; nối luồng" />
+    <text name="NodeConfigTitle" value="Cấu hình bước quy trình" />
+    <text name="AddNodeTitle" value="Thêm bước / cổng mới" />
+    <text name="NodeType" value="Loại Node" />
+    <text name="ApprovalMode" value="Chế độ duyệt" />
+    <text name="ApprovalModeAny" value="Một người duyệt là qua (Any)" />
+    <text name="ApprovalModeAll" value="Tất cả cùng duyệt (All)" />
+    <text name="AssigneeType" value="Cách xác định người xử lý" />
+    <text name="AssigneeSpecificUsers" value="Người dùng cụ thể" />
+    <text name="AssigneeRole" value="Theo Vai trò (Role)" />
+    <text name="AssigneeOu" value="Theo Phòng ban" />
+    <text name="AssigneeCreatorOuRole" value="Vai trò trong phòng ban người tạo (vd: Trưởng phòng)" />
+    <text name="NodeStart" value="Bắt đầu (Start)" />
+    <text name="NodeApproval" value="Bước phê duyệt" />
+    <text name="NodeCondition" value="Rẽ nhánh điều kiện" />
+    <text name="NodeParallelSplit" value="Tách nhánh song song" />
+    <text name="NodeParallelJoin" value="Gộp nhánh song song" />
+    <text name="NodeEnd" value="Kết thúc (End)" />
+    <text name="SourceNode" value="Từ Node" />
+    <text name="TargetNode" value="Tới Node" />
+    <text name="IsDefaultBranch" value="Nhánh mặc định (Khi không thỏa các nhánh khác)" />
+    <text name="EdgeModalEdit" value="Chỉnh sửa đường nối" />
+    <text name="EdgeModalAdd" value="Thêm đường nối mới" />
+
+    <!-- Delegations -->
+    <text name="DelegationTitle" value="Quản lý Ủy quyền xử lý" />
+    <text name="CreateDelegation" value="Tạo ủy quyền" />
+    <text name="FromUser" value="Người ủy quyền" />
+    <text name="ToUser" value="Người nhận ủy quyền" />
+    <text name="StartDate" value="Hiệu lực từ" />
+    <text name="EndDate" value="Đến hết" />
+    <text name="DateRange" value="Thời gian hiệu lực" />
+    <text name="Reason" value="Lý do" />
+    <text name="Deactivate" value="Vô hiệu hóa" />
+    <text name="DeactivateConfirm" value="Ngừng hiệu lực ủy quyền này?" />
+    <text name="Effective" value="Đang hiệu lực" />
+    <text name="Disabled" value="Đã tắt" />
   </texts>
 </localizationDictionary>

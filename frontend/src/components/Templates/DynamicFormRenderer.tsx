@@ -2,6 +2,7 @@ import React from 'react';
 import { Button, DatePicker, Form, Input, InputNumber, Select, Table, Upload, message } from 'antd';
 import type { FormInstance, UploadFile } from 'antd';
 import { DeleteOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons';
+import { L } from '@/lib/abpUtility';
 import { FormFieldType } from '@/lib/enum';
 import { attachmentService } from '@/services/attachmentService';
 import type { FormFieldDefinition, FormSchema, VisibleCondition } from '@/services/documentTemplateService';
@@ -60,7 +61,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({ schema
       case FormFieldType.Dropdown:
         return (
           <Select
-            placeholder="Chọn giá trị..."
+            placeholder={L('SelectValue')}
             options={field.options || []}
             disabled={readOnly}
             allowClear
@@ -111,7 +112,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({ schema
             }}
           >
             <Button icon={<UploadOutlined />} disabled={readOnly}>
-              Chọn tệp đính kèm
+              {L('SelectFile')}
             </Button>
           </Upload>
         );
@@ -170,7 +171,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({ schema
                       icon={<PlusOutlined />}
                       className="mt-2"
                     >
-                      Thêm dòng
+                      {L('AddRow')}
                     </Button>
                   )}
                 </div>

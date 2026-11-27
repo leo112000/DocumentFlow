@@ -1,7 +1,8 @@
 import React from 'react';
 import { Button, Modal, Space, Table, Tag } from 'antd';
 import { EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
-import { TemplateVersionStatus, TemplateVersionStatusMeta } from '@/lib/enum';
+import { L } from '@/lib/abpUtility';
+import { TemplateVersionStatus, TemplateVersionStatusKey } from '@/lib/enum';
 import type { DocumentTemplateDetailDto, TemplateVersionDto } from '@/services/documentTemplateService';
 
 interface TemplateVersionHistoryModalProps {
@@ -25,34 +26,34 @@ export const TemplateVersionHistoryModal: React.FC<TemplateVersionHistoryModalPr
 
   const columns = [
     {
-      title: 'Phiên bản',
+      title: L('Version'),
       dataIndex: 'versionNo',
       key: 'versionNo',
       render: (val: number) => <span className="font-semibold">v{val}</span>,
     },
     {
-      title: 'Trạng thái',
+      title: L('Status'),
       dataIndex: 'status',
       key: 'status',
       render: (status: TemplateVersionStatus) => {
-        const info = TemplateVersionStatusMeta[status];
-        return <Tag color={info.color}>{info.text}</Tag>;
+        const info = TemplateVersionStatusKey[status];
+        return <Tag color={info.color}>{L(info.key)}</Tag>;
       },
     },
     {
-      title: 'Ghi chú thay đổi',
+      title: L('ChangeNote'),
       dataIndex: 'changeNote',
       key: 'changeNote',
       render: (text: string) => text || '—',
     },
     {
-      title: 'Ngày phát hành',
+      title: L('PublishedTime'),
       dataIndex: 'publishedTime',
       key: 'publishedTime',
-      render: (val: string) => (val ? new Date(val).toLocaleString('vi-VN') : '—'),
+      render: (val: string) => (val ? new Date(val).toLocaleString() : '—'),
     },
     {
-      title: 'Thao tác',
+      title: L('Actions'),
       key: 'actions',
       render: (_: unknown, record: TemplateVersionDto) => (
         <Button
@@ -61,7 +62,7 @@ export const TemplateVersionHistoryModal: React.FC<TemplateVersionHistoryModalPr
           icon={record.status === TemplateVersionStatus.Draft ? <EditOutlined /> : <EyeOutlined />}
           onClick={() => onOpenDesigner(record.id)}
         >
-          {record.status === TemplateVersionStatus.Draft ? 'Thiết kế' : 'Xem'}
+          {record.status === TemplateVersionStatus.Draft ? L('Design') : L('View')}
         </Button>
       ),
     },
@@ -70,7 +71,7 @@ export const TemplateVersionHistoryModal: React.FC<TemplateVersionHistoryModalPr
   return (
     <Modal
       open={open}
-      title={`Lịch sử phiên bản — ${template?.name || ''}`}
+      title={`${L('VersionHistory')} — ${template?.name || ''}`}
       width={780}
       onCancel={onCancel}
       footer={
@@ -82,10 +83,10 @@ export const TemplateVersionHistoryModal: React.FC<TemplateVersionHistoryModalPr
               loading={creatingDraft}
               onClick={() => onCreateNewDraft(template.id)}
             >
-              Tạo bản nháp mới (Nhân bản từ bản mới nhất)
+              {L('CreateNewDraft')}
             </Button>
           )}
-          <Button onClick={onCancel}>Đóng</Button>
+          <Button onClick={onCancel}>{L('Close')}</Button>
         </Space>
       }
     >

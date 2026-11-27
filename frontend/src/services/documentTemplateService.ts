@@ -1,6 +1,43 @@
 import http from './httpService';
 import type { PagedResultDto } from './dto/common';
-import { FormFieldType, TemplateVersionStatus } from '@/lib/enum';
+import { ApprovalMode, AssigneeType, FormFieldType, TemplateVersionStatus, WorkflowNodeType } from '@/lib/enum';
+
+export interface AssigneeConfig {
+  type: AssigneeType;
+  userIds?: number[];
+  roleId?: number;
+  roleName?: string;
+  organizationUnitId?: number;
+}
+
+export interface WorkflowNode {
+  id: string;
+  type: WorkflowNodeType;
+  label?: string;
+  approvalMode?: ApprovalMode;
+  assigneeConfig?: AssigneeConfig;
+}
+
+export interface ConditionAstNode {
+  op: string;
+  left?: { field?: string; const?: unknown };
+  right?: { field?: string; const?: unknown };
+  children?: ConditionAstNode[];
+}
+
+export interface WorkflowEdge {
+  id: string;
+  source: string;
+  target: string;
+  label?: string;
+  isDefault?: boolean;
+  condition?: ConditionAstNode;
+}
+
+export interface WorkflowDefinitionModel {
+  nodes: WorkflowNode[];
+  edges: WorkflowEdge[];
+}
 
 export interface DropdownOption {
   label: string;
@@ -108,7 +145,12 @@ export const documentTemplateService = {
     await http.delete('/api/services/app/DocumentTemplate/Delete', { params: { id } });
   },
 
-  async saveDraft(input: { versionId: string; formSchema: string; changeNote?: string }): Promise<TemplateVersionDto> {
+  async saveDraft(input: {
+    versionId: string;
+    formSchema: string;
+    workflowDefinition?: string;
+    changeNote?: string;
+  }): Promise<TemplateVersionDto> {
     const res = await http.post('/api/services/app/DocumentTemplate/SaveDraft', input);
     return res.data.result;
   },

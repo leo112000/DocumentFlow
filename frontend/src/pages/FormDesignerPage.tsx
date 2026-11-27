@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Button, Card, Col, Form, Input, List, Popconfirm, Row, Space, Tag, Typography, message } from 'antd';
+import { Button, Card, Col, Form, Input, List, Popconfirm, Row, Space, Tabs, Tag, Typography, message } from 'antd';
 import {
   ArrowLeftOutlined,
   CheckCircleOutlined,
@@ -12,13 +12,16 @@ import {
 } from '@ant-design/icons';
 import DynamicFormRenderer from '@/components/Templates/DynamicFormRenderer';
 import FieldConfigModal from '@/components/Templates/FieldConfigModal';
-import { FormFieldTypeLabel, TemplateVersionStatus } from '@/lib/enum';
+import WorkflowDesigner from '@/components/Workflows/WorkflowDesigner';
+import { L } from '@/lib/abpUtility';
+import { getFormFieldTypeLabel, TemplateVersionStatus } from '@/lib/enum';
 import {
   documentTemplateService,
   type DocumentTemplateDetailDto,
   type FormFieldDefinition,
   type FormSchema,
   type TemplateVersionDto,
+  type WorkflowDefinitionModel,
 } from '@/services/documentTemplateService';
 
 const { Text } = Typography;
@@ -31,6 +34,7 @@ export const FormDesignerPage: React.FC = () => {
   const [template, setTemplate] = useState<DocumentTemplateDetailDto | null>(null);
   const [version, setVersion] = useState<TemplateVersionDto | null>(null);
   const [fields, setFields] = useState<FormFieldDefinition[]>([]);
+  const [workflow, setWorkflow] = useState<WorkflowDefinitionModel>({ nodes: [], edges: [] });
   const [changeNote, setChangeNote] = useState('');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -56,6 +60,11 @@ export const FormDesignerPage: React.FC = () => {
 
       const parsed: FormSchema = JSON.parse(ver.formSchema || '{"fields":[]}');
       setFields(parsed.fields || []);
+
+      const parsedWf: WorkflowDefinitionModel = JSON.parse(
+        ver.workflowDefinition || '{"nodes":[],"edges":[]}'
+      );
+      setWorkflow({ nodes: parsedWf.nodes || [], edges: parsedWf.edges || [] });
     } finally {
       setLoading(false);
     }
@@ -99,13 +108,15 @@ export const FormDesignerPage: React.FC = () => {
     setSaving(true);
     try {
       const schemaJson = JSON.stringify({ fields });
+      const workflowJson = JSON.stringify(workflow);
       const updated = await documentTemplateService.saveDraft({
         versionId,
         formSchema: schemaJson,
+        workflowDefinition: workflowJson,
         changeNote: changeNote || undefined,
       });
       setVersion(updated);
-      message.success('Đã lưu bản nháp biểu mẫu');
+      message.success('Đã lưu bản nháp biểu mẫu & quy trình');
     } finally {
       setSaving(false);
     }
@@ -116,9 +127,11 @@ export const FormDesignerPage: React.FC = () => {
     setSaving(true);
     try {
       const schemaJson = JSON.stringify({ fields });
+      const workflowJson = JSON.stringify(workflow);
       await documentTemplateService.saveDraft({
         versionId,
         formSchema: schemaJson,
+        workflowDefinition: workflowJson,
         changeNote: changeNote || undefined,
       });
       await documentTemplateService.publishVersion({
@@ -138,20 +151,20 @@ export const FormDesignerPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Space>
             <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/templates')}>
-              Quay lại
+              {L('Back')}
             </Button>
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-lg font-semibold">{template?.name}</span>
                 <Tag color="blue">v{version?.versionNo}</Tag>
                 {isDraft ? (
-                  <Tag color="orange">Bản nháp (Có thể sửa)</Tag>
+                  <Tag color="orange">{L('DraftVersion')}</Tag>
                 ) : (
-                  <Tag color="green">Đã phát hành (Chỉ xem)</Tag>
+                  <Tag color="green">{L('PublishedVersion')}</Tag>
                 )}
               </div>
               <Text type="secondary" className="text-xs">
-                Mã loại hồ sơ: {template?.code}
+                {L('TemplateCode')}: {template?.code}
               </Text>
             </div>
           </Space>
@@ -159,24 +172,24 @@ export const FormDesignerPage: React.FC = () => {
           {isDraft && (
             <Space wrap>
               <Input
-                placeholder="Ghi chú thay đổi phiên bản..."
+                placeholder={L('ChangeNote')}
                 value={changeNote}
                 onChange={(e) => setChangeNote(e.target.value)}
                 className="w-60"
                 maxLength={1000}
               />
               <Button icon={<SaveOutlined />} loading={saving} onClick={handleSaveDraft}>
-                Lưu bản nháp
+                {L('SaveDraft')}
               </Button>
               <Popconfirm
-                title="Phát hành phiên bản này?"
-                description="Sau khi phát hành, phiên bản sẽ trở thành bất biến và áp dụng cho hồ sơ mới."
+                title={L('PublishConfirmTitle')}
+                description={L('PublishConfirmDesc')}
                 onConfirm={handlePublish}
-                okText="Phát hành"
-                cancelText="Hủy"
+                okText={L('Publish')}
+                cancelText={L('Cancel')}
               >
                 <Button type="primary" icon={<CheckCircleOutlined />} loading={saving}>
-                  Phát hành (Publish)
+                  {L('Publish')}
                 </Button>
               </Popconfirm>
             </Space>
@@ -184,109 +197,132 @@ export const FormDesignerPage: React.FC = () => {
         </div>
       </Card>
 
-      <Row gutter={16}>
-        <Col xs={24} lg={11}>
-          <Card
-            title="Cấu hình trường dữ liệu"
-            extra={
-              isDraft && (
-                <Button
-                  type="primary"
-                  size="small"
-                  icon={<PlusOutlined />}
-                  onClick={() => {
-                    setEditingField(null);
-                    setModalOpen(true);
-                  }}
-                >
-                  Thêm trường
-                </Button>
-              )
-            }
-          >
-            <List
-              dataSource={fields}
-              locale={{ emptyText: 'Chưa có trường nào. Hãy bấm "Thêm trường".' }}
-              renderItem={(item, idx) => (
-                <List.Item
-                  draggable={isDraft}
-                  onDragStart={() => setDraggedIndex(idx)}
-                  onDragOver={(e) => {
-                    if (!isDraft) return;
-                    e.preventDefault();
-                    if (dragOverIndex !== idx) setDragOverIndex(idx);
-                  }}
-                  onDrop={() => isDraft && handleDrop(idx)}
-                  onDragEnd={() => {
-                    setDraggedIndex(null);
-                    setDragOverIndex(null);
-                  }}
-                  className={`rounded px-2 transition-colors ${
-                    draggedIndex === idx ? 'opacity-40' : ''
-                  } ${
-                    dragOverIndex === idx && draggedIndex !== idx
-                      ? 'border-t-2 border-indigo-500 bg-indigo-50/50'
-                      : ''
-                  } ${isDraft ? 'cursor-grab active:cursor-grabbing' : ''}`}
-                  actions={
-                    isDraft
-                      ? [
-                          <Button
-                            key="edit"
-                            size="small"
-                            type="text"
-                            icon={<EditOutlined />}
-                            onClick={() => {
-                              setEditingField(item);
-                              setModalOpen(true);
-                            }}
-                          />,
-                          <Button
-                            key="del"
-                            size="small"
-                            type="text"
-                            danger
-                            icon={<DeleteOutlined />}
-                            onClick={() => setFields((prev) => prev.filter((f) => f.key !== item.key))}
-                          />,
-                        ]
-                      : undefined
-                  }
-                >
-                  <List.Item.Meta
-                    avatar={
-                      isDraft ? (
-                        <HolderOutlined className="mt-2 text-base text-slate-400" />
-                      ) : undefined
+      <Tabs
+        defaultActiveKey="form"
+        items={[
+          {
+            key: 'form',
+            label: `${L('TabFormDesign')} (${fields.length})`,
+            children: (
+              <Row gutter={16}>
+                <Col xs={24} lg={11}>
+                  <Card
+                    title={L('FormFieldsConfig')}
+                    extra={
+                      isDraft && (
+                        <Button
+                          type="primary"
+                          size="small"
+                          icon={<PlusOutlined />}
+                          onClick={() => {
+                            setEditingField(null);
+                            setModalOpen(true);
+                          }}
+                        >
+                          {L('AddField')}
+                        </Button>
+                      )
                     }
-                    title={
-                      <Space>
-                        <span>{item.label}</span>
-                        {item.required && <Tag color="red">Bắt buộc</Tag>}
-                        <Tag>{FormFieldTypeLabel[item.type] || item.type}</Tag>
-                      </Space>
-                    }
-                    description={<Text type="secondary">Key: {item.key}</Text>}
-                  />
-                </List.Item>
-              )}
-            />
-          </Card>
-        </Col>
+                  >
+                    <List
+                      dataSource={fields}
+                      locale={{ emptyText: L('NoFieldsYet') }}
+                      renderItem={(item, idx) => (
+                        <List.Item
+                          draggable={isDraft}
+                          onDragStart={() => setDraggedIndex(idx)}
+                          onDragOver={(e) => {
+                            if (!isDraft) return;
+                            e.preventDefault();
+                            if (dragOverIndex !== idx) setDragOverIndex(idx);
+                          }}
+                          onDrop={() => isDraft && handleDrop(idx)}
+                          onDragEnd={() => {
+                            setDraggedIndex(null);
+                            setDragOverIndex(null);
+                          }}
+                          className={`rounded px-2 transition-colors ${
+                            draggedIndex === idx ? 'opacity-40' : ''
+                          } ${
+                            dragOverIndex === idx && draggedIndex !== idx
+                              ? 'border-t-2 border-indigo-500 bg-indigo-50/50'
+                              : ''
+                          } ${isDraft ? 'cursor-grab active:cursor-grabbing' : ''}`}
+                          actions={
+                            isDraft
+                              ? [
+                                  <Button
+                                    key="edit"
+                                    size="small"
+                                    type="text"
+                                    icon={<EditOutlined />}
+                                    onClick={() => {
+                                      setEditingField(item);
+                                      setModalOpen(true);
+                                    }}
+                                  />,
+                                  <Button
+                                    key="del"
+                                    size="small"
+                                    type="text"
+                                    danger
+                                    icon={<DeleteOutlined />}
+                                    onClick={() => setFields((prev) => prev.filter((f) => f.key !== item.key))}
+                                  />,
+                                ]
+                              : undefined
+                          }
+                        >
+                          <List.Item.Meta
+                            avatar={
+                              isDraft ? (
+                                <HolderOutlined className="mt-2 text-base text-slate-400" />
+                              ) : undefined
+                            }
+                            title={
+                              <Space>
+                                <span>{item.label}</span>
+                                {item.required && <Tag color="red">{L('Required')}</Tag>}
+                                <Tag>{getFormFieldTypeLabel(item.type)}</Tag>
+                              </Space>
+                            }
+                            description={<Text type="secondary">Key: {item.key}</Text>}
+                          />
+                        </List.Item>
+                      )}
+                    />
+                  </Card>
+                </Col>
 
-        <Col xs={24} lg={13}>
-          <Card
-            title="Xem trước biểu mẫu (Live Preview)"
-            extra={
-              <Button size="small" onClick={() => previewForm.validateFields()}>
-                Kiểm tra hợp lệ
-              </Button>
-            }
-          >
-            <DynamicFormRenderer schema={{ fields }} form={previewForm} />
-          </Card>
-        </Col>
-      </Row>
+                <Col xs={24} lg={13}>
+                  <Card
+                    title={L('LivePreview')}
+                    extra={
+                      <Button size="small" onClick={() => previewForm.validateFields()}>
+                        {L('ValidateForm')}
+                      </Button>
+                    }
+                  >
+                    <DynamicFormRenderer schema={{ fields }} form={previewForm} />
+                  </Card>
+                </Col>
+              </Row>
+            ),
+          },
+          {
+            key: 'workflow',
+            label: `${L('TabWorkflowDesign')} (${workflow.nodes.length})`,
+            children: (
+              <WorkflowDesigner
+                value={workflow}
+                onChange={setWorkflow}
+                formFields={fields}
+                readOnly={!isDraft}
+              />
+            ),
+          },
+        ]}
+      />
 
       <FieldConfigModal
         open={modalOpen}

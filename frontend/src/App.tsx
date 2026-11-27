@@ -15,6 +15,7 @@ import TenantsPage from '@/pages/TenantsPage';
 import UsersPage from '@/pages/UsersPage';
 import DocumentTemplatesPage from '@/pages/DocumentTemplatesPage';
 import FormDesignerPage from '@/pages/FormDesignerPage';
+import DelegationsPage from '@/pages/DelegationsPage';
 
 export const App: React.FC = () => {
   return (
@@ -85,6 +86,14 @@ export const App: React.FC = () => {
               element={
                 <ProtectedRoute permission={PermissionNames.DocumentFlow_Templates}>
                   <FormDesignerPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/delegations"
+              element={
+                <ProtectedRoute permission={PermissionNames.DocumentFlow_Delegations}>
+                  <DelegationsPage />
                 </ProtectedRoute>
               }
             />
