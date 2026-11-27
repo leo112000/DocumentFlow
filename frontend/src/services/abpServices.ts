@@ -149,6 +149,20 @@ export const userService = {
     const res = await http.post('api/services/app/User/ChangeLanguage', { languageName });
     return res.data;
   },
+  async changePassword(input: { currentPassword: string; newPassword: string }): Promise<boolean> {
+    const res = await http.post('api/services/app/User/ChangePassword', input);
+    return res.data.result;
+  },
+  async resetPassword(input: { adminPassword: string; userId: number; newPassword: string }): Promise<boolean> {
+    const res = await http.post('api/services/app/User/ResetPassword', input);
+    return res.data.result;
+  },
+  async activate(id: number): Promise<void> {
+    await http.post('api/services/app/User/Activate', { id });
+  },
+  async deActivate(id: number): Promise<void> {
+    await http.post('api/services/app/User/DeActivate', { id });
+  },
 };
 
 // --- Roles ---

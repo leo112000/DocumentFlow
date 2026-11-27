@@ -17,6 +17,7 @@ interface UserState {
   createUser: (input: CreateOrUpdateUserInput) => Promise<void>;
   updateUser: (input: CreateOrUpdateUserInput) => Promise<void>;
   deleteUser: (id: number) => Promise<void>;
+  toggleUserActive: (id: number, active: boolean) => Promise<void>;
 }
 
 export const useUserStore = create<UserState>((set) => ({
@@ -57,6 +58,20 @@ export const useUserStore = create<UserState>((set) => ({
       users: {
         totalCount: Math.max(0, state.users.totalCount - 1),
         items: state.users.items.filter((u) => u.id !== id),
+      },
+    }));
+  },
+
+  toggleUserActive: async (id, active) => {
+    if (active) {
+      await userService.activate(id);
+    } else {
+      await userService.deActivate(id);
+    }
+    set((state) => ({
+      users: {
+        ...state.users,
+        items: state.users.items.map((u) => (u.id === id ? { ...u, isActive: active } : u)),
       },
     }));
   },

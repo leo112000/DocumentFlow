@@ -85,7 +85,7 @@ test.describe('Users CRUD', () => {
 
     const row = page.locator('tr', { hasText: userName });
     await expect(row).toBeVisible();
-    await row.locator('button').first().click();
+    await row.locator('td').last().locator('button').first().click();
 
     const modal = page.getByRole('dialog');
     await expect(modal).toBeVisible();
@@ -127,5 +127,41 @@ test.describe('Users CRUD', () => {
     await page.locator('.ant-popconfirm .ant-btn-dangerous').click();
 
     await expect(page.locator('tr', { hasText: userName })).toBeHidden();
+  });
+
+  test('Activate and deactivate user', async ({ page }) => {
+    const suffix = Date.now();
+    const userName = `e2e_act_${suffix}`;
+    const api = await createAuthedApi();
+
+    await api.post('/api/services/app/User/Create', {
+      data: {
+        userName,
+        name: 'Toggle',
+        surname: 'Status',
+        emailAddress: `${userName}@example.com`,
+        isActive: true,
+        roleNames: [],
+        password: '123qwe',
+      },
+    });
+    await api.dispose();
+
+    await loginAsAdmin(page);
+    await page.goto('/users');
+
+    const searchInput = page.locator('.ant-input-search input');
+    await searchInput.fill(userName);
+    await searchInput.press('Enter');
+
+    const row = page.locator('tr', { hasText: userName });
+    await expect(row).toBeVisible();
+
+    const toggle = row.locator('.ant-switch');
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
   });
 });

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<localizationDictionary culture="vi">
+  <texts>
+    <text name="HomePage" value="Trang chủ" />
+    <text name="About" value="Giới thiệu" />
+    <text name="Dashboard" value="Bảng điều khiển" />
+    <text name="WelcomeMessage" value="Chào mừng đến với DocumentFlow!" />
+    <text name="OrganizationUnits" value="Phòng ban" />
+    <text name="ManagingOrganizationTree" value="Quản lý cây phòng ban" />
+    <text name="ManagingMembers" value="Quản lý thành viên" />
+    <text name="ManagingRoles" value="Quản lý vai trò" />
+    <text name="FormIsNotValidMessage" value="Biểu mẫu không hợp lệ. Vui lòng kiểm tra lại." />
+    <text name="TenantNameCanNotBeEmpty" value="Tên tenant không được để trống" />
+    <text name="InvalidUserNameOrPassword" value="Tên đăng nhập hoặc mật khẩu không đúng" />
+    <text name="ThereIsNoTenantDefinedWithName{0}" value="Không tìm thấy tenant có tên {0}" />
+    <text name="TenantIsNotActive" value="Tenant {0} chưa được kích hoạt." />
+    <text name="UserIsNotActiveAndCanNotLogin" value="Tài khoản {0} chưa kích hoạt nên không thể đăng nhập." />
+    <text name="UserEmailIsNotConfirmedAndCanNotLogin" value="Email chưa được xác thực." />
+    <text name="UserLockedOutMessage" value="Tài khoản đã bị khóa. Vui lòng thử lại sau." />
+    <text name="PleaseEnterLoginInformation" value="Vui lòng nhập thông tin đăng nhập" />
+    <text name="TenancyName" value="Mã Tenant" />
+    <text name="UserNameOrEmail" value="Tên đăng nhập hoặc Email" />
+    <text name="Password" value="Mật khẩu" />
+    <text name="ResetPassword" value="Đặt lại mật khẩu" />
+    <text name="UpdatePassword" value="Cập nhật mật khẩu" />
+    <text name="RememberMe" value="Ghi nhớ đăng nhập" />
+    <text name="LogIn" value="Đăng nhập" />
+    <text name="LoginFailed" value="Đăng nhập thất bại!" />
+    <text name="NameSurname" value="Họ và tên" />
+    <text name="UserName" value="Tên đăng nhập" />
+    <text name="Name" value="Tên" />
+    <text name="Surname" value="Họ" />
+    <text name="EmailAddress" value="Email" />
+    <text name="Tenants" value="Tenants" />
+    <text name="SavedSuccessfully" value="Lưu thành công" />
+    <text name="CreateNewTenant" value="Tạo tenant mới" />
+    <text name="AdminEmailAddress" value="Email quản trị" />
+    <text name="AdminPassword" value="Mật khẩu quản trị" />
+    <text name="Save" value="Lưu" />
+    <text name="Cancel" value="Hủy" />
+    <text name="DefaultPasswordIs" value="Mật khẩu mặc định là {0}" />
+    <text name="CanBeEmptyToLoginAsHost" value="Để trống để đăng nhập với quyền Host." />
+    <text name="Register" value="Đăng ký" />
+    <text name="Logout" value="Đăng xuất" />
+    <text name="DatabaseConnectionString" value="Chuỗi kết nối CSDL" />
+    <text name="Users" value="Người dùng" />
+    <text name="IsActive" value="Hoạt động" />
+    <text name="FullName" value="Họ và tên" />
+    <text name="CreateNewUser" value="Tạo người dùng mới" />
+    <text name="Yes" value="Có" />
+    <text name="No" value="Không" />
+    <text name="Optional" value="Tùy chọn" />
+    <text name="LeaveEmptyToSwitchToHost" value="Để trống để chuyển về Host" />
+    <text name="CurrentTenant" value="Tenant hiện tại" />
+    <text name="NotSelected" value="Chưa chọn" />
+    <text name="Change" value="Đổi" />
+    <text name="ChangeTenant" value="Đổi Tenant" />
+    <text name="Back" value="Quay lại" />
+    <text name="Roles" value="Vai trò" />
+    <text name="DisplayName" value="Tên hiển thị" />
+    <text name="Edit" value="Sửa" />
+    <text name="Delete" value="Xóa" />
+    <text name="CreateNewRole" value="Tạo vai trò mới" />
+    <text name="RoleName" value="Mã vai trò" />
+    <text name="Actions" value="Thao tác" />
+    <text name="EditRole" value="Sửa vai trò" />
+    <text name="EditTenant" value="Sửa tenant" />
+    <text name="EditUser" value="Sửa người dùng" />
+    <text name="ThisFieldIsRequired" value="Trường này là bắt buộc" />
+    <text name="PleaseWait" value="Vui lòng đợi..." />
+    <text name="Permissions" value="Quyền hạn" />
+    <text name="RoleDescription" value="Mô tả vai trò" />
+    <text name="Description" value="Mô tả" />
+    <text name="Refresh" value="Làm mới" />
+    <text name="Create" value="Tạo mới" />
+    <text name="UserDetails" value="Thông tin người dùng" />
+    <text name="RoleDetails" value="Thông tin vai trò" />
+    <text name="UserRoles" value="Vai trò người dùng" />
+    <text name="ConfirmPassword" value="Xác nhận mật khẩu" />
+    <text name="SearchWithThreeDot" value="Tìm kiếm..." />
+    <text name="Search" value="Tìm kiếm" />
+    <text name="Clear" value="Xóa lọc" />
+    <text name="UsersActivation" value="Kích hoạt người dùng" />
+  </texts>
+</localizationDictionary>

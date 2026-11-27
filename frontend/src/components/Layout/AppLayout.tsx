@@ -3,21 +3,31 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Avatar,
   Badge,
+  Button,
   Dropdown,
+  Empty,
+  Form,
+  Input,
   Layout,
+  List,
   Menu,
+  Modal,
+  Popover,
   Space,
   Tag,
   Typography,
+  message,
   type MenuProps,
 } from 'antd';
 import {
   ApartmentOutlined,
   AppstoreOutlined,
+  BellOutlined,
   DashboardOutlined,
   FileDoneOutlined,
   GlobalOutlined,
   InfoCircleOutlined,
+  KeyOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -26,21 +36,31 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { getAbp, isGranted, L } from '@/lib/abpUtility';
+import { signalRService } from '@/lib/signalrService';
 import { userService } from '@/services/abpServices';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useSessionStore } from '@/stores/useSessionStore';
 
 const { Header, Sider, Content } = Layout;
 
 export const AppLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
+  const [changePassOpen, setChangePassOpen] = useState(false);
+  const [changingPass, setChangingPass] = useState(false);
+  const [changePassForm] = Form.useForm();
   const navigate = useNavigate();
   const location = useLocation();
   const logout = useAuthStore((s) => s.logout);
   const { currentLogin, fetchCurrentLoginInformations } = useSessionStore();
+  const { connected, notifications, markAsRead, markAllAsRead } = useNotificationStore();
 
   useEffect(() => {
     fetchCurrentLoginInformations();
+    signalRService.start();
+    return () => {
+      signalRService.stop();
+    };
   }, [fetchCurrentLoginInformations]);
 
   const abp = getAbp();
@@ -125,6 +145,15 @@ export const AppLayout: React.FC = () => {
     },
     { type: 'divider' },
     {
+      key: 'change-password',
+      icon: <KeyOutlined />,
+      label: L('UpdatePassword') || 'Change Password',
+      onClick: () => {
+        changePassForm.resetFields();
+        setChangePassOpen(true);
+      },
+    },
+    {
       key: 'logout',
       icon: <LogoutOutlined />,
       danger: true,
@@ -197,6 +226,63 @@ export const AppLayout: React.FC = () => {
           </div>
 
           <Space size="middle">
+            <Popover
+              trigger="click"
+              placement="bottomRight"
+              content={
+                <div className="w-80">
+                  <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-slate-800">Notifications</span>
+                      <Tag color={connected ? 'green' : 'default'} className="!m-0 text-[10px]">
+                        {connected ? 'Live' : 'Offline'}
+                      </Tag>
+                    </div>
+                    {notifications.some((n) => !n.read) && (
+                      <Button type="link" size="small" onClick={markAllAsRead}>
+                        Mark all read
+                      </Button>
+                    )}
+                  </div>
+                  {notifications.length === 0 ? (
+                    <Empty description="No notifications" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                  ) : (
+                    <List
+                      size="small"
+                      className="max-h-72 overflow-y-auto"
+                      dataSource={notifications}
+                      renderItem={(item) => (
+                        <List.Item
+                          onClick={() => markAsRead(item.id)}
+                          className={`cursor-pointer rounded-lg px-2 ${!item.read ? 'bg-indigo-50/70' : ''}`}
+                        >
+                          <List.Item.Meta
+                            title={<span className="text-xs font-semibold text-slate-800">{item.title}</span>}
+                            description={
+                              <div className="text-xs text-slate-500">
+                                <div>{item.message}</div>
+                                <div className="mt-0.5 text-[10px] text-slate-400">{item.createdAt}</div>
+                              </div>
+                            }
+                          />
+                        </List.Item>
+                      )}
+                    />
+                  )}
+                </div>
+              }
+            >
+              <Badge count={notifications.filter((n) => !n.read).length} size="small">
+                <button
+                  type="button"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+                  aria-label="Notifications"
+                >
+                  <BellOutlined />
+                </button>
+              </Badge>
+            </Popover>
+
             {languages.length > 0 && (
               <Dropdown menu={{ items: languageMenu }} placement="bottomRight">
                 <button
@@ -235,6 +321,63 @@ export const AppLayout: React.FC = () => {
           </div>
         </Content>
       </Layout>
+
+      <Modal
+        title={L('UpdatePassword') || 'Change Password'}
+        open={changePassOpen}
+        onCancel={() => setChangePassOpen(false)}
+        confirmLoading={changingPass}
+        destroyOnClose
+        onOk={async () => {
+          const values = await changePassForm.validateFields();
+          setChangingPass(true);
+          try {
+            await userService.changePassword({
+              currentPassword: values.currentPassword,
+              newPassword: values.newPassword,
+            });
+            message.success(L('SavedSuccessfully') || 'Password changed successfully');
+            setChangePassOpen(false);
+          } finally {
+            setChangingPass(false);
+          }
+        }}
+      >
+        <Form form={changePassForm} layout="vertical" className="mt-2">
+          <Form.Item
+            name="currentPassword"
+            label={L('CurrentPassword') || 'Current Password'}
+            rules={[{ required: true, message: 'Required' }]}
+          >
+            <Input.Password />
+          </Form.Item>
+          <Form.Item
+            name="newPassword"
+            label={L('NewPassword') || 'New Password'}
+            rules={[{ required: true, message: 'Required' }]}
+          >
+            <Input.Password />
+          </Form.Item>
+          <Form.Item
+            name="confirmNewPassword"
+            label={L('ConfirmNewPassword') || 'Confirm New Password'}
+            dependencies={['newPassword']}
+            rules={[
+              { required: true, message: 'Required' },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || getFieldValue('newPassword') === value) {
+                    return Promise.resolve();
+                  }
+                  return Promise.reject(new Error(L('PasswordsDoNotMatch') || 'Passwords do not match'));
+                },
+              }),
+            ]}
+          >
+            <Input.Password />
+          </Form.Item>
+        </Form>
+      </Modal>
     </Layout>
   );
 };

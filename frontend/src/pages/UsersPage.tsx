@@ -8,21 +8,34 @@ import {
   Modal,
   Popconfirm,
   Space,
+  Switch,
   Table,
   Tabs,
   Tag,
+  Tooltip,
   Typography,
   message,
 } from 'antd';
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import { DeleteOutlined, EditOutlined, KeyOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
-import { L } from '@/lib/abpUtility';
-import type { UserDto } from '@/services/abpServices';
+import { isGranted, L } from '@/lib/abpUtility';
+import { type UserDto, userService } from '@/services/abpServices';
 import { useUserStore } from '@/stores/useUserStore';
 
 export const UsersPage: React.FC = () => {
-  const { users, roles, loading, fetchUsers, fetchRoles, getUser, createUser, updateUser, deleteUser } =
-    useUserStore();
+  const {
+    users,
+    roles,
+    loading,
+    fetchUsers,
+    fetchRoles,
+    getUser,
+    createUser,
+    updateUser,
+    deleteUser,
+    toggleUserActive,
+  } = useUserStore();
+  const canActivate = isGranted('Pages.Users.Activation');
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -31,6 +44,10 @@ export const UsersPage: React.FC = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
+
+  const [resetTarget, setResetTarget] = useState<UserDto | null>(null);
+  const [resetting, setResetting] = useState(false);
+  const [resetForm] = Form.useForm();
 
   const loadData = useCallback(() => {
     fetchUsers({
@@ -112,26 +129,49 @@ export const UsersPage: React.FC = () => {
       title: L('IsActive') || 'Status',
       dataIndex: 'isActive',
       key: 'isActive',
-      width: 110,
-      render: (active: boolean) => (
-        <Tag color={active ? 'green' : 'red'} className="rounded-full">
-          {active ? L('Yes') || 'Active' : L('No') || 'Inactive'}
-        </Tag>
-      ),
+      width: 120,
+      render: (active: boolean, record) =>
+        canActivate ? (
+          <Switch
+            size="small"
+            checked={active}
+            onChange={async (checked) => {
+              await toggleUserActive(record.id, checked);
+              message.success(checked ? 'User activated' : 'User deactivated');
+            }}
+          />
+        ) : (
+          <Tag color={active ? 'green' : 'red'} className="rounded-full">
+            {active ? L('Yes') || 'Active' : L('No') || 'Inactive'}
+          </Tag>
+        ),
     },
     {
       title: L('Actions') || 'Actions',
       key: 'actions',
-      width: 120,
+      width: 140,
       align: 'right',
       render: (_, record) => (
         <Space>
-          <Button
-            type="text"
-            size="small"
-            icon={<EditOutlined />}
-            onClick={() => openEditModal(record.id)}
-          />
+          <Tooltip title={L('Edit') || 'Edit'}>
+            <Button
+              type="text"
+              size="small"
+              icon={<EditOutlined />}
+              onClick={() => openEditModal(record.id)}
+            />
+          </Tooltip>
+          <Tooltip title={L('ResetPassword') || 'Reset Password'}>
+            <Button
+              type="text"
+              size="small"
+              icon={<KeyOutlined />}
+              onClick={() => {
+                resetForm.resetFields();
+                setResetTarget(record);
+              }}
+            />
+          </Tooltip>
           <Popconfirm
             title="Delete this user?"
             onConfirm={async () => {
@@ -295,6 +335,65 @@ export const UsersPage: React.FC = () => {
               },
             ]}
           />
+        </Form>
+      </Modal>
+
+      <Modal
+        title={`${L('ResetPassword') || 'Reset Password'} — ${resetTarget?.userName || ''}`}
+        open={Boolean(resetTarget)}
+        onCancel={() => setResetTarget(null)}
+        confirmLoading={resetting}
+        destroyOnClose
+        onOk={async () => {
+          if (!resetTarget) return;
+          const values = await resetForm.validateFields();
+          setResetting(true);
+          try {
+            await userService.resetPassword({
+              adminPassword: values.adminPassword,
+              userId: resetTarget.id,
+              newPassword: values.newPassword,
+            });
+            message.success(L('SavedSuccessfully') || 'Password reset successfully');
+            setResetTarget(null);
+          } finally {
+            setResetting(false);
+          }
+        }}
+      >
+        <Form form={resetForm} layout="vertical" className="mt-2">
+          <Form.Item
+            name="adminPassword"
+            label={L('AdminPassword') || 'Your Admin Password'}
+            rules={[{ required: true, message: 'Required' }]}
+          >
+            <Input.Password />
+          </Form.Item>
+          <Form.Item
+            name="newPassword"
+            label={L('NewPassword') || 'New Password'}
+            rules={[{ required: true, message: 'Required' }]}
+          >
+            <Input.Password />
+          </Form.Item>
+          <Form.Item
+            name="confirmNewPassword"
+            label={L('ConfirmNewPassword') || 'Confirm New Password'}
+            dependencies={['newPassword']}
+            rules={[
+              { required: true, message: 'Required' },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || getFieldValue('newPassword') === value) {
+                    return Promise.resolve();
+                  }
+                  return Promise.reject(new Error(L('PasswordsDoNotMatch') || 'Passwords do not match'));
+                },
+              }),
+            ]}
+          >
+            <Input.Password />
+          </Form.Item>
         </Form>
       </Modal>
     </Card>
