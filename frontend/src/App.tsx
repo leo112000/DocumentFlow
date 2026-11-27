@@ -8,6 +8,7 @@ import AboutPage from '@/pages/AboutPage';
 import DashboardPage from '@/pages/DashboardPage';
 import ExceptionPage from '@/pages/ExceptionPage';
 import LoginPage from '@/pages/LoginPage';
+import OrganizationUnitsPage from '@/pages/OrganizationUnitsPage';
 import RolesPage from '@/pages/RolesPage';
 import TenantsPage from '@/pages/TenantsPage';
 import UsersPage from '@/pages/UsersPage';
@@ -49,6 +50,14 @@ export const App: React.FC = () => {
               element={
                 <ProtectedRoute permission="Pages.Roles">
                   <RolesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/organization-units"
+              element={
+                <ProtectedRoute permission="Pages.OrganizationUnits">
+                  <OrganizationUnitsPage />
                 </ProtectedRoute>
               }
             />

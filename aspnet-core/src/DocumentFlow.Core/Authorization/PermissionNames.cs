@@ -8,4 +8,9 @@ public static class PermissionNames
     public const string Pages_Users_Activation = "Pages.Users.Activation";
 
     public const string Pages_Roles = "Pages.Roles";
+
+    public const string Pages_OrganizationUnits = "Pages.OrganizationUnits";
+    public const string Pages_OrganizationUnits_ManageOrganizationTree = "Pages.OrganizationUnits.ManageOrganizationTree";
+    public const string Pages_OrganizationUnits_ManageMembers = "Pages.OrganizationUnits.ManageMembers";
+    public const string Pages_OrganizationUnits_ManageRoles = "Pages.OrganizationUnits.ManageRoles";
 }

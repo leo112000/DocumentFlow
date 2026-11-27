@@ -4,6 +4,10 @@
     <text name="HomePage" value="Home page" />
     <text name="About" value="About" />
     <text name="WelcomeMessage" value="Welcome to DocumentFlow!" />
+    <text name="OrganizationUnits" value="Organization units" />
+    <text name="ManagingOrganizationTree" value="Managing organization tree" />
+    <text name="ManagingMembers" value="Managing members" />
+    <text name="ManagingRoles" value="Managing roles" />
     <text name="FormIsNotValidMessage" value="Form is not valid. Please check and fix errors." />
     <text name="TenantNameCanNotBeEmpty" value="Tenant name can not be empty" />
     <text name="InvalidUserNameOrPassword" value="Invalid user name or password" />

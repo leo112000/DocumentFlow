@@ -12,6 +12,7 @@ import {
   type MenuProps,
 } from 'antd';
 import {
+  ApartmentOutlined,
   AppstoreOutlined,
   DashboardOutlined,
   FileDoneOutlined,
@@ -76,6 +77,13 @@ export const AppLayout: React.FC = () => {
           key: '/roles',
           icon: <SafetyCertificateOutlined />,
           label: L('Roles') || 'Roles',
+        }
+      : null,
+    isGranted('Pages.OrganizationUnits')
+      ? {
+          key: '/organization-units',
+          icon: <ApartmentOutlined />,
+          label: L('OrganizationUnits') || 'Organization Units',
         }
       : null,
     isGranted('Pages.Tenants')

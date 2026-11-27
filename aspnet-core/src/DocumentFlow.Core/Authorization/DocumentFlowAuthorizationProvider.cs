@@ -12,6 +12,11 @@ public class DocumentFlowAuthorizationProvider : AuthorizationProvider
         context.CreatePermission(PermissionNames.Pages_Users_Activation, L("UsersActivation"));
         context.CreatePermission(PermissionNames.Pages_Roles, L("Roles"));
         context.CreatePermission(PermissionNames.Pages_Tenants, L("Tenants"), multiTenancySides: MultiTenancySides.Host);
+
+        var organizationUnits = context.CreatePermission(PermissionNames.Pages_OrganizationUnits, L("OrganizationUnits"));
+        organizationUnits.CreateChildPermission(PermissionNames.Pages_OrganizationUnits_ManageOrganizationTree, L("ManagingOrganizationTree"));
+        organizationUnits.CreateChildPermission(PermissionNames.Pages_OrganizationUnits_ManageMembers, L("ManagingMembers"));
+        organizationUnits.CreateChildPermission(PermissionNames.Pages_OrganizationUnits_ManageRoles, L("ManagingRoles"));
     }
 
     private static ILocalizableString L(string name)

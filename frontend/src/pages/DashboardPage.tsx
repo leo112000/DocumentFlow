@@ -12,6 +12,7 @@ import {
 } from '@ant-design/icons';
 import { isGranted } from '@/lib/abpUtility';
 import { useRoleStore } from '@/stores/useRoleStore';
+import { useOrganizationUnitStore } from '@/stores/useOrganizationUnitStore';
 import { useSessionStore } from '@/stores/useSessionStore';
 import { useTenantStore } from '@/stores/useTenantStore';
 import { useUserStore } from '@/stores/useUserStore';
@@ -21,6 +22,7 @@ export const DashboardPage: React.FC = () => {
   const currentLogin = useSessionStore((s) => s.currentLogin);
   const { users, fetchUsers } = useUserStore();
   const { roles, fetchRoles } = useRoleStore();
+  const { units, fetchUnits } = useOrganizationUnitStore();
   const { tenants, fetchTenants } = useTenantStore();
 
   useEffect(() => {
@@ -30,10 +32,13 @@ export const DashboardPage: React.FC = () => {
     if (isGranted('Pages.Roles')) {
       fetchRoles({ skipCount: 0, maxResultCount: 1 });
     }
+    if (isGranted('Pages.OrganizationUnits')) {
+      fetchUnits();
+    }
     if (isGranted('Pages.Tenants')) {
       fetchTenants({ skipCount: 0, maxResultCount: 1 });
     }
-  }, [fetchRoles, fetchTenants, fetchUsers]);
+  }, [fetchRoles, fetchTenants, fetchUnits, fetchUsers]);
 
   return (
     <div className="space-y-6">
@@ -86,6 +91,25 @@ export const DashboardPage: React.FC = () => {
               />
               <div className="mt-3 flex items-center text-xs font-medium text-emerald-600">
                 Manage Roles <ArrowRightOutlined className="ml-1" />
+              </div>
+            </Card>
+          </Col>
+        )}
+
+        {isGranted('Pages.OrganizationUnits') && (
+          <Col xs={24} sm={12} lg={8}>
+            <Card
+              hoverable
+              onClick={() => navigate('/organization-units')}
+              className="rounded-xl border-slate-200 shadow-sm transition hover:border-indigo-300"
+            >
+              <Statistic
+                title={<span className="font-medium text-slate-500">Organization Units</span>}
+                value={units.length}
+                prefix={<ApartmentOutlined className="mr-1 text-indigo-600" />}
+              />
+              <div className="mt-3 flex items-center text-xs font-medium text-indigo-600">
+                Manage Department Tree <ArrowRightOutlined className="ml-1" />
               </div>
             </Card>
           </Col>
