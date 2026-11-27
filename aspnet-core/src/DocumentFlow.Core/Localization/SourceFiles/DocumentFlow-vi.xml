@@ -11,6 +11,22 @@
     <text name="ManagingRoles" value="Quản lý vai trò" />
     <text name="Delegations" value="Ủy quyền" />
     <text name="SystemManagement" value="Quản lý hệ thống" />
+    <text name="Notifications" value="Thông báo" />
+    <text name="MarkAllAsRead" value="Đánh dấu đã đọc" />
+    <text name="NoNotifications" value="Chưa có thông báo nào" />
+    <text name="NotificationLive" value="Trực tuyến" />
+    <text name="NotificationOffline" value="Ngoại tuyến" />
+    <text name="Notif_TaskAssigned" value="Có hồ sơ chờ bạn duyệt" />
+    <text name="Notif_DocumentApproved" value="Hồ sơ đã được phê duyệt" />
+    <text name="Notif_DocumentReturned" value="Hồ sơ bị trả lại" />
+    <text name="Notif_DocumentRejected" value="Hồ sơ bị từ chối" />
+    <text name="Notif_DelegationReceived" value="Bạn nhận được ủy quyền mới" />
+    <text name="MyProfile" value="Thông tin cá nhân" />
+    <text name="Avatar" value="Ảnh đại diện" />
+    <text name="ChangeAvatar" value="Đổi ảnh" />
+    <text name="RemoveAvatar" value="Xóa ảnh" />
+    <text name="AvatarHint" value="JPG/PNG/WebP, tự động thu gọn 160×160" />
+    <text name="InvalidAvatarFormat" value="Vui lòng chọn tệp ảnh hợp lệ (JPG/PNG/WebP)" />
     <text name="ManageDelegations" value="Quản lý ủy quyền cá nhân" />
     <text name="ManageAllDelegations" value="Quản lý toàn bộ ủy quyền" />
     <text name="FormIsNotValidMessage" value="Biểu mẫu không hợp lệ. Vui lòng kiểm tra lại." />

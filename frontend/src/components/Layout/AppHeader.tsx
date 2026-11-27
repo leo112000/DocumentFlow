@@ -18,6 +18,8 @@ interface AppHeaderProps {
   collapsed: boolean;
   onToggleCollapse: () => void;
   currentLogin: GetCurrentLoginInformationsOutput | null;
+  avatarUrl?: string | null;
+  onOpenProfile: () => void;
   onOpenChangePassword: () => void;
   onLogout: () => void;
 }
@@ -26,6 +28,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   collapsed,
   onToggleCollapse,
   currentLogin,
+  avatarUrl,
+  onOpenProfile,
   onOpenChangePassword,
   onLogout,
 }) => {
@@ -69,6 +73,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
       ),
     },
     { type: 'divider' },
+    {
+      key: 'my-profile',
+      icon: <UserOutlined />,
+      label: L('MyProfile'),
+      onClick: onOpenProfile,
+    },
     {
       key: 'change-password',
       icon: <KeyOutlined />,
@@ -122,8 +132,13 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         <Dropdown menu={{ items: userMenu }} placement="bottomRight" trigger={['click']}>
           <div className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1 transition hover:bg-[#EFEFEB]">
             <Badge dot status="success" offset={[-2, 26]}>
-              <Avatar size={32} className="!bg-[#0F5C5C] text-xs font-semibold" icon={!initials && <UserOutlined />}>
-                {initials}
+              <Avatar
+                size={32}
+                src={avatarUrl || undefined}
+                className="!bg-[#0F5C5C] text-xs font-semibold"
+                icon={!avatarUrl && !initials ? <UserOutlined /> : undefined}
+              >
+                {!avatarUrl ? initials : null}
               </Avatar>
             </Badge>
             <div className="hidden text-left leading-tight sm:block">

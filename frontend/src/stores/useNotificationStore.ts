@@ -1,48 +1,85 @@
 import { create } from 'zustand';
+import { getNotificationTitle, notificationService } from '@/services/notificationService';
 
 export interface AppNotification {
   id: string;
+  notificationName: string;
   title: string;
   message: string;
   createdAt: string;
   read: boolean;
+  entityId?: string;
 }
 
 interface NotificationState {
   connected: boolean;
+  loading: boolean;
   notifications: AppNotification[];
   setConnected: (connected: boolean) => void;
-  addNotification: (item: Omit<AppNotification, 'id' | 'createdAt' | 'read'>) => void;
-  markAsRead: (id: string) => void;
-  markAllAsRead: () => void;
+  loadNotifications: () => Promise<void>;
+  addFromSignalR: (item: Omit<AppNotification, 'read'>) => void;
+  markAsRead: (id: string) => Promise<void>;
+  markAllAsRead: () => Promise<void>;
 }
 
 export const useNotificationStore = create<NotificationState>((set) => ({
   connected: false,
+  loading: false,
   notifications: [],
 
   setConnected: (connected) => set({ connected }),
 
-  addNotification: (item) =>
-    set((state) => ({
-      notifications: [
-        {
-          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          createdAt: new Date().toLocaleTimeString(),
-          read: false,
-          ...item,
-        },
-        ...state.notifications,
-      ],
-    })),
+  loadNotifications: async () => {
+    set({ loading: true });
+    try {
+      const res = await notificationService.getUserNotifications({ maxResultCount: 20 });
+      set({
+        notifications: res.items.map((item) => ({
+          id: item.id,
+          notificationName: item.notificationName,
+          title: getNotificationTitle(item.notificationName),
+          message: item.message,
+          createdAt: new Date(item.creationTime).toLocaleString(),
+          read: item.state === 1,
+          entityId: item.entityId,
+        })),
+      });
+    } catch {
+      // Non-blocking on initial load
+    } finally {
+      set({ loading: false });
+    }
+  },
 
-  markAsRead: (id) =>
+  addFromSignalR: (item) =>
+    set((state) => {
+      if (state.notifications.some((n) => n.id === item.id)) {
+        return state;
+      }
+      return {
+        notifications: [{ ...item, read: false }, ...state.notifications].slice(0, 30),
+      };
+    }),
+
+  markAsRead: async (id) => {
     set((state) => ({
       notifications: state.notifications.map((n) => (n.id === id ? { ...n, read: true } : n)),
-    })),
+    }));
+    try {
+      await notificationService.setAsRead(id);
+    } catch {
+      // ignore if local-only
+    }
+  },
 
-  markAllAsRead: () =>
+  markAllAsRead: async () => {
     set((state) => ({
       notifications: state.notifications.map((n) => ({ ...n, read: true })),
-    })),
+    }));
+    try {
+      await notificationService.setAllAsRead();
+    } catch {
+      // ignore
+    }
+  },
 }));

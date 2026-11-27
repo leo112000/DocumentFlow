@@ -9,6 +9,7 @@ using Abp.Authorization;
 using Abp.Domain.Repositories;
 using Abp.Extensions;
 using Abp.Linq.Extensions;
+using Abp.Notifications;
 using Abp.Runtime.Session;
 using Abp.UI;
 using DocumentFlow.Authorization;
@@ -30,10 +31,14 @@ public class DelegationAppService : DocumentFlowAppServiceBase, IDelegationAppSe
         };
 
     private readonly IRepository<Delegation, Guid> _delegationRepository;
+    private readonly INotificationPublisher _notificationPublisher;
 
-    public DelegationAppService(IRepository<Delegation, Guid> delegationRepository)
+    public DelegationAppService(
+        IRepository<Delegation, Guid> delegationRepository,
+        INotificationPublisher notificationPublisher)
     {
         _delegationRepository = delegationRepository;
+        _notificationPublisher = notificationPublisher;
     }
 
     public async Task<PagedResultDto<DelegationDto>> GetListAsync(GetDelegationsInput input)
@@ -132,6 +137,12 @@ public class DelegationAppService : DocumentFlowAppServiceBase, IDelegationAppSe
 
         await _delegationRepository.InsertAsync(delegation);
         await CurrentUnitOfWork.SaveChangesAsync();
+
+        await _notificationPublisher.PublishAsync(
+            "DocumentFlow.DelegationReceived",
+            new MessageNotificationData($"{fromUser.UserName} đã ủy quyền xử lý hồ sơ cho bạn ({input.StartDate:dd/MM/yyyy} - {input.EndDate:dd/MM/yyyy})."),
+            severity: NotificationSeverity.Info,
+            userIds: new[] { new UserIdentifier(AbpSession.TenantId, input.ToUserId) });
 
         var dto = ObjectMapper.Map<DelegationDto>(delegation);
         dto.FromUserName = fromUser.UserName;

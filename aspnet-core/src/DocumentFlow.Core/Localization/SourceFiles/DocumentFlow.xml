@@ -10,6 +10,22 @@
     <text name="ManagingRoles" value="Managing roles" />
     <text name="Delegations" value="Delegations" />
     <text name="SystemManagement" value="System Management" />
+    <text name="Notifications" value="Notifications" />
+    <text name="MarkAllAsRead" value="Mark all read" />
+    <text name="NoNotifications" value="No notifications yet" />
+    <text name="NotificationLive" value="Live" />
+    <text name="NotificationOffline" value="Offline" />
+    <text name="Notif_TaskAssigned" value="New approval task" />
+    <text name="Notif_DocumentApproved" value="Document approved" />
+    <text name="Notif_DocumentReturned" value="Document returned" />
+    <text name="Notif_DocumentRejected" value="Document rejected" />
+    <text name="Notif_DelegationReceived" value="Delegation received" />
+    <text name="MyProfile" value="Profile" />
+    <text name="Avatar" value="Avatar" />
+    <text name="ChangeAvatar" value="Change photo" />
+    <text name="RemoveAvatar" value="Remove photo" />
+    <text name="AvatarHint" value="JPG/PNG/WebP, auto-resized to 160×160" />
+    <text name="InvalidAvatarFormat" value="Please select a valid image file (JPG/PNG/WebP)" />
     <text name="ManageDelegations" value="Manage own delegations" />
     <text name="ManageAllDelegations" value="Manage all delegations" />
     <text name="FormIsNotValidMessage" value="Form is not valid. Please check and fix errors." />

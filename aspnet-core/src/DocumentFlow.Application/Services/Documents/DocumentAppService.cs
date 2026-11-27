@@ -539,7 +539,9 @@ public class DocumentAppService : DocumentFlowAppServiceBase, IDocumentAppServic
                     await NotifyUsersAsync(
                         new[] { doc.CreatorUserId ?? 0 },
                         $"Hồ sơ {doc.DocumentNo} đã được phê duyệt hoàn tất.",
-                        doc.Id);
+                        doc.Id,
+                        "DocumentFlow.DocumentApproved",
+                        NotificationSeverity.Success);
                 }
             }
         }
@@ -590,7 +592,9 @@ public class DocumentAppService : DocumentFlowAppServiceBase, IDocumentAppServic
         await NotifyUsersAsync(
             new[] { doc.CreatorUserId ?? 0 },
             $"Hồ sơ {doc.DocumentNo} đã bị trả lại: {input.Comment}",
-            doc.Id);
+            doc.Id,
+            "DocumentFlow.DocumentReturned",
+            NotificationSeverity.Warn);
 
         await CurrentUnitOfWork.SaveChangesAsync();
 
@@ -638,7 +642,9 @@ public class DocumentAppService : DocumentFlowAppServiceBase, IDocumentAppServic
         await NotifyUsersAsync(
             new[] { doc.CreatorUserId ?? 0 },
             $"Hồ sơ {doc.DocumentNo} đã bị từ chối: {input.Comment}",
-            doc.Id);
+            doc.Id,
+            "DocumentFlow.DocumentRejected",
+            NotificationSeverity.Error);
 
         await CurrentUnitOfWork.SaveChangesAsync();
 
@@ -1022,7 +1028,12 @@ public class DocumentAppService : DocumentFlowAppServiceBase, IDocumentAppServic
         }
     }
 
-    private async Task NotifyUsersAsync(IEnumerable<long> userIds, string messageText, Guid documentId)
+    private async Task NotifyUsersAsync(
+        IEnumerable<long> userIds,
+        string messageText,
+        Guid documentId,
+        string notificationName = "DocumentFlow.TaskAssigned",
+        NotificationSeverity severity = NotificationSeverity.Info)
     {
         var targets = userIds.Where(id => id > 0)
             .Distinct()
@@ -1035,9 +1046,10 @@ public class DocumentAppService : DocumentFlowAppServiceBase, IDocumentAppServic
         }
 
         await _notificationPublisher.PublishAsync(
-            "DocumentFlow.TaskAssigned",
+            notificationName,
             new MessageNotificationData(messageText),
             new EntityIdentifier(typeof(Document), documentId),
+            severity: severity,
             userIds: targets);
     }
 

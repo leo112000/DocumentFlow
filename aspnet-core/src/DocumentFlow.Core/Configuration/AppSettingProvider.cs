@@ -9,7 +9,8 @@ public class AppSettingProvider : SettingProvider
     {
         return new[]
         {
-            new SettingDefinition(AppSettingNames.UiTheme, "red", scopes: SettingScopes.Application | SettingScopes.Tenant | SettingScopes.User, clientVisibilityProvider: new VisibleSettingClientVisibilityProvider())
+            new SettingDefinition(AppSettingNames.UiTheme, "red", scopes: SettingScopes.Application | SettingScopes.Tenant | SettingScopes.User, clientVisibilityProvider: new VisibleSettingClientVisibilityProvider()),
+            new SettingDefinition(AppSettingNames.UserAvatar, string.Empty, scopes: SettingScopes.User, clientVisibilityProvider: new VisibleSettingClientVisibilityProvider())
         };
     }
 }

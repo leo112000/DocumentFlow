@@ -16,17 +16,22 @@ import {
 } from '@ant-design/icons';
 import AppHeader from '@/components/Layout/AppHeader';
 import ChangePasswordModal from '@/components/Layout/ChangePasswordModal';
+import ProfileModal from '@/components/Layout/ProfileModal';
 import { PermissionNames } from '@/lib/appconst';
 import { isGranted, L } from '@/lib/abpUtility';
 import { signalRService } from '@/lib/signalrService';
+import { profileService } from '@/services/profileService';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useSessionStore } from '@/stores/useSessionStore';
 
 const { Sider, Content } = Layout;
 
 export const AppLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [changePassOpen, setChangePassOpen] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const logout = useAuthStore((s) => s.logout);
@@ -34,6 +39,11 @@ export const AppLayout: React.FC = () => {
 
   useEffect(() => {
     fetchCurrentLoginInformations();
+    profileService
+      .getMyProfile()
+      .then((p) => setAvatarUrl(p.avatarUrl || null))
+      .catch(() => {});
+    useNotificationStore.getState().loadNotifications();
     signalRService.start();
     return () => {
       signalRService.stop();
@@ -139,6 +149,8 @@ export const AppLayout: React.FC = () => {
           collapsed={collapsed}
           onToggleCollapse={() => setCollapsed((c) => !c)}
           currentLogin={currentLogin}
+          avatarUrl={avatarUrl}
+          onOpenProfile={() => setProfileOpen(true)}
           onOpenChangePassword={() => setChangePassOpen(true)}
           onLogout={logout}
         />
@@ -150,6 +162,14 @@ export const AppLayout: React.FC = () => {
         </Content>
       </Layout>
 
+      <ProfileModal
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        onUpdated={(p) => {
+          setAvatarUrl(p.avatarUrl || null);
+          fetchCurrentLoginInformations();
+        }}
+      />
       <ChangePasswordModal open={changePassOpen} onClose={() => setChangePassOpen(false)} />
     </Layout>
   );
