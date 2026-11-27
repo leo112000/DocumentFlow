@@ -13,3 +13,6 @@ aspnet-core/build/outputs/
 aspnet-core/docker/mvc/Mvc-Logs/
 .claude/settings.local.json
 
+
+# DocumentFlow uploaded attachments
+aspnet-core/src/DocumentFlow.Web.Host/App_Data/Attachments/

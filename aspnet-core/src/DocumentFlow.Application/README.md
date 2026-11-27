@@ -7,8 +7,9 @@ Tầng Use Case / Application Service điều phối luồng xử lý dữ liệ
   - **ĐƯỢC:** Chỉ reference `DocumentFlow.Core`.
   - **KHÔNG ĐƯỢC:** Không reference `EntityFrameworkCore`, `Web.Core`, `Web.Host`, `Web.Mvc`, `Migrator`. Không chứa `DbContext` hay mã SQL thô.
 - **Thư mục con:**
-  - `Authorization/`, `Roles/`, `Users/`: Quản lý tài khoản, người dùng, vai trò theo chuẩn ABP.
-  - `Delegations/`: DTO, Mapper, AppService cho nghiệp vụ ủy quyền.
-  - `Documents/`: Nghiệp vụ hồ sơ và `DocumentDataScope.cs` (bắt buộc áp dụng cho mọi query hồ sơ).
-  - `MultiTenancy/`, `OrganizationUnits/`: Nghiệp vụ thuê bao và cơ cấu tổ chức hình cây.
-- **File mẫu:** Xem `Delegations/DelegationAppService.cs` và `Delegations/Dto/*` theo [docs/conventions.md](../../../docs/conventions.md#3-appservice-mau-delegationappservicecs).
+  - `Services/Authorization/`, `Services/Roles/`, `Services/Users/`: Quản lý tài khoản, người dùng, vai trò theo chuẩn ABP.
+  - `Services/Delegations/`: DTO, Mapper, AppService cho nghiệp vụ ủy quyền.
+  - `Services/Documents/`: DTO, nghiệp vụ hồ sơ và `DocumentDataScope.cs`.
+  - `Services/Templates/`: DTO, `FormSchemaValidator`, `DocumentTemplateAppService`.
+  - `Services/MultiTenancy/`, `Services/OrganizationUnits/`: Nghiệp vụ thuê bao và cơ cấu tổ chức hình cây.
+- **File mẫu:** Xem `Services/Delegations/DelegationAppService.cs` theo [docs/conventions.md](../../../docs/conventions.md#3-appservice-mau-delegationappservicecs).

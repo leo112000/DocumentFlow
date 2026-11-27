@@ -28,15 +28,15 @@
 
 | Mã | Chức năng | Ưu tiên | Trạng thái | Ghi chú | Test liên quan |
 |---|---|---|---|---|---|
-| F-12 | Tạo/sửa loại hồ sơ (`DocumentType`) | P0 | **Chưa làm** | Entity, AppService, UI | — |
-| F-13 | Tạo phiên bản biểu mẫu (`TemplateVersion`) | P0 | **Chưa làm** | Clone, Draft/Publish lifecycle | — |
-| F-14 | Trường Văn bản (Text) | P0 | **Chưa làm** | `FieldType.Text`, validation | — |
-| F-15 | Trường Số (Number) | P0 | **Chưa làm** | `FieldType.Number`, min/max | — |
-| F-16 | Trường Ngày tháng (Date) | P0 | **Chưa làm** | `FieldType.Date` | — |
-| F-17 | Trường Danh sách (Dropdown) | P0 | **Chưa làm** | `FieldType.Dropdown`, options config | — |
-| F-18 | Trường File đính kèm | P0 | **Chưa làm** | `FieldType.File`, upload/storage | — |
-| F-19 | Trường Bảng dữ liệu (Table/Grid) | P1 | **Chưa làm** | `FieldType.Table`, nested rows | — |
-| F-20 | Publish / Deprecate phiên bản | P0 | **Chưa làm** | Bất biến sau publish; clone để sửa | — |
+| F-12 | Tạo/sửa loại hồ sơ (`DocumentType`) | P0 | **Xong** | `DocumentTemplateAppService`, `DocumentTemplatesPage.tsx` | `DocumentTemplateAppService_Tests.cs` |
+| F-13 | Tạo phiên bản biểu mẫu (`TemplateVersion`) | P0 | **Xong** | Tự tạo v1 Draft, Clone bản nháp mới (`CreateNewDraftAsync`) | `DocumentTemplateAppService_Tests.cs` |
+| F-14 | Trường Văn bản (Text) | P0 | **Xong** | `FormFieldType.Text`, `DynamicFormRenderer.tsx`, `FormSchemaValidator` | `TemplateVersion_Tests.cs` |
+| F-15 | Trường Số (Number) | P0 | **Xong** | `FormFieldType.Number`, min/max validation | `DocumentTemplateAppService_Tests.cs` |
+| F-16 | Trường Ngày tháng (Date) | P0 | **Xong** | `FormFieldType.Date`, DatePicker | `DocumentTemplateAppService_Tests.cs` |
+| F-17 | Trường Danh sách (Dropdown) | P0 | **Xong** | `FormFieldType.Dropdown`, options config, điều kiện hiển thị | `DocumentTemplateAppService_Tests.cs` |
+| F-18 | Trường File đính kèm | P0 | **Xong** | `FormFieldType.File`, Upload control trên Form Renderer | `DocumentTemplateAppService_Tests.cs` |
+| F-19 | Trường Bảng dữ liệu (Table/Grid) | P1 | **Xong** | `FormFieldType.Table`, cấu hình cột & thêm/xoá dòng | `DocumentTemplateAppService_Tests.cs` |
+| F-20 | Publish / Deprecate phiên bản | P0 | **Xong** | Bất biến sau publish (`EnsureEditable()`), tự archive bản cũ | `TemplateVersion_Tests.cs`, `DocumentTemplateAppService_Tests.cs` |
 
 ---
 

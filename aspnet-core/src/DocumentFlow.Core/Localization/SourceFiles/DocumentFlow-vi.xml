@@ -84,5 +84,7 @@
     <text name="Search" value="Tìm kiếm" />
     <text name="Clear" value="Xóa lọc" />
     <text name="UsersActivation" value="Kích hoạt người dùng" />
+    <text name="DocumentTemplates" value="Biểu mẫu hồ sơ" />
+    <text name="ManageDocumentTemplates" value="Quản lý biểu mẫu hồ sơ" />
   </texts>
 </localizationDictionary>

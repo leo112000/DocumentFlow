@@ -1,0 +1,93 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using Abp.Application.Services.Dto;
+
+namespace DocumentFlow.Templates.Dto;
+
+public class DocumentTemplateDto : EntityDto<Guid>
+{
+    public string Code { get; set; }
+    public string Name { get; set; }
+    public string Description { get; set; }
+    public bool IsActive { get; set; }
+    public Guid? CurrentPublishedVersionId { get; set; }
+    public int? CurrentVersionNo { get; set; }
+    public Guid? DraftVersionId { get; set; }
+    public int? DraftVersionNo { get; set; }
+    public DateTime CreationTime { get; set; }
+}
+
+public class TemplateVersionDto : EntityDto<Guid>
+{
+    public Guid TemplateId { get; set; }
+    public int VersionNo { get; set; }
+    public TemplateVersionStatus Status { get; set; }
+    public string FormSchema { get; set; }
+    public string WorkflowDefinition { get; set; }
+    public string ChangeNote { get; set; }
+    public DateTime? PublishedTime { get; set; }
+    public DateTime CreationTime { get; set; }
+}
+
+public class DocumentTemplateDetailDto : DocumentTemplateDto
+{
+    public List<TemplateVersionDto> Versions { get; set; } = new();
+}
+
+public class GetDocumentTemplatesInput : PagedAndSortedResultRequestDto
+{
+    public const int MaxPageSize = 100;
+
+    public string Keyword { get; set; }
+    public bool? IsActive { get; set; }
+}
+
+public class CreateDocumentTemplateInput
+{
+    [Required(ErrorMessage = "Mã loại hồ sơ không được để trống.")]
+    [StringLength(DocumentTemplate.MaxCodeLength)]
+    public string Code { get; set; }
+
+    [Required(ErrorMessage = "Tên loại hồ sơ không được để trống.")]
+    [StringLength(DocumentTemplate.MaxNameLength)]
+    public string Name { get; set; }
+
+    [StringLength(DocumentTemplate.MaxDescriptionLength)]
+    public string Description { get; set; }
+}
+
+public class UpdateDocumentTemplateInput : EntityDto<Guid>
+{
+    [Required(ErrorMessage = "Tên loại hồ sơ không được để trống.")]
+    [StringLength(DocumentTemplate.MaxNameLength)]
+    public string Name { get; set; }
+
+    [StringLength(DocumentTemplate.MaxDescriptionLength)]
+    public string Description { get; set; }
+
+    public bool IsActive { get; set; }
+}
+
+public class SaveTemplateDraftInput
+{
+    [Required]
+    public Guid VersionId { get; set; }
+
+    [Required]
+    public string FormSchema { get; set; }
+
+    public string WorkflowDefinition { get; set; }
+
+    [StringLength(TemplateVersion.MaxChangeNoteLength)]
+    public string ChangeNote { get; set; }
+}
+
+public class PublishTemplateVersionInput
+{
+    [Required]
+    public Guid VersionId { get; set; }
+
+    [StringLength(TemplateVersion.MaxChangeNoteLength)]
+    public string ChangeNote { get; set; }
+}

@@ -1,0 +1,366 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Threading.Tasks;
+using Abp;
+using Abp.Application.Services.Dto;
+using Abp.Authorization;
+using Abp.Domain.Repositories;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
+using Abp.Runtime.Session;
+using Abp.Timing;
+using Abp.UI;
+using DocumentFlow.Authorization;
+using DocumentFlow.Documents;
+using DocumentFlow.Templates.Dto;
+using Microsoft.EntityFrameworkCore;
+
+namespace DocumentFlow.Templates;
+
+[AbpAuthorize(PermissionNames.DocumentFlow_Templates)]
+public class DocumentTemplateAppService : DocumentFlowAppServiceBase, IDocumentTemplateAppService
+{
+    private static readonly IReadOnlyDictionary<string, string> AllowedSortColumns =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["creationTime"] = "CreationTime",
+            ["code"] = "Code",
+            ["name"] = "Name",
+            ["isActive"] = "IsActive"
+        };
+
+    private readonly IRepository<DocumentTemplate, Guid> _templateRepository;
+    private readonly IRepository<TemplateVersion, Guid> _versionRepository;
+    private readonly IRepository<Document, Guid> _documentRepository;
+
+    public DocumentTemplateAppService(
+        IRepository<DocumentTemplate, Guid> templateRepository,
+        IRepository<TemplateVersion, Guid> versionRepository,
+        IRepository<Document, Guid> documentRepository)
+    {
+        _templateRepository = templateRepository;
+        _versionRepository = versionRepository;
+        _documentRepository = documentRepository;
+    }
+
+    public async Task<PagedResultDto<DocumentTemplateDto>> GetListAsync(GetDocumentTemplatesInput input)
+    {
+        var query = _templateRepository.GetAll()
+            .AsNoTracking()
+            .WhereIf(input.IsActive.HasValue, x => x.IsActive == input.IsActive.Value);
+
+        if (!input.Keyword.IsNullOrWhiteSpace())
+        {
+            var kw = input.Keyword.Trim();
+            query = query.Where(x => x.Code.Contains(kw) || x.Name.Contains(kw));
+        }
+
+        var totalCount = await query.CountAsync();
+        var sorting = ResolveSorting(input.Sorting);
+        var maxCount = Math.Min(input.MaxResultCount, GetDocumentTemplatesInput.MaxPageSize);
+
+        var items = await query
+            .OrderBy(sorting)
+            .Skip(input.SkipCount)
+            .Take(maxCount)
+            .Select(x => new DocumentTemplateDto
+            {
+                Id = x.Id,
+                Code = x.Code,
+                Name = x.Name,
+                Description = x.Description,
+                IsActive = x.IsActive,
+                CurrentPublishedVersionId = x.CurrentPublishedVersionId,
+                CurrentVersionNo = x.CurrentPublishedVersion != null ? x.CurrentPublishedVersion.VersionNo : (int?)null,
+                DraftVersionId = x.Versions
+                    .Where(v => v.Status == TemplateVersionStatus.Draft)
+                    .Select(v => (Guid?)v.Id)
+                    .FirstOrDefault(),
+                DraftVersionNo = x.Versions
+                    .Where(v => v.Status == TemplateVersionStatus.Draft)
+                    .Select(v => (int?)v.VersionNo)
+                    .FirstOrDefault(),
+                CreationTime = x.CreationTime
+            })
+            .ToListAsync();
+
+        return new PagedResultDto<DocumentTemplateDto>(totalCount, items);
+    }
+
+    public async Task<DocumentTemplateDetailDto> GetAsync(Guid id)
+    {
+        var template = await _templateRepository.GetAll()
+            .AsNoTracking()
+            .Where(x => x.Id == id)
+            .Select(x => new DocumentTemplateDetailDto
+            {
+                Id = x.Id,
+                Code = x.Code,
+                Name = x.Name,
+                Description = x.Description,
+                IsActive = x.IsActive,
+                CurrentPublishedVersionId = x.CurrentPublishedVersionId,
+                CurrentVersionNo = x.CurrentPublishedVersion != null ? x.CurrentPublishedVersion.VersionNo : (int?)null,
+                CreationTime = x.CreationTime,
+                Versions = x.Versions
+                    .OrderByDescending(v => v.VersionNo)
+                    .Select(v => new TemplateVersionDto
+                    {
+                        Id = v.Id,
+                        TemplateId = v.TemplateId,
+                        VersionNo = v.VersionNo,
+                        Status = v.Status,
+                        FormSchema = v.FormSchema,
+                        WorkflowDefinition = v.WorkflowDefinition,
+                        ChangeNote = v.ChangeNote,
+                        PublishedTime = v.PublishedTime,
+                        CreationTime = v.CreationTime
+                    })
+                    .ToList()
+            })
+            .FirstOrDefaultAsync();
+
+        if (template == null)
+        {
+            throw new UserFriendlyException("Không tìm thấy loại hồ sơ.");
+        }
+
+        var draft = template.Versions.FirstOrDefault(v => v.Status == TemplateVersionStatus.Draft);
+        template.DraftVersionId = draft?.Id;
+        template.DraftVersionNo = draft?.VersionNo;
+
+        return template;
+    }
+
+    public async Task<TemplateVersionDto> GetVersionAsync(Guid versionId)
+    {
+        var version = await _versionRepository.GetAll()
+            .AsNoTracking()
+            .Where(x => x.Id == versionId)
+            .Select(v => new TemplateVersionDto
+            {
+                Id = v.Id,
+                TemplateId = v.TemplateId,
+                VersionNo = v.VersionNo,
+                Status = v.Status,
+                FormSchema = v.FormSchema,
+                WorkflowDefinition = v.WorkflowDefinition,
+                ChangeNote = v.ChangeNote,
+                PublishedTime = v.PublishedTime,
+                CreationTime = v.CreationTime
+            })
+            .FirstOrDefaultAsync();
+
+        if (version == null)
+        {
+            throw new UserFriendlyException("Không tìm thấy phiên bản biểu mẫu.");
+        }
+
+        return version;
+    }
+
+    [AbpAuthorize(PermissionNames.DocumentFlow_Templates_Manage)]
+    public async Task<DocumentTemplateDto> CreateAsync(CreateDocumentTemplateInput input)
+    {
+        var normalizedCode = input.Code.Trim().ToUpperInvariant();
+        var exists = await _templateRepository.GetAll().AnyAsync(x => x.Code == normalizedCode);
+        if (exists)
+        {
+            throw new UserFriendlyException($"Mã loại hồ sơ '{normalizedCode}' đã tồn tại.");
+        }
+
+        var templateId = SequentialGuidGenerator.Instance.Create();
+        var template = new DocumentTemplate(
+            templateId,
+            normalizedCode,
+            input.Name,
+            input.Description,
+            AbpSession.TenantId);
+
+        await _templateRepository.InsertAsync(template);
+
+        var draftId = SequentialGuidGenerator.Instance.Create();
+        var v1 = new TemplateVersion(
+            draftId,
+            templateId,
+            versionNo: 1,
+            formSchema: "{\"fields\":[]}",
+            workflowDefinition: "{\"nodes\":[],\"edges\":[]}",
+            changeNote: "Phiên bản khởi tạo",
+            tenantId: AbpSession.TenantId);
+
+        await _versionRepository.InsertAsync(v1);
+        await CurrentUnitOfWork.SaveChangesAsync();
+
+        var dto = ObjectMapper.Map<DocumentTemplateDto>(template);
+        dto.DraftVersionId = v1.Id;
+        dto.DraftVersionNo = v1.VersionNo;
+        return dto;
+    }
+
+    [AbpAuthorize(PermissionNames.DocumentFlow_Templates_Manage)]
+    public async Task<DocumentTemplateDto> UpdateAsync(UpdateDocumentTemplateInput input)
+    {
+        var template = await _templateRepository.FirstOrDefaultAsync(input.Id);
+        if (template == null)
+        {
+            throw new UserFriendlyException("Không tìm thấy loại hồ sơ.");
+        }
+
+        template.UpdateInfo(input.Name, input.Description);
+        if (input.IsActive)
+        {
+            template.Activate();
+        }
+        else
+        {
+            template.Deactivate();
+        }
+
+        await CurrentUnitOfWork.SaveChangesAsync();
+
+        return ObjectMapper.Map<DocumentTemplateDto>(template);
+    }
+
+    [AbpAuthorize(PermissionNames.DocumentFlow_Templates_Manage)]
+    public async Task DeleteAsync(Guid id)
+    {
+        var template = await _templateRepository.FirstOrDefaultAsync(id);
+        if (template == null)
+        {
+            throw new UserFriendlyException("Không tìm thấy loại hồ sơ.");
+        }
+
+        var hasDocuments = await _documentRepository.GetAll().AnyAsync(x => x.TemplateId == id);
+        if (hasDocuments)
+        {
+            throw new UserFriendlyException(
+                "Không thể xóa loại hồ sơ đã phát sinh hồ sơ. Vui lòng chuyển sang trạng thái Ngừng hoạt động.");
+        }
+
+        await _templateRepository.DeleteAsync(template);
+    }
+
+    [AbpAuthorize(PermissionNames.DocumentFlow_Templates_Manage)]
+    public async Task<TemplateVersionDto> SaveDraftAsync(SaveTemplateDraftInput input)
+    {
+        FormSchemaValidator.Validate(input.FormSchema);
+
+        var version = await _versionRepository.FirstOrDefaultAsync(input.VersionId);
+        if (version == null)
+        {
+            throw new UserFriendlyException("Không tìm thấy phiên bản biểu mẫu.");
+        }
+
+        var workflowJson = string.IsNullOrWhiteSpace(input.WorkflowDefinition)
+            ? version.WorkflowDefinition
+            : input.WorkflowDefinition;
+
+        version.UpdateSchema(input.FormSchema, workflowJson, input.ChangeNote);
+        await CurrentUnitOfWork.SaveChangesAsync();
+
+        return ObjectMapper.Map<TemplateVersionDto>(version);
+    }
+
+    [AbpAuthorize(PermissionNames.DocumentFlow_Templates_Manage)]
+    public async Task<TemplateVersionDto> PublishVersionAsync(PublishTemplateVersionInput input)
+    {
+        var version = await _versionRepository.FirstOrDefaultAsync(input.VersionId);
+        if (version == null)
+        {
+            throw new UserFriendlyException("Không tìm thấy phiên bản biểu mẫu.");
+        }
+
+        version.EnsureEditable();
+        FormSchemaValidator.Validate(version.FormSchema);
+
+        var template = await _templateRepository.FirstOrDefaultAsync(version.TemplateId);
+        if (template == null)
+        {
+            throw new UserFriendlyException("Không tìm thấy loại hồ sơ.");
+        }
+
+        if (template.CurrentPublishedVersionId.HasValue)
+        {
+            var oldPublished = await _versionRepository.FirstOrDefaultAsync(template.CurrentPublishedVersionId.Value);
+            if (oldPublished != null && oldPublished.Status == TemplateVersionStatus.Published)
+            {
+                oldPublished.Archive();
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(input.ChangeNote))
+        {
+            version.UpdateSchema(version.FormSchema, version.WorkflowDefinition, input.ChangeNote);
+        }
+
+        version.Publish(AbpSession.GetUserId(), Clock.Now);
+        template.SetPublishedVersion(version.Id);
+
+        await CurrentUnitOfWork.SaveChangesAsync();
+
+        return ObjectMapper.Map<TemplateVersionDto>(version);
+    }
+
+    [AbpAuthorize(PermissionNames.DocumentFlow_Templates_Manage)]
+    public async Task<TemplateVersionDto> CreateNewDraftAsync(Guid templateId)
+    {
+        var template = await _templateRepository.FirstOrDefaultAsync(templateId);
+        if (template == null)
+        {
+            throw new UserFriendlyException("Không tìm thấy loại hồ sơ.");
+        }
+
+        var hasDraft = await _versionRepository.GetAll()
+            .AnyAsync(x => x.TemplateId == templateId && x.Status == TemplateVersionStatus.Draft);
+
+        if (hasDraft)
+        {
+            throw new UserFriendlyException("Loại hồ sơ này đang có một bản nháp chưa phát hành. Vui lòng sử dụng bản nháp đó.");
+        }
+
+        var latestVersion = await _versionRepository.GetAll()
+            .AsNoTracking()
+            .Where(x => x.TemplateId == templateId)
+            .OrderByDescending(x => x.VersionNo)
+            .FirstOrDefaultAsync();
+
+        var nextVersionNo = (latestVersion?.VersionNo ?? 0) + 1;
+        var newDraft = new TemplateVersion(
+            SequentialGuidGenerator.Instance.Create(),
+            templateId,
+            nextVersionNo,
+            latestVersion?.FormSchema ?? "{\"fields\":[]}",
+            latestVersion?.WorkflowDefinition ?? "{\"nodes\":[],\"edges\":[]}",
+            $"Nhân bản từ phiên bản v{latestVersion?.VersionNo ?? 0}",
+            AbpSession.TenantId);
+
+        await _versionRepository.InsertAsync(newDraft);
+        await CurrentUnitOfWork.SaveChangesAsync();
+
+        return ObjectMapper.Map<TemplateVersionDto>(newDraft);
+    }
+
+    private static string ResolveSorting(string sorting)
+    {
+        if (sorting.IsNullOrWhiteSpace())
+        {
+            return "CreationTime DESC";
+        }
+
+        var parts = sorting.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var columnKey = parts[0];
+        if (!AllowedSortColumns.TryGetValue(columnKey, out var mappedColumn))
+        {
+            throw new UserFriendlyException($"Cột sắp xếp '{columnKey}' không hợp lệ.");
+        }
+
+        var direction = parts.Length > 1 && parts[1].Equals("ASC", StringComparison.OrdinalIgnoreCase)
+            ? "ASC"
+            : "DESC";
+
+        return $"{mappedColumn} {direction}";
+    }
+}

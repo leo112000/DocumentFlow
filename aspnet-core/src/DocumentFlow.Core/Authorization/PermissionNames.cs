@@ -17,4 +17,7 @@ public static class PermissionNames
     public const string DocumentFlow_Delegations = "DocumentFlow.Delegations";
     public const string DocumentFlow_Delegations_Manage = "DocumentFlow.Delegations.Manage";
     public const string DocumentFlow_Delegations_ManageAll = "DocumentFlow.Delegations.ManageAll";
+
+    public const string DocumentFlow_Templates = "DocumentFlow.Templates";
+    public const string DocumentFlow_Templates_Manage = "DocumentFlow.Templates.Manage";
 }

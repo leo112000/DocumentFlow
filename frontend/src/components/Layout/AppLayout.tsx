@@ -50,6 +50,9 @@ export const AppLayout: React.FC = () => {
     isGranted(PermissionNames.Pages_Tenants)
       ? { key: '/tenants', icon: <AppstoreOutlined />, label: L('Tenants') || 'Tenants' }
       : null,
+    isGranted(PermissionNames.DocumentFlow_Templates)
+      ? { key: '/templates', icon: <FileDoneOutlined />, label: L('DocumentTemplates') || 'Biểu mẫu hồ sơ' }
+      : null,
     { key: '/about', icon: <InfoCircleOutlined />, label: L('About') || 'About' },
   ].filter(Boolean) as MenuProps['items'];
 

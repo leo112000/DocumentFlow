@@ -7,6 +7,8 @@ export const PermissionNames = {
   Pages_OrganizationUnits_ManageOrganizationTree: 'Pages.OrganizationUnits.ManageOrganizationTree',
   Pages_OrganizationUnits_ManageMembers: 'Pages.OrganizationUnits.ManageMembers',
   Pages_OrganizationUnits_ManageRoles: 'Pages.OrganizationUnits.ManageRoles',
+  DocumentFlow_Templates: 'DocumentFlow.Templates',
+  DocumentFlow_Templates_Manage: 'DocumentFlow.Templates.Manage',
 } as const;
 
 const AppConsts = {

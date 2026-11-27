@@ -21,6 +21,9 @@ public class DocumentFlowAuthorizationProvider : AuthorizationProvider
         var delegations = context.CreatePermission(PermissionNames.DocumentFlow_Delegations, L("Delegations"));
         delegations.CreateChildPermission(PermissionNames.DocumentFlow_Delegations_Manage, L("ManageDelegations"));
         delegations.CreateChildPermission(PermissionNames.DocumentFlow_Delegations_ManageAll, L("ManageAllDelegations"));
+
+        var templates = context.CreatePermission(PermissionNames.DocumentFlow_Templates, L("DocumentTemplates"));
+        templates.CreateChildPermission(PermissionNames.DocumentFlow_Templates_Manage, L("ManageDocumentTemplates"));
     }
 
     private static ILocalizableString L(string name)

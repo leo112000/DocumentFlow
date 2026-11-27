@@ -13,6 +13,8 @@ import OrganizationUnitsPage from '@/pages/OrganizationUnitsPage';
 import RolesPage from '@/pages/RolesPage';
 import TenantsPage from '@/pages/TenantsPage';
 import UsersPage from '@/pages/UsersPage';
+import DocumentTemplatesPage from '@/pages/DocumentTemplatesPage';
+import FormDesignerPage from '@/pages/FormDesignerPage';
 
 export const App: React.FC = () => {
   return (
@@ -67,6 +69,22 @@ export const App: React.FC = () => {
               element={
                 <ProtectedRoute permission={PermissionNames.Pages_Tenants}>
                   <TenantsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/templates"
+              element={
+                <ProtectedRoute permission={PermissionNames.DocumentFlow_Templates}>
+                  <DocumentTemplatesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/templates/:templateId/designer/:versionId"
+              element={
+                <ProtectedRoute permission={PermissionNames.DocumentFlow_Templates}>
+                  <FormDesignerPage />
                 </ProtectedRoute>
               }
             />
