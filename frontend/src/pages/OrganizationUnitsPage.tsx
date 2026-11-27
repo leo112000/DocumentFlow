@@ -107,6 +107,7 @@ export const OrganizationUnitsPage: React.FC = () => {
   const canManageRoles = isGranted('Pages.OrganizationUnits.ManageRoles');
 
   const [treeSearch, setTreeSearch] = useState('');
+  const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([]);
   const [unitModalOpen, setUnitModalOpen] = useState(false);
   const [editingUnit, setEditingUnit] = useState<OrganizationUnitDto | null>(null);
   const [parentIdForCreate, setParentIdForCreate] = useState<number | null>(null);
@@ -139,6 +140,12 @@ export const OrganizationUnitsPage: React.FC = () => {
   useEffect(() => {
     fetchUnits();
   }, [fetchUnits]);
+
+  useEffect(() => {
+    if (units.length > 0) {
+      setExpandedKeys((prev) => Array.from(new Set([...prev, ...units.map((u) => u.id)])));
+    }
+  }, [units]);
 
   const selectedUnit = useMemo(
     () => units.find((u) => u.id === selectedUnitId) || null,
@@ -401,7 +408,8 @@ export const OrganizationUnitsPage: React.FC = () => {
             ) : (
               <Tree
                 blockNode
-                defaultExpandAll
+                expandedKeys={expandedKeys}
+                onExpand={(keys) => setExpandedKeys(keys)}
                 selectedKeys={selectedUnitId ? [selectedUnitId] : []}
                 onSelect={(keys) => {
                   if (keys.length > 0) {
