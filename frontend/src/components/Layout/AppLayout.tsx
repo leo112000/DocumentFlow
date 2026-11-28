@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Layout, Menu, type MenuProps } from 'antd';
+import { Drawer, Layout, Menu, type MenuProps } from 'antd';
 import {
   ApartmentOutlined,
   AppstoreOutlined,
@@ -17,6 +17,7 @@ import {
 } from '@ant-design/icons';
 import AppHeader from '@/components/Layout/AppHeader';
 import ChangePasswordModal from '@/components/Layout/ChangePasswordModal';
+import MobileAdaptiveNav from '@/components/Layout/MobileAdaptiveNav';
 import ProfileModal from '@/components/Layout/ProfileModal';
 import { PermissionNames } from '@/lib/appconst';
 import { getAbp, isGranted, L, Lf } from '@/lib/abpUtility';
@@ -30,6 +31,7 @@ const { Sider, Content } = Layout;
 
 export const AppLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [changePassOpen, setChangePassOpen] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
@@ -95,16 +97,16 @@ export const AppLayout: React.FC = () => {
   const navItems: MenuProps['items'] = [
     { key: '/dashboard', icon: <DashboardOutlined />, label: L('Dashboard') || 'Dashboard' },
     isGranted(PermissionNames.DocumentFlow_Documents)
-      ? { key: '/documents', icon: <FileTextOutlined />, label: L('Documents') }
-      : null,
-    isGranted(PermissionNames.DocumentFlow_Documents)
       ? { key: '/pending-tasks', icon: <InboxOutlined />, label: L('PendingTasksTitle') }
       : null,
-    isGranted(PermissionNames.DocumentFlow_Templates)
-      ? { key: '/templates', icon: <FileDoneOutlined />, label: L('TemplatesAndWorkflows') }
+    isGranted(PermissionNames.DocumentFlow_Documents)
+      ? { key: '/documents', icon: <FileTextOutlined />, label: L('Documents') }
       : null,
     isGranted(PermissionNames.DocumentFlow_Delegations)
       ? { key: '/delegations', icon: <SwapOutlined />, label: L('Delegations') }
+      : null,
+    isGranted(PermissionNames.DocumentFlow_Templates)
+      ? { key: '/templates', icon: <FileDoneOutlined />, label: L('TemplatesAndWorkflows') }
       : null,
     systemChildren && systemChildren.length > 0
       ? {
@@ -133,36 +135,39 @@ export const AppLayout: React.FC = () => {
   const selectedKey = findSelectedKey();
 
   return (
-    <Layout className="min-h-screen bg-[#F7F7F5]">
+    <Layout className="min-h-screen bg-[#F8FAFC]">
       <Sider
         trigger={null}
         collapsible
+        breakpoint="lg"
+        onBreakpoint={(broken) => setCollapsed(broken)}
         collapsed={collapsed}
         width={240}
-        className="border-r border-[#E5E5E0] !bg-[#F2F2EE]"
+        collapsedWidth={80}
+        className="hidden border-r border-slate-200/80 !bg-white md:block"
       >
         <div className="flex h-full flex-col">
           <div
             onClick={() => navigate('/dashboard')}
-            className="flex h-14 shrink-0 cursor-pointer items-center gap-3 border-b border-[#E5E5E0] px-5"
+            className="flex h-[52px] shrink-0 cursor-pointer items-center gap-3 px-5 border-b border-slate-200/80"
           >
             {branding.appLogoUrl ? (
               <img
                 src={branding.appLogoUrl}
                 alt={branding.appName}
-                className="h-8 w-8 shrink-0 rounded-md border border-[#E5E5E0] bg-white object-contain p-0.5"
+                className="h-8 w-8 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-0.5"
               />
             ) : (
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#0F5C5C] text-white">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-tr from-sky-500 to-blue-600 text-white shadow-sm shadow-sky-500/30">
                 <FileDoneOutlined className="text-base" />
               </div>
             )}
             {!collapsed && (
               <div className="overflow-hidden">
-                <div className="truncate text-sm font-bold tracking-tight text-[#1C1917]">
+                <div className="truncate text-sm font-bold tracking-tight text-slate-900">
                   {branding.appName}
                 </div>
-                <div className="truncate text-[11px] text-[#57534E]">{L('EnterpriseApproval')}</div>
+                <div className="truncate text-[11px] text-slate-500">{L('EnterpriseApproval')}</div>
               </div>
             )}
           </div>
@@ -174,26 +179,32 @@ export const AppLayout: React.FC = () => {
             defaultOpenKeys={['system']}
             items={navItems}
             onClick={({ key }) => navigate(key)}
-            className="flex-1 overflow-y-auto !border-none !bg-[#F2F2EE] px-2 py-3 font-medium"
+            className="flex-1 overflow-y-auto !border-none !bg-transparent px-2 py-2 font-medium"
           />
 
-          <div className="shrink-0 border-t border-[#E5E5E0] px-4 py-3 text-[11px] text-[#57534E]">
+          <div className="shrink-0 border-t border-slate-200/80 px-4 py-3 text-[11px] text-slate-500">
             {collapsed ? (
-              <div className="text-center font-medium text-[#1C1917]">leo11</div>
+              <div className="text-center font-medium text-slate-700">DF v1.2</div>
             ) : (
               <div className="space-y-0.5 text-center leading-snug">
-                <div className="font-medium text-[#1C1917]">{Lf('CreatedBy', 'leo11')}</div>
-                <div className="tabular-nums text-[#57534E]">{Lf('Hotline', '0965540075')}</div>
+                <div className="font-semibold text-slate-700">{Lf('CreatedBy', 'leo11')} · v1.2.0</div>
+                <div className="tabular-nums text-sky-600">{Lf('Hotline', '0965540075')}</div>
               </div>
             )}
           </div>
         </div>
       </Sider>
 
-      <Layout>
+      <Layout className="min-w-0 bg-[#F8FAFC]">
         <AppHeader
           collapsed={collapsed}
-          onToggleCollapse={() => setCollapsed((c) => !c)}
+          onToggleCollapse={() => {
+            if (window.innerWidth < 768) {
+              setMobileMenuOpen((v) => !v);
+            } else {
+              setCollapsed((c) => !c);
+            }
+          }}
           currentLogin={currentLogin}
           avatarUrl={avatarUrl}
           onOpenProfile={() => setProfileOpen(true)}
@@ -201,12 +212,59 @@ export const AppLayout: React.FC = () => {
           onLogout={logout}
         />
 
-        <Content className="p-4">
-          <div className="w-full">
+        <Content className="min-w-0 px-2.5 py-2.5 pb-20 sm:p-4 md:pb-4">
+          <div className="max-w-full overflow-x-hidden">
             <Outlet />
           </div>
         </Content>
       </Layout>
+
+      {/* Mobile Slide-out Navbar Navigation Drawer (290px theo chuẩn thiết kế) */}
+      <Drawer
+        placement="left"
+        width={290}
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        styles={{ body: { padding: 0, display: 'flex', flexDirection: 'column', height: '100%', backgroundColor: '#ffffff' } }}
+        title={
+          <div className="flex items-center gap-2.5">
+            {branding.appLogoUrl ? (
+              <img
+                src={branding.appLogoUrl}
+                alt={branding.appName}
+                className="h-8 w-8 rounded-lg border border-slate-200 object-contain p-0.5"
+              />
+            ) : (
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-tr from-sky-500 to-blue-600 text-white shadow-sm shadow-sky-500/30">
+                <FileDoneOutlined className="text-base" />
+              </div>
+            )}
+            <span className="truncate text-base font-bold text-sky-600">{branding.appName}</span>
+          </div>
+        }
+      >
+        <Menu
+          theme="light"
+          mode="inline"
+          selectedKeys={[String(selectedKey)]}
+          defaultOpenKeys={['system']}
+          items={navItems}
+          onClick={({ key }) => {
+            setMobileMenuOpen(false);
+            navigate(key);
+          }}
+          className="flex-1 overflow-y-auto !border-none !bg-transparent px-2 py-2 font-medium"
+        />
+        <div className="shrink-0 border-t border-slate-200 bg-slate-50 px-4 py-3.5 text-center text-xs text-slate-500">
+          <div className="font-semibold text-slate-700">{Lf('CreatedBy', 'leo11')} · Phiên bản v1.2.0</div>
+          <div className="tabular-nums mt-0.5 text-sky-600 font-medium">{Lf('Hotline', '0965540075')}</div>
+        </div>
+      </Drawer>
+
+      <MobileAdaptiveNav
+        isDrawerOpen={mobileMenuOpen}
+        onCloseDrawer={() => setMobileMenuOpen(false)}
+      />
 
       <ProfileModal
         open={profileOpen}

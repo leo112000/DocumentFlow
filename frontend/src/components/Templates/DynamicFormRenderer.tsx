@@ -100,6 +100,8 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({ schema
       case FormFieldType.Dropdown:
         return (
           <Select
+            showSearch
+            optionFilterProp="label"
             placeholder={L('SelectValue')}
             options={field.options || []}
             disabled={readOnly}
@@ -203,6 +205,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({ schema
                 <div>
                   <Table
                     size="small"
+                    scroll={{ x: 'max-content' }}
                     pagination={false}
                     dataSource={rows.map((r) => ({ ...r, key: r.key }))}
                     columns={cols}

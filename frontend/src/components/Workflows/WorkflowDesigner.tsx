@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Card, Col, List, Row, Space, Tag, Typography } from 'antd';
+import { Button, Card, Col, List, Popover, Row, Space, Tag, Typography } from 'antd';
 import {
   DeleteOutlined,
   EditOutlined,
+  EyeOutlined,
   HolderOutlined,
   PlusOutlined,
   ThunderboltOutlined,
@@ -162,7 +163,23 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
 
   return (
     <div>
-      <WorkflowFlowPreview workflow={value} />
+      <div className="mb-3 flex items-center justify-end">
+        <Popover
+          trigger="hover"
+          placement="bottomRight"
+          content={
+            <div className="w-[780px] max-w-[85vw] [&_.ant-card]:!mb-0 [&_.ant-card]:!border-0">
+              <WorkflowFlowPreview workflow={value} />
+            </div>
+          }
+        >
+          <Button icon={<EyeOutlined />}>
+            {L('WorkflowPreview') !== 'WorkflowPreview'
+              ? L('WorkflowPreview')
+              : 'Sơ đồ luồng quy trình (Preview)'}
+          </Button>
+        </Popover>
+      </div>
 
       {!readOnly && value.edges.length === 0 && value.nodes.length <= 2 && (
         <div className="mb-4 flex items-center justify-between rounded-lg border border-dashed border-indigo-300 bg-indigo-50/40 p-4">
@@ -173,9 +190,11 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
         </div>
       )}
 
-      <Row gutter={16}>
+      <Row gutter={[12, 12]}>
         <Col xs={24} lg={12}>
           <Card
+            size="small"
+            className="border-slate-200 bg-white shadow-xs"
             title={`${L('WorkflowStepsTitle')} (${value.nodes.length})`}
             extra={
               !readOnly && (
@@ -193,98 +212,102 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
               )
             }
           >
-            <List
-              dataSource={value.nodes}
-              renderItem={(node, idx) => {
-                const meta = WorkflowNodeTypeKey[node.type] || { key: node.type, color: 'default' };
-                const isFixedEdge =
-                  node.type === WorkflowNodeType.Start || node.type === WorkflowNodeType.End;
-                const canDrag = !readOnly && !isFixedEdge;
+            <div className="space-y-1.5">
+              {value.nodes.length === 0 ? (
+                <div className="py-6 text-center text-xs text-slate-400">{L('NoStepsYet') || 'Chưa có bước nào'}</div>
+              ) : (
+                value.nodes.map((node, idx) => {
+                  const meta = WorkflowNodeTypeKey[node.type] || { key: node.type, color: 'default' };
+                  const isFixedEdge =
+                    node.type === WorkflowNodeType.Start || node.type === WorkflowNodeType.End;
+                  const canDrag = !readOnly && !isFixedEdge;
 
-                return (
-                  <List.Item
-                    draggable={canDrag}
-                    onDragStart={() => canDrag && setDraggedIndex(idx)}
-                    onDragOver={(e) => {
-                      if (!canDrag) return;
-                      e.preventDefault();
-                      if (dragOverIndex !== idx) setDragOverIndex(idx);
-                    }}
-                    onDrop={() => canDrag && handleDropNode(idx)}
-                    onDragEnd={() => {
-                      setDraggedIndex(null);
-                      setDragOverIndex(null);
-                    }}
-                    className={`rounded px-2 transition-colors ${
-                      draggedIndex === idx ? 'opacity-40' : ''
-                    } ${
-                      dragOverIndex === idx && draggedIndex !== idx
-                        ? 'border-t-2 border-indigo-500 bg-indigo-50/50'
-                        : ''
-                    } ${canDrag ? 'cursor-grab active:cursor-grabbing' : 'bg-slate-50/60'}`}
-                    actions={
-                      !readOnly
-                        ? [
+                  return (
+                    <div
+                      key={node.id}
+                      draggable={canDrag}
+                      onDragStart={() => canDrag && setDraggedIndex(idx)}
+                      onDragOver={(e) => {
+                        if (!canDrag) return;
+                        e.preventDefault();
+                        if (dragOverIndex !== idx) setDragOverIndex(idx);
+                      }}
+                      onDrop={() => canDrag && handleDropNode(idx)}
+                      onDragEnd={() => {
+                        setDraggedIndex(null);
+                        setDragOverIndex(null);
+                      }}
+                      className={`flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 transition-colors hover:border-sky-300 ${
+                        draggedIndex === idx ? 'opacity-40' : ''
+                      } ${
+                        dragOverIndex === idx && draggedIndex !== idx
+                          ? 'border-t-2 border-sky-500 bg-sky-50/50'
+                          : ''
+                      } ${canDrag ? 'cursor-grab active:cursor-grabbing' : 'bg-slate-50/60'}`}
+                    >
+                      {canDrag ? (
+                        <HolderOutlined className="text-slate-400 hover:text-slate-600 shrink-0 text-sm" />
+                      ) : (
+                        <span className="w-3.5 shrink-0" />
+                      )}
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Tag color={meta.color} className="!mr-0 !px-1.5 !py-0 text-[10px] leading-4 font-semibold">
+                            {L(meta.key)}
+                          </Tag>
+                          <span className="font-semibold text-xs sm:text-sm text-slate-900 leading-tight">
+                            {node.label || node.id}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 text-xs text-slate-500 truncate">
+                          {node.type === WorkflowNodeType.Approval && node.assigneeConfig ? (
+                            <span>
+                              {L(AssigneeTypeKey[node.assigneeConfig.type])}
+                              {node.assigneeConfig.roleName ? ` (${node.assigneeConfig.roleName})` : ''}
+                            </span>
+                          ) : (
+                            <span className="font-mono text-[11px] text-slate-400">ID: {node.id}</span>
+                          )}
+                        </div>
+                      </div>
+
+                      {!readOnly && (
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <Button
+                            size="small"
+                            type="text"
+                            className="!h-7 !w-7 !p-0 text-slate-500 hover:!text-sky-600"
+                            icon={<EditOutlined className="text-xs" />}
+                            onClick={() => {
+                              setEditingNode(node);
+                              setNodeModalOpen(true);
+                            }}
+                          />
+                          {!isFixedEdge && (
                             <Button
-                              key="edit"
                               size="small"
                               type="text"
-                              icon={<EditOutlined />}
-                              onClick={() => {
-                                setEditingNode(node);
-                                setNodeModalOpen(true);
-                              }}
-                            />,
-                            ...(!isFixedEdge
-                              ? [
-                                  <Button
-                                    key="del"
-                                    size="small"
-                                    type="text"
-                                    danger
-                                    icon={<DeleteOutlined />}
-                                    onClick={() => handleDeleteNode(node.id)}
-                                  />,
-                                ]
-                              : []),
-                          ]
-                        : undefined
-                    }
-                  >
-                    <List.Item.Meta
-                      avatar={
-                        canDrag ? (
-                          <HolderOutlined className="mt-2 text-base text-slate-400" />
-                        ) : undefined
-                      }
-                      title={
-                        <Space>
-                          <Tag color={meta.color}>{L(meta.key)}</Tag>
-                          <span className="font-medium">{node.label || node.id}</span>
-                        </Space>
-                      }
-                      description={
-                        node.type === WorkflowNodeType.Approval && node.assigneeConfig ? (
-                          <Text type="secondary" className="text-xs">
-                            {L(AssigneeTypeKey[node.assigneeConfig.type])}
-                            {node.assigneeConfig.roleName ? ` (${node.assigneeConfig.roleName})` : ''}
-                          </Text>
-                        ) : (
-                          <Text type="secondary" className="text-xs">
-                            ID: {node.id}
-                          </Text>
-                        )
-                      }
-                    />
-                  </List.Item>
-                );
-              }}
-            />
+                              danger
+                              className="!h-7 !w-7 !p-0 text-slate-400 hover:!text-rose-600"
+                              icon={<DeleteOutlined className="text-xs" />}
+                              onClick={() => handleDeleteNode(node.id)}
+                            />
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
           </Card>
         </Col>
 
         <Col xs={24} lg={12}>
           <Card
+            size="small"
+            className="border-slate-200 bg-white shadow-xs"
             title={`${L('WorkflowEdgesTitle')} (${value.edges.length})`}
             extra={
               !readOnly && (
@@ -303,65 +326,68 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
               )
             }
           >
-            <List
-              dataSource={value.edges}
-              locale={{ emptyText: L('NoEdgesYet') }}
-              renderItem={(edge) => (
-                <List.Item
-                  actions={
-                    !readOnly
-                      ? [
-                          <Button
-                            key="edit"
-                            size="small"
-                            type="text"
-                            icon={<EditOutlined />}
-                            onClick={() => {
-                              setEditingEdge(edge);
-                              setEdgeModalOpen(true);
-                            }}
-                          />,
-                          <Button
-                            key="del"
-                            size="small"
-                            type="text"
-                            danger
-                            icon={<DeleteOutlined />}
-                            onClick={() =>
-                              onChange({ ...value, edges: value.edges.filter((e) => e.id !== edge.id) })
-                            }
-                          />,
-                        ]
-                      : undefined
-                  }
-                >
-                  <List.Item.Meta
-                    title={
-                      <Space wrap>
-                        <Tag>{getNodeName(edge.source)}</Tag>
-                        <span>→</span>
-                        <Tag color="blue">{getNodeName(edge.target)}</Tag>
-                        {edge.isDefault && <Tag color="orange">Mặc định</Tag>}
-                      </Space>
-                    }
-                    description={
-                      edge.condition ? (
-                        <Text type="secondary" className="text-xs">
-                          Điều kiện: {edge.condition.left?.field} {edge.condition.op}{' '}
-                          {String(edge.condition.right?.const ?? '')}
-                        </Text>
-                      ) : (
-                        edge.label && (
-                          <Text type="secondary" className="text-xs">
-                            Nhãn: {edge.label}
-                          </Text>
-                        )
-                      )
-                    }
-                  />
-                </List.Item>
+            <div className="space-y-1.5">
+              {value.edges.length === 0 ? (
+                <div className="py-6 text-center text-xs text-slate-400">{L('NoEdgesYet')}</div>
+              ) : (
+                value.edges.map((edge) => (
+                  <div
+                    key={edge.id}
+                    className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 transition-colors hover:border-sky-300"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1 text-xs">
+                        <Tag className="!mr-0 !px-1.5 !py-0 text-[10px]">{getNodeName(edge.source)}</Tag>
+                        <span className="text-slate-400">→</span>
+                        <Tag color="blue" className="!mr-0 !px-1.5 !py-0 text-[10px] font-semibold">
+                          {getNodeName(edge.target)}
+                        </Tag>
+                        {edge.isDefault && (
+                          <Tag color="orange" className="!mr-0 !px-1.5 !py-0 text-[10px]">
+                            Mặc định
+                          </Tag>
+                        )}
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500 truncate">
+                        {edge.condition ? (
+                          <span>
+                            Điều kiện: {edge.condition.left?.field} {edge.condition.op}{' '}
+                            {String(edge.condition.right?.const ?? '')}
+                          </span>
+                        ) : edge.label ? (
+                          <span>Nhãn: {edge.label}</span>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    {!readOnly && (
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        <Button
+                          size="small"
+                          type="text"
+                          className="!h-7 !w-7 !p-0 text-slate-500 hover:!text-sky-600"
+                          icon={<EditOutlined className="text-xs" />}
+                          onClick={() => {
+                            setEditingEdge(edge);
+                            setEdgeModalOpen(true);
+                          }}
+                        />
+                        <Button
+                          size="small"
+                          type="text"
+                          danger
+                          className="!h-7 !w-7 !p-0 text-slate-400 hover:!text-rose-600"
+                          icon={<DeleteOutlined className="text-xs" />}
+                          onClick={() =>
+                            onChange({ ...value, edges: value.edges.filter((e) => e.id !== edge.id) })
+                          }
+                        />
+                      </div>
+                    )}
+                  </div>
+                ))
               )}
-            />
+            </div>
           </Card>
         </Col>
       </Row>

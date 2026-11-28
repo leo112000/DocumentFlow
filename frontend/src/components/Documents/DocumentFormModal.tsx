@@ -134,6 +134,8 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
           rules={[{ required: true }]}
         >
           <Select
+            showSearch
+            optionFilterProp="label"
             disabled={!!editingDoc}
             options={templates.map((t) => ({
               label: `${t.name} (${t.code} - v${t.currentVersionNo})`,
@@ -148,6 +150,8 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
 
         <Form.Item name="creatorOuId" label={L('CreatorOu')} rules={[{ required: true }]}>
           <Select
+            showSearch
+            optionFilterProp="label"
             disabled={!!editingDoc && editingDoc.status !== DocumentStatus.Draft}
             options={ous.map((o) => ({ label: o.displayName, value: o.id }))}
           />

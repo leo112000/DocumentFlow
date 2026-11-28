@@ -126,6 +126,7 @@ export const UnitMembersTab: React.FC<UnitMembersTabProps> = ({ unit, canManageM
         dataSource={members.items}
         loading={loadingMembers}
         size="small"
+        scroll={{ x: 'max-content' }}
         pagination={{
           current: page,
           pageSize: 10,

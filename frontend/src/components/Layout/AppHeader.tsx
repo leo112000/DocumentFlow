@@ -3,8 +3,7 @@ import { Avatar, Badge, Dropdown, Layout, Space, Tooltip, Typography, type MenuP
 import {
   KeyOutlined,
   LogoutOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
+  MenuOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { getAbp, L } from '@/lib/abpUtility';
@@ -57,7 +56,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
       disabled: true,
       label: (
         <div className="py-1">
-          <div className="font-medium text-slate-800">
+          <div className="font-semibold text-slate-900">
             {currentLogin?.user?.name} {currentLogin?.user?.surname}
           </div>
           <div className="text-xs text-slate-500">{currentLogin?.user?.emailAddress}</div>
@@ -90,23 +89,23 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     ((currentLogin?.user?.name?.[0] || '') + (currentLogin?.user?.surname?.[0] || '')).toUpperCase() || 'A';
 
   return (
-    <Header className="flex h-14 items-center justify-between border-b border-[#E5E5E0] bg-white px-6 leading-normal">
-      <div className="flex items-center gap-3">
+    <Header className="sticky top-0 z-40 flex h-[46px] sm:h-[52px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-3 leading-normal backdrop-blur-md shadow-xs sm:px-6">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button
           type="button"
           onClick={onToggleCollapse}
-          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#E5E5E0] text-[#57534E] transition hover:bg-[#EFEFEB] hover:text-[#1C1917]"
+          className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
           aria-label="Toggle sidebar"
         >
-          {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+          <MenuOutlined className="text-[15px] sm:text-base" />
         </button>
 
-        <span className="inline-flex items-center rounded-md border border-[#E5E5E0] bg-[#F7F7F5] px-2.5 py-0.5 text-xs font-medium text-[#57534E]">
-          {currentLogin?.tenant ? `Tenant: ${currentLogin.tenant.tenancyName}` : 'Host'}
+        <span className="inline-flex max-w-[105px] items-center truncate rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700 sm:max-w-none sm:px-2.5 sm:text-xs">
+          {currentLogin?.tenant ? currentLogin.tenant.tenancyName : 'Host'}
         </span>
       </div>
 
-      <Space size="middle">
+      <Space size="small" className="shrink-0 sm:gap-2">
         <NotificationBell />
 
         {languages.length > 0 && (
@@ -114,10 +113,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             <button
               type="button"
               onClick={handleToggleLanguage}
-              className="flex h-8 items-center gap-1.5 rounded-md border border-[#E5E5E0] px-2.5 text-xs font-medium text-[#1C1917] transition hover:bg-[#EFEFEB]"
+              className="flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-2 sm:px-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
             >
               {isVietnamese ? (
-                <svg viewBox="0 0 24 16" className="h-3.5 w-5 rounded-[2px] border border-[#E5E5E0]" aria-hidden="true">
+                <svg viewBox="0 0 24 16" className="h-3.5 w-5 rounded-[2px] border border-slate-200" aria-hidden="true">
                   <rect width="24" height="16" fill="#DA251D" />
                   <polygon
                     points="12,3.2 13.35,7.35 17.7,7.35 14.18,9.9 15.52,14.05 12,11.5 8.48,14.05 9.82,9.9 6.3,7.35 10.65,7.35"
@@ -125,7 +124,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                   />
                 </svg>
               ) : (
-                <svg viewBox="0 0 24 16" className="h-3.5 w-5 rounded-[2px] border border-[#E5E5E0]" aria-hidden="true">
+                <svg viewBox="0 0 24 16" className="h-3.5 w-5 rounded-[2px] border border-slate-200" aria-hidden="true">
                   <rect width="24" height="16" fill="#012169" />
                   <path d="M0,0 L24,16 M24,0 L0,16" stroke="#FFFFFF" strokeWidth="2.8" />
                   <path d="M0,0 L24,16 M24,0 L0,16" stroke="#C8102E" strokeWidth="1.4" />
@@ -133,28 +132,28 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                   <path d="M12,0 V16 M0,8 H24" stroke="#C8102E" strokeWidth="2.6" />
                 </svg>
               )}
-              <span className="uppercase">{isVietnamese ? 'VI' : 'EN'}</span>
+              <span className="uppercase text-[11px] sm:text-xs">{isVietnamese ? 'VI' : 'EN'}</span>
             </button>
           </Tooltip>
         )}
 
         <Dropdown menu={{ items: userMenu }} placement="bottomRight" trigger={['click']}>
-          <div className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1 transition hover:bg-[#EFEFEB]">
+          <div className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 transition hover:bg-slate-100 sm:px-2">
             <Badge dot status="success" offset={[-2, 26]}>
               <Avatar
-                size={32}
+                size={30}
                 src={avatarUrl || undefined}
-                className="!bg-[#0F5C5C] text-xs font-semibold"
+                className="!bg-gradient-to-tr !from-sky-500 !to-blue-600 text-xs font-bold text-white shadow-sm ring-2 ring-sky-400/40"
                 icon={!avatarUrl && !initials ? <UserOutlined /> : undefined}
               >
                 {!avatarUrl ? initials : null}
               </Avatar>
             </Badge>
             <div className="hidden text-left leading-tight sm:block">
-              <Typography.Text strong className="block text-sm text-[#1C1917]">
+              <Typography.Text strong className="block text-sm text-slate-900">
                 {currentLogin?.user?.userName || 'admin'}
               </Typography.Text>
-              <Typography.Text className="block text-[11px] text-[#57534E]">
+              <Typography.Text className="block text-[11px] text-slate-500">
                 {currentLogin?.user?.emailAddress || ''}
               </Typography.Text>
             </div>

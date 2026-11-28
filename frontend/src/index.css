@@ -7,27 +7,70 @@ body,
 #root {
   height: 100%;
   margin: 0;
-  background-color: #f7f7f5;
-  color: #1c1917;
+  background-color: #f8fafc;
+  color: #0f172a;
   font-family: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 .ant-layout {
-  background: #f7f7f5;
+  background: #f8fafc;
 }
 
-/* Human-crafted enterprise card & studio dot-grid */
+/* Slash Admin Clean Card & Studio Dot-Grid */
 .df-card {
   background: #ffffff;
-  border: 1px solid #e5e5e0;
-  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
 }
 
 .df-studio-canvas {
-  background-color: #f7f7f5;
-  background-image: radial-gradient(#d6d3d1 1px, transparent 1px);
+  background-color: #f8fafc;
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
   background-size: 20px 20px;
+}
+
+/* Mobile compact styling with comfortable 10px padding */
+@media (max-width: 639px) {
+  .ant-card .ant-card-body {
+    padding: 10px !important;
+  }
+  .ant-card .ant-card-head {
+    padding: 0 10px !important;
+    min-height: 40px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+  }
+  .ant-card .ant-card-head-title {
+    font-size: 13px !important;
+    padding: 8px 0 !important;
+  }
+  .ant-modal {
+    max-width: calc(100vw - 16px) !important;
+    margin: 8px auto !important;
+    padding: 0 !important;
+    top: 8px !important;
+  }
+  .ant-modal .ant-modal-content {
+    padding: 10px !important;
+    border-radius: 12px !important;
+  }
+  .ant-modal-header {
+    margin-bottom: 10px !important;
+  }
+  .ant-drawer .ant-drawer-header {
+    padding: 10px !important;
+  }
+  .ant-drawer .ant-drawer-body {
+    padding: 10px !important;
+  }
+  .ant-descriptions .ant-descriptions-view {
+    border-radius: 8px !important;
+  }
+  .ant-descriptions .ant-descriptions-row > th,
+  .ant-descriptions .ant-descriptions-row > td {
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+  }
 }
 
 .tabular-nums {
@@ -45,10 +88,10 @@ body,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d6d3d1;
+  background: #d1d5db;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a8a29e;
+  background: #9ca3af;
 }

@@ -109,12 +109,12 @@ export const WorkflowEdgeModal: React.FC<WorkflowEdgeModalProps> = ({
         <Row gutter={16}>
           <Col span={12}>
             <Form.Item name="source" label={L('SourceNode')} rules={[{ required: true }]}>
-              <Select options={nodeOptions} />
+              <Select showSearch optionFilterProp="label" options={nodeOptions} />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item name="target" label={L('TargetNode')} rules={[{ required: true }]}>
-              <Select options={nodeOptions} />
+              <Select showSearch optionFilterProp="label" options={nodeOptions} />
             </Form.Item>
           </Col>
         </Row>
@@ -139,6 +139,8 @@ export const WorkflowEdgeModal: React.FC<WorkflowEdgeModalProps> = ({
                     className="!mb-0"
                   >
                     <Select
+                      showSearch
+                      optionFilterProp="label"
                       options={formFields.map((f) => ({ label: `${f.label} (${f.key})`, value: f.key }))}
                     />
                   </Form.Item>

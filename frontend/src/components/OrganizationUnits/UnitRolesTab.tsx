@@ -121,6 +121,7 @@ export const UnitRolesTab: React.FC<UnitRolesTabProps> = ({ unit, canManageRoles
         dataSource={ouRoles.items}
         loading={loadingRoles}
         size="small"
+        scroll={{ x: 'max-content' }}
         pagination={{
           current: page,
           pageSize: 10,

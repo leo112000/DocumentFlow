@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Input, Popconfirm, Space, Table, Tag, Typography, message } from 'antd';
+import { Button, Card, Input, Popconfirm, Space, Tag, Typography, message } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
+import { ResponsiveTableCardList, MobileTouchCard } from '@/components/Common/ResponsiveTableCardList';
+import StatusPill from '@/components/Common/StatusPill';
 import TenantFormModal from '@/components/Tenants/TenantFormModal';
 import { L } from '@/lib/abpUtility';
 import type { TenantDto } from '@/services/abpServices';
@@ -110,12 +112,12 @@ export const TenantsPage: React.FC = () => {
               setModalOpen(true);
             }}
           >
-            {L('CreateNewTenant') || 'New Tenant'}
+            {L('Create')}
           </Button>
         </div>
       </div>
 
-      <Table
+      <ResponsiveTableCardList<TenantDto>
         rowKey="id"
         columns={columns}
         dataSource={tenants.items}
@@ -130,6 +132,45 @@ export const TenantsPage: React.FC = () => {
             setPageSize(ps);
           },
         }}
+        renderMobileCard={(record) => (
+          <MobileTouchCard
+            code={record.tenancyName}
+            statusNode={
+              <StatusPill tone={record.isActive ? 'approved' : 'rejected'}>
+                {record.isActive ? (L('Yes') || 'Active') : (L('No') || 'Inactive')}
+              </StatusPill>
+            }
+            title={record.name}
+            actionNode={
+              <div className="flex items-center gap-2">
+                <Button
+                  size="small"
+                  icon={<EditOutlined />}
+                  onClick={() => {
+                    setEditingId(record.id);
+                    setModalOpen(true);
+                  }}
+                  className="min-h-[34px]"
+                >
+                  {L('Edit') || 'Edit'}
+                </Button>
+                <Popconfirm
+                  title="Delete this tenant?"
+                  onConfirm={async () => {
+                    await deleteTenant(record.id);
+                    message.success('Tenant deleted');
+                  }}
+                  okText="Delete"
+                  okButtonProps={{ danger: true }}
+                >
+                  <Button size="small" danger icon={<DeleteOutlined />} className="min-h-[34px]">
+                    {L('Delete') || 'Delete'}
+                  </Button>
+                </Popconfirm>
+              </div>
+            }
+          />
+        )}
       />
 
       <TenantFormModal

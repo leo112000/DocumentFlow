@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, Input, Popconfirm, Select, Space, Table, Tag, Tooltip, message } from 'antd';
+import { Button, Card, Input, Popconfirm, Select, Space, Tag, Tooltip, message } from 'antd';
 import {
   DeleteOutlined,
   EditOutlined,
@@ -9,6 +9,8 @@ import {
   PlusOutlined,
   SearchOutlined,
 } from '@ant-design/icons';
+import { ResponsiveTableCardList, MobileTouchCard } from '@/components/Common/ResponsiveTableCardList';
+import StatusPill from '@/components/Common/StatusPill';
 import TemplateFormModal from '@/components/Templates/TemplateFormModal';
 import TemplateVersionHistoryModal from '@/components/Templates/TemplateVersionHistoryModal';
 import { PermissionNames } from '@/lib/appconst';
@@ -226,7 +228,7 @@ export const DocumentTemplatesPage: React.FC = () => {
               setFormOpen(true);
             }}
           >
-            {L('CreateTemplate')}
+            {L('Create')}
           </Button>
         )
       }
@@ -259,7 +261,7 @@ export const DocumentTemplatesPage: React.FC = () => {
         />
       </div>
 
-      <Table
+      <ResponsiveTableCardList<DocumentTemplateDto>
         rowKey="id"
         loading={loading}
         dataSource={items}
@@ -269,6 +271,68 @@ export const DocumentTemplatesPage: React.FC = () => {
           pageSize: 10,
           total: totalCount,
           onChange: (p) => setPage(p),
+        }}
+        renderMobileCard={(row) => {
+          const targetVersionId = row.draftVersionId || row.currentPublishedVersionId;
+          return (
+            <MobileTouchCard
+              code={row.code}
+              statusNode={
+                <StatusPill tone={row.isActive ? 'approved' : 'rejected'}>
+                  {row.isActive ? L('Active') : L('Inactive')}
+                </StatusPill>
+              }
+              title={row.name}
+              subTitle={
+                row.currentVersionNo
+                  ? `v${row.currentVersionNo} (${row.description || 'Biểu mẫu'})`
+                  : row.description || 'Biểu mẫu'
+              }
+              metric={
+                row.draftVersionNo ? (
+                  <span className="text-amber-600 font-bold">Draft v{row.draftVersionNo}</span>
+                ) : (
+                  row.currentVersionNo ? `v${row.currentVersionNo}` : undefined
+                )
+              }
+              actionNode={
+                <div className="flex flex-wrap gap-2">
+                  {targetVersionId && (
+                    <Button
+                      size="small"
+                      type="primary"
+                      icon={<FormOutlined />}
+                      onClick={() => navigate(`/templates/${row.id}/designer/${targetVersionId}`)}
+                      className="min-h-[34px]"
+                    >
+                      {L('Design')}
+                    </Button>
+                  )}
+                  <Button
+                    size="small"
+                    icon={<HistoryOutlined />}
+                    onClick={() => handleOpenHistory(row.id)}
+                    className="min-h-[34px]"
+                  >
+                    {L('VersionHistory')}
+                  </Button>
+                  {canManage && (
+                    <Button
+                      size="small"
+                      icon={<EditOutlined />}
+                      onClick={() => {
+                        setEditingTemplate(row);
+                        setFormOpen(true);
+                      }}
+                      className="min-h-[34px]"
+                    >
+                      {L('Edit')}
+                    </Button>
+                  )}
+                </div>
+              }
+            />
+          );
         }}
       />
 

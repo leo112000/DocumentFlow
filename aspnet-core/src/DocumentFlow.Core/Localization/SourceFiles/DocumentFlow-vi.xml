@@ -124,7 +124,7 @@
     <text name="EmailAddress" value="Email" />
     <text name="Tenants" value="Tenants" />
     <text name="SavedSuccessfully" value="Lưu thành công" />
-    <text name="CreateNewTenant" value="Tạo tenant mới" />
+    <text name="CreateNewTenant" value="Tạo mới" />
     <text name="AdminEmailAddress" value="Email quản trị" />
     <text name="AdminPassword" value="Mật khẩu quản trị" />
     <text name="Save" value="Lưu" />
@@ -137,7 +137,7 @@
     <text name="Users" value="Người dùng" />
     <text name="IsActive" value="Hoạt động" />
     <text name="FullName" value="Họ và tên" />
-    <text name="CreateNewUser" value="Tạo người dùng mới" />
+    <text name="CreateNewUser" value="Tạo mới" />
     <text name="Yes" value="Có" />
     <text name="No" value="Không" />
     <text name="Optional" value="Tùy chọn" />
@@ -151,7 +151,7 @@
     <text name="DisplayName" value="Tên hiển thị" />
     <text name="Edit" value="Sửa" />
     <text name="Delete" value="Xóa" />
-    <text name="CreateNewRole" value="Tạo vai trò mới" />
+    <text name="CreateNewRole" value="Tạo mới" />
     <text name="RoleName" value="Mã vai trò" />
     <text name="Actions" value="Thao tác" />
     <text name="EditRole" value="Sửa vai trò" />
@@ -178,7 +178,7 @@
 
     <!-- Template & Version Status / Actions -->
     <text name="TemplateManagementTitle" value="Quản lý Biểu mẫu &amp; Quy trình" />
-    <text name="CreateTemplate" value="Tạo loại hồ sơ" />
+    <text name="CreateTemplate" value="Tạo mới" />
     <text name="EditTemplate" value="Chỉnh sửa loại hồ sơ" />
     <text name="TemplateCode" value="Mã" />
     <text name="TemplateName" value="Tên loại hồ sơ" />
@@ -288,7 +288,7 @@
 
     <!-- Delegations -->
     <text name="DelegationTitle" value="Quản lý Ủy quyền xử lý" />
-    <text name="CreateDelegation" value="Tạo ủy quyền" />
+    <text name="CreateDelegation" value="Tạo mới" />
     <text name="FromUser" value="Người ủy quyền" />
     <text name="ToUser" value="Người nhận ủy quyền" />
     <text name="StartDate" value="Hiệu lực từ" />
@@ -318,12 +318,12 @@
 
     <!-- Documents & Tasks (2.4) -->
     <text name="Documents" value="Quản lý hồ sơ" />
-    <text name="CreateDocuments" value="Tạo hồ sơ" />
+    <text name="CreateDocuments" value="Tạo mới" />
     <text name="ViewDepartmentDocuments" value="Xem hồ sơ phòng ban" />
     <text name="ViewAllDocuments" value="Xem tất cả hồ sơ" />
     <text name="DocumentListTitle" value="Danh sách Hồ sơ" />
     <text name="PendingTasksTitle" value="Việc cần xử lý" />
-    <text name="CreateDocument" value="Tạo hồ sơ mới" />
+    <text name="CreateDocument" value="Tạo mới" />
     <text name="EditDocument" value="Chỉnh sửa hồ sơ" />
     <text name="DocumentNo" value="Số hồ sơ" />
     <text name="DocumentTitle" value="Tiêu đề hồ sơ" />

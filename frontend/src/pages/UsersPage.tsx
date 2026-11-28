@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Input, Popconfirm, Space, Switch, Table, Tag, Tooltip, Typography, message } from 'antd';
+import { Button, Card, Input, Popconfirm, Space, Switch, Tag, Tooltip, Typography, message } from 'antd';
 import { DeleteOutlined, EditOutlined, KeyOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
+import { ResponsiveTableCardList, MobileTouchCard } from '@/components/Common/ResponsiveTableCardList';
+import StatusPill from '@/components/Common/StatusPill';
 import ResetPasswordModal from '@/components/Users/ResetPasswordModal';
 import UserFormModal from '@/components/Users/UserFormModal';
 import { PermissionNames } from '@/lib/appconst';
@@ -140,12 +142,12 @@ export const UsersPage: React.FC = () => {
               setModalOpen(true);
             }}
           >
-            {L('CreateNewUser') || 'New User'}
+            {L('Create')}
           </Button>
         </div>
       </div>
 
-      <Table
+      <ResponsiveTableCardList<UserDto>
         rowKey="id"
         columns={columns}
         dataSource={users.items}
@@ -160,6 +162,54 @@ export const UsersPage: React.FC = () => {
             setPageSize(ps);
           },
         }}
+        renderMobileCard={(record) => (
+          <MobileTouchCard
+            code={record.userName}
+            statusNode={
+              <StatusPill tone={record.isActive ? 'approved' : 'rejected'}>
+                {record.isActive ? (L('Yes') || 'Active') : (L('No') || 'Inactive')}
+              </StatusPill>
+            }
+            title={`${record.name || ''} ${record.surname || ''}`.trim() || record.userName}
+            subTitle={record.emailAddress}
+            actionNode={
+              <div className="flex items-center gap-2">
+                <Button
+                  size="small"
+                  icon={<EditOutlined />}
+                  onClick={() => {
+                    setEditingId(record.id);
+                    setModalOpen(true);
+                  }}
+                  className="min-h-[34px]"
+                >
+                  {L('Edit') || 'Edit'}
+                </Button>
+                <Button
+                  size="small"
+                  icon={<KeyOutlined />}
+                  onClick={() => setResetTarget(record)}
+                  className="min-h-[34px]"
+                >
+                  {L('ResetPassword') || 'Reset'}
+                </Button>
+                <Popconfirm
+                  title="Delete this user?"
+                  onConfirm={async () => {
+                    await deleteUser(record.id);
+                    message.success('User deleted');
+                  }}
+                  okText="Delete"
+                  okButtonProps={{ danger: true }}
+                >
+                  <Button size="small" danger icon={<DeleteOutlined />} className="min-h-[34px]">
+                    {L('Delete') || 'Delete'}
+                  </Button>
+                </Popconfirm>
+              </div>
+            }
+          />
+        )}
       />
 
       <UserFormModal

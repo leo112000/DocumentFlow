@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Form, Input, Modal, Select } from 'antd';
+import { Form, Input, Modal, Radio, Select } from 'antd';
 import { L } from '@/lib/abpUtility';
 import {
   ApprovalMode,
@@ -105,7 +105,7 @@ export const WorkflowNodeModal: React.FC<WorkflowNodeModalProps> = ({
         {nodeType === WorkflowNodeType.Approval && (
           <>
             <Form.Item name="approvalMode" label={L('ApprovalMode')}>
-              <Select options={getApprovalModeOptions()} />
+              <Radio.Group options={getApprovalModeOptions()} className="flex flex-wrap gap-4" />
             </Form.Item>
 
             <Form.Item
@@ -124,6 +124,8 @@ export const WorkflowNodeModal: React.FC<WorkflowNodeModalProps> = ({
               >
                 <Select
                   mode="multiple"
+                  showSearch
+                  optionFilterProp="label"
                   options={users.map((u) => ({
                     label: `${u.fullName || u.userName} (${u.userName})`,
                     value: u.id,
@@ -139,6 +141,8 @@ export const WorkflowNodeModal: React.FC<WorkflowNodeModalProps> = ({
                 rules={[{ required: true }]}
               >
                 <Select
+                  showSearch
+                  optionFilterProp="label"
                   options={roles.map((r) => ({
                     label: `${r.displayName} (${r.name})`,
                     value: r.name,
@@ -154,6 +158,8 @@ export const WorkflowNodeModal: React.FC<WorkflowNodeModalProps> = ({
                 rules={[{ required: true }]}
               >
                 <Select
+                  showSearch
+                  optionFilterProp="label"
                   options={organizationUnits.map((ou) => ({
                     label: ou.displayName,
                     value: ou.id,

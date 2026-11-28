@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Input, Popconfirm, Space, Table, Typography, message } from 'antd';
+import { Button, Card, Input, Popconfirm, Space, Typography, message } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
+import { ResponsiveTableCardList, MobileTouchCard } from '@/components/Common/ResponsiveTableCardList';
+import StatusPill from '@/components/Common/StatusPill';
 import RoleFormModal from '@/components/Roles/RoleFormModal';
 import { L } from '@/lib/abpUtility';
 import type { RoleDto } from '@/services/abpServices';
@@ -105,12 +107,12 @@ export const RolesPage: React.FC = () => {
               setModalOpen(true);
             }}
           >
-            {L('CreateNewRole') || 'New Role'}
+            {L('Create')}
           </Button>
         </div>
       </div>
 
-      <Table
+      <ResponsiveTableCardList<RoleDto>
         rowKey="id"
         columns={columns}
         dataSource={roles.items}
@@ -125,6 +127,42 @@ export const RolesPage: React.FC = () => {
             setPageSize(ps);
           },
         }}
+        renderMobileCard={(record) => (
+          <MobileTouchCard
+            code={record.name}
+            statusNode={<StatusPill tone="inProgress">Role</StatusPill>}
+            title={record.displayName || record.name}
+            subTitle={record.description || 'Vai trò hệ thống'}
+            actionNode={
+              <div className="flex items-center gap-2">
+                <Button
+                  size="small"
+                  icon={<EditOutlined />}
+                  onClick={() => {
+                    setEditingId(record.id);
+                    setModalOpen(true);
+                  }}
+                  className="min-h-[34px]"
+                >
+                  {L('Edit') || 'Edit'}
+                </Button>
+                <Popconfirm
+                  title="Delete this role?"
+                  onConfirm={async () => {
+                    await deleteRole(record.id);
+                    message.success('Role deleted');
+                  }}
+                  okText="Delete"
+                  okButtonProps={{ danger: true }}
+                >
+                  <Button size="small" danger icon={<DeleteOutlined />} className="min-h-[34px]">
+                    {L('Delete') || 'Delete'}
+                  </Button>
+                </Popconfirm>
+              </div>
+            }
+          />
+        )}
       />
 
       <RoleFormModal

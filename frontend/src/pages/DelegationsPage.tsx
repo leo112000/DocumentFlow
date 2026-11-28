@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Input, Popconfirm, Table, Tag, message } from 'antd';
+import { Button, Card, Input, Popconfirm, Tag, message } from 'antd';
 import { PlusOutlined, SearchOutlined, StopOutlined } from '@ant-design/icons';
+import { ResponsiveTableCardList, MobileTouchCard } from '@/components/Common/ResponsiveTableCardList';
+import StatusPill from '@/components/Common/StatusPill';
 import DelegationFormModal from '@/components/Delegations/DelegationFormModal';
 import { PermissionNames } from '@/lib/appconst';
 import { isGranted, L } from '@/lib/abpUtility';
@@ -124,7 +126,7 @@ export const DelegationsPage: React.FC = () => {
       extra={
         canManage && (
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalOpen(true)}>
-            {L('CreateDelegation')}
+            {L('Create')}
           </Button>
         )
       }
@@ -143,7 +145,7 @@ export const DelegationsPage: React.FC = () => {
         />
       </div>
 
-      <Table
+      <ResponsiveTableCardList<DelegationDto>
         rowKey="id"
         loading={loading}
         dataSource={items}
@@ -154,6 +156,33 @@ export const DelegationsPage: React.FC = () => {
           total: totalCount,
           onChange: (p) => setPage(p),
         }}
+        renderMobileCard={(row) => (
+          <MobileTouchCard
+            code={row.isActive ? 'ACTIVE' : 'EXPIRED'}
+            statusNode={
+              <StatusPill tone={row.isActive ? 'approved' : 'draft'}>
+                {row.isActive ? L('Effective') : L('Disabled')}
+              </StatusPill>
+            }
+            title={`${row.fromUserName} ➔ ${row.toUserName}`}
+            subTitle={row.reason || `${new Date(row.startDate).toLocaleDateString()} - ${new Date(row.endDate).toLocaleDateString()}`}
+            metricSub={new Date(row.endDate).toLocaleDateString('vi-VN')}
+            actionNode={
+              canManage && row.isActive ? (
+                <Popconfirm
+                  title={L('DeactivateConfirm')}
+                  onConfirm={() => handleDeactivate(row.id)}
+                  okText={L('Confirm')}
+                  cancelText={L('Cancel')}
+                >
+                  <Button size="small" danger icon={<StopOutlined />} className="min-h-[34px]">
+                    {L('Deactivate')}
+                  </Button>
+                </Popconfirm>
+              ) : undefined
+            }
+          />
+        )}
       />
 
       <DelegationFormModal

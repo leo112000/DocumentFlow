@@ -1,6 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Input, Popconfirm, Select, Space, Table, Tooltip, message } from 'antd';
-import { EditOutlined, EyeOutlined, PlusOutlined, SearchOutlined, SendOutlined } from '@ant-design/icons';
+import { Button, Card, Drawer, Input, Popconfirm, Select, Space, Tooltip, message } from 'antd';
+import {
+  EditOutlined,
+  EyeOutlined,
+  FilterOutlined,
+  PlusOutlined,
+  SearchOutlined,
+  SendOutlined,
+} from '@ant-design/icons';
+import { ResponsiveTableCardList, MobileTouchCard } from '@/components/Common/ResponsiveTableCardList';
 import StatusPill, { documentStatusToTone } from '@/components/Common/StatusPill';
 import DocumentDetailModal from '@/components/Documents/DocumentDetailModal';
 import DocumentFormModal from '@/components/Documents/DocumentFormModal';
@@ -20,6 +28,7 @@ export const DocumentsPage: React.FC = () => {
   const [keyword, setKeyword] = useState('');
   const [statusFilter, setStatusFilter] = useState<DocumentStatus | undefined>(undefined);
   const [page, setPage] = useState(1);
+  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingDoc, setEditingDoc] = useState<DocumentDetailDto | null>(null);
@@ -206,15 +215,16 @@ export const DocumentsPage: React.FC = () => {
               setFormOpen(true);
             }}
           >
-            {L('CreateDocument')}
+            {L('Create')}
           </Button>
         )
       }
     >
-      <div className="mb-4 flex flex-wrap gap-3">
+      {/* Desktop Filter Bar */}
+      <div className="mb-4 hidden flex-wrap gap-3 sm:flex">
         <Input
           placeholder={L('SearchWithThreeDot')}
-          prefix={<SearchOutlined className="text-slate-400" />}
+          prefix={<SearchOutlined className="text-[#919EAB]" />}
           value={keyword}
           onChange={(e) => {
             setKeyword(e.target.value);
@@ -236,7 +246,29 @@ export const DocumentsPage: React.FC = () => {
         />
       </div>
 
-      <Table
+      {/* Mobile Compact Search + Filter Drawer Trigger */}
+      <div className="mb-3 flex items-center gap-2 sm:hidden">
+        <Input
+          placeholder={L('SearchWithThreeDot')}
+          prefix={<SearchOutlined className="text-[#919EAB]" />}
+          value={keyword}
+          onChange={(e) => {
+            setKeyword(e.target.value);
+            setPage(1);
+          }}
+          className="min-h-[44px] flex-1"
+          allowClear
+        />
+        <Button
+          icon={<FilterOutlined />}
+          onClick={() => setFilterDrawerOpen(true)}
+          className="min-h-[44px] shrink-0"
+        >
+          {statusFilter !== undefined ? '1' : ''}
+        </Button>
+      </div>
+
+      <ResponsiveTableCardList<DocumentDto>
         rowKey="id"
         loading={loading}
         dataSource={items}
@@ -247,7 +279,67 @@ export const DocumentsPage: React.FC = () => {
           total: totalCount,
           onChange: (p) => setPage(p),
         }}
+        renderMobileCard={(row) => {
+          const meta = DocumentStatusKey[row.status];
+          const isEditable =
+            canCreate && (row.status === DocumentStatus.Draft || row.status === DocumentStatus.Returned);
+          return (
+            <MobileTouchCard
+              code={row.documentNo || 'DRAFT'}
+              statusNode={<StatusPill tone={documentStatusToTone(row.status)}>{L(meta.key)}</StatusPill>}
+              title={row.title}
+              subTitle={[row.templateName, row.currentStepName].filter(Boolean).join(' • ')}
+              metricSub={new Date(row.creationTime).toLocaleDateString('vi-VN')}
+              onClick={() => handleOpenDetail(row.id)}
+              actionNode={
+                isEditable ? (
+                  <>
+                    <Button
+                      size="small"
+                      icon={<EditOutlined />}
+                      onClick={() => handleOpenEdit(row.id)}
+                      className="min-h-[34px]"
+                    >
+                      {L('Edit')}
+                    </Button>
+                    <Popconfirm
+                      title={L('SubmitDocument')}
+                      onConfirm={() => handleDirectSubmit(row)}
+                      okText={L('Confirm')}
+                      cancelText={L('Cancel')}
+                    >
+                      <Button size="small" type="primary" icon={<SendOutlined />} className="min-h-[34px]">
+                        {L('SubmitDocument')}
+                      </Button>
+                    </Popconfirm>
+                  </>
+                ) : undefined
+              }
+            />
+          );
+        }}
       />
+
+      <Drawer
+        placement="bottom"
+        height="auto"
+        open={filterDrawerOpen}
+        onClose={() => setFilterDrawerOpen(false)}
+        title={L('Status')}
+      >
+        <Select
+          placeholder={L('Status')}
+          allowClear
+          value={statusFilter}
+          onChange={(val) => {
+            setStatusFilter(val);
+            setPage(1);
+            setFilterDrawerOpen(false);
+          }}
+          className="w-full"
+          options={getDocumentStatusOptions()}
+        />
+      </Drawer>
 
       <DocumentFormModal
         open={formOpen}

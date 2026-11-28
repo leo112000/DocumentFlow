@@ -93,6 +93,7 @@ export const TemplateVersionHistoryModal: React.FC<TemplateVersionHistoryModalPr
       <Table
         rowKey="id"
         size="small"
+        scroll={{ x: 'max-content' }}
         pagination={false}
         dataSource={template?.versions || []}
         columns={columns}

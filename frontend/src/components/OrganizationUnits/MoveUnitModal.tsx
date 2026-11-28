@@ -66,6 +66,8 @@ export const MoveUnitModal: React.FC<MoveUnitModalProps> = ({ unit, onClose }) =
         </Typography.Text>
         <TreeSelect
           className="w-full"
+          showSearch
+          treeNodeFilterProp="title"
           treeDefaultExpandAll
           value={newParentId}
           onChange={(val) => setNewParentId(Number(val))}

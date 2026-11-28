@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Input, Modal, Space, Table, Tooltip, message } from 'antd';
+import { Button, Card, Input, Modal, Space, Tooltip, message } from 'antd';
 import {
   CheckOutlined,
   CloseOutlined,
   EyeOutlined,
   RollbackOutlined,
 } from '@ant-design/icons';
+import { ResponsiveTableCardList, MobileTouchCard } from '@/components/Common/ResponsiveTableCardList';
 import StatusPill from '@/components/Common/StatusPill';
 import DocumentDetailModal from '@/components/Documents/DocumentDetailModal';
 import { L, Lf } from '@/lib/abpUtility';
@@ -186,7 +187,7 @@ export const PendingTasksPage: React.FC = () => {
 
   return (
     <Card title={L('PendingTasksTitle')}>
-      <Table
+      <ResponsiveTableCardList<PendingTaskDto>
         rowKey="taskId"
         loading={loading}
         dataSource={items}
@@ -197,6 +198,50 @@ export const PendingTasksPage: React.FC = () => {
           total: totalCount,
           onChange: (p) => setPage(p),
         }}
+        renderMobileCard={(row) => (
+          <MobileTouchCard
+            code={row.documentNo || '—'}
+            statusNode={<StatusPill tone="inProgress">{row.stepName}</StatusPill>}
+            title={row.documentTitle}
+            subTitle={[row.templateName, row.creatorOuName].filter(Boolean).join(' • ')}
+            metric={new Date(row.assignedTime).toLocaleTimeString('vi-VN', {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+            metricSub={new Date(row.assignedTime).toLocaleDateString('vi-VN')}
+            onClick={() => handleOpenDetail(row.documentId)}
+            actionNode={
+              <>
+                <Button
+                  size="small"
+                  type="primary"
+                  icon={<CheckOutlined />}
+                  onClick={() => openActionModal(row, 'approve')}
+                  className="min-h-[34px]"
+                >
+                  {L('Approve')}
+                </Button>
+                <Button
+                  size="small"
+                  icon={<RollbackOutlined />}
+                  onClick={() => openActionModal(row, 'return')}
+                  className="min-h-[34px]"
+                >
+                  {L('Return')}
+                </Button>
+                <Button
+                  size="small"
+                  danger
+                  icon={<CloseOutlined />}
+                  onClick={() => openActionModal(row, 'reject')}
+                  className="min-h-[34px]"
+                >
+                  {L('Reject')}
+                </Button>
+              </>
+            }
+          />
+        )}
       />
 
       <DocumentDetailModal

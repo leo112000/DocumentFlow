@@ -146,68 +146,90 @@ export const FormDesignerPage: React.FC = () => {
   };
 
   return (
-    <div className="df-studio-canvas min-h-[calc(100vh-112px)] space-y-4 rounded-[10px] border border-[#E5E5E0] p-4">
-      <Card loading={loading}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Space>
-            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/templates')}>
-              {L('Back')}
-            </Button>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-lg font-semibold">{template?.name}</span>
-                <Tag color="blue">v{version?.versionNo}</Tag>
+    <div className="df-studio-canvas min-h-[calc(100vh-100px)] space-y-2 sm:space-y-3 rounded-lg border border-slate-200 p-1.5 sm:p-3">
+      <Card size="small" loading={loading} className="border-slate-200 bg-white shadow-xs">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2 min-w-0">
+            <Button
+              size="small"
+              icon={<ArrowLeftOutlined />}
+              onClick={() => navigate('/templates')}
+              className="shrink-0"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="truncate text-base sm:text-lg font-bold text-slate-900">{template?.name}</span>
+                <Tag color="blue" className="!mr-0 font-semibold">v{version?.versionNo}</Tag>
                 {isDraft ? (
-                  <Tag color="orange">{L('DraftVersion')}</Tag>
+                  <Tag color="orange" className="!mr-0">{L('DraftVersion')}</Tag>
                 ) : (
-                  <Tag color="green">{L('PublishedVersion')}</Tag>
+                  <Tag color="green" className="!mr-0">{L('PublishedVersion')}</Tag>
                 )}
               </div>
-              <Text type="secondary" className="text-xs">
-                {L('TemplateCode')}: {template?.code}
-              </Text>
+              <div className="text-xs text-slate-500 truncate">
+                {L('TemplateCode')}: <span className="font-mono text-sky-700">{template?.code}</span>
+              </div>
             </div>
-          </Space>
+          </div>
 
           {isDraft && (
-            <Space wrap>
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <Input
+                size="small"
                 placeholder={L('ChangeNote')}
                 value={changeNote}
                 onChange={(e) => setChangeNote(e.target.value)}
-                className="w-60"
+                className="w-full sm:w-56"
                 maxLength={1000}
               />
-              <Button icon={<SaveOutlined />} loading={saving} onClick={handleSaveDraft}>
-                {L('SaveDraft')}
-              </Button>
-              <Popconfirm
-                title={L('PublishConfirmTitle')}
-                description={L('PublishConfirmDesc')}
-                onConfirm={handlePublish}
-                okText={L('Publish')}
-                cancelText={L('Cancel')}
-              >
-                <Button type="primary" icon={<CheckCircleOutlined />} loading={saving}>
-                  {L('Publish')}
+              <div className="flex items-center gap-1.5 w-full sm:w-auto">
+                <Button
+                  size="small"
+                  icon={<SaveOutlined />}
+                  loading={saving}
+                  onClick={handleSaveDraft}
+                  className="flex-1 sm:flex-initial"
+                >
+                  {L('SaveDraft')}
                 </Button>
-              </Popconfirm>
-            </Space>
+                <Popconfirm
+                  title={L('PublishConfirmTitle')}
+                  description={L('PublishConfirmDesc')}
+                  onConfirm={handlePublish}
+                  okText={L('Publish')}
+                  cancelText={L('Cancel')}
+                >
+                  <Button
+                    size="small"
+                    type="primary"
+                    icon={<CheckCircleOutlined />}
+                    loading={saving}
+                    className="flex-1 sm:flex-initial"
+                  >
+                    {L('Publish')}
+                  </Button>
+                </Popconfirm>
+              </div>
+            </div>
           )}
         </div>
       </Card>
 
       <Tabs
+        size="small"
+        tabBarStyle={{ marginBottom: 8 }}
         defaultActiveKey="form"
         items={[
           {
             key: 'form',
             label: `${L('TabFormDesign')} (${fields.length})`,
             children: (
-              <Row gutter={16}>
+              <Row gutter={[12, 12]}>
                 <Col xs={24} lg={11}>
                   <Card
+                    size="small"
                     title={L('FormFieldsConfig')}
+                    className="border-slate-200 bg-white shadow-xs"
                     extra={
                       isDraft && (
                         <Button
@@ -224,79 +246,90 @@ export const FormDesignerPage: React.FC = () => {
                       )
                     }
                   >
-                    <List
-                      dataSource={fields}
-                      locale={{ emptyText: L('NoFieldsYet') }}
-                      renderItem={(item, idx) => (
-                        <List.Item
-                          draggable={isDraft}
-                          onDragStart={() => setDraggedIndex(idx)}
-                          onDragOver={(e) => {
-                            if (!isDraft) return;
-                            e.preventDefault();
-                            if (dragOverIndex !== idx) setDragOverIndex(idx);
-                          }}
-                          onDrop={() => isDraft && handleDrop(idx)}
-                          onDragEnd={() => {
-                            setDraggedIndex(null);
-                            setDragOverIndex(null);
-                          }}
-                          className={`rounded px-2 transition-colors ${
-                            draggedIndex === idx ? 'opacity-40' : ''
-                          } ${
-                            dragOverIndex === idx && draggedIndex !== idx
-                              ? 'border-t-2 border-indigo-500 bg-indigo-50/50'
-                              : ''
-                          } ${isDraft ? 'cursor-grab active:cursor-grabbing' : ''}`}
-                          actions={
-                            isDraft
-                              ? [
-                                  <Button
-                                    key="edit"
-                                    size="small"
-                                    type="text"
-                                    icon={<EditOutlined />}
-                                    onClick={() => {
-                                      setEditingField(item);
-                                      setModalOpen(true);
-                                    }}
-                                  />,
-                                  <Button
-                                    key="del"
-                                    size="small"
-                                    type="text"
-                                    danger
-                                    icon={<DeleteOutlined />}
-                                    onClick={() => setFields((prev) => prev.filter((f) => f.key !== item.key))}
-                                  />,
-                                ]
-                              : undefined
-                          }
-                        >
-                          <List.Item.Meta
-                            avatar={
-                              isDraft ? (
-                                <HolderOutlined className="mt-2 text-base text-slate-400" />
-                              ) : undefined
-                            }
-                            title={
-                              <Space>
-                                <span>{item.label}</span>
-                                {item.required && <Tag color="red">{L('Required')}</Tag>}
-                                <Tag>{getFormFieldTypeLabel(item.type)}</Tag>
-                              </Space>
-                            }
-                            description={<Text type="secondary">Key: {item.key}</Text>}
-                          />
-                        </List.Item>
+                    <div className="space-y-1.5">
+                      {fields.length === 0 ? (
+                        <div className="py-6 text-center text-xs text-slate-400">{L('NoFieldsYet')}</div>
+                      ) : (
+                        fields.map((item, idx) => (
+                          <div
+                            key={item.key}
+                            draggable={isDraft}
+                            onDragStart={() => isDraft && setDraggedIndex(idx)}
+                            onDragOver={(e) => {
+                              if (!isDraft) return;
+                              e.preventDefault();
+                              if (dragOverIndex !== idx) setDragOverIndex(idx);
+                            }}
+                            onDrop={() => isDraft && handleDrop(idx)}
+                            onDragEnd={() => {
+                              setDraggedIndex(null);
+                              setDragOverIndex(null);
+                            }}
+                            className={`flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 transition-colors hover:border-sky-300 ${
+                              draggedIndex === idx ? 'opacity-40' : ''
+                            } ${
+                              dragOverIndex === idx && draggedIndex !== idx
+                                ? 'border-t-2 border-sky-500 bg-sky-50/50'
+                                : ''
+                            } ${isDraft ? 'cursor-grab active:cursor-grabbing' : ''}`}
+                          >
+                            {isDraft && (
+                              <HolderOutlined className="text-slate-400 hover:text-slate-600 shrink-0 text-sm" />
+                            )}
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-semibold text-xs sm:text-sm text-slate-900 leading-tight">
+                                  {item.label}
+                                </span>
+                                {item.required && (
+                                  <Tag color="red" className="!mr-0 !px-1 !py-0 text-[10px] leading-4">
+                                    {L('Required')}
+                                  </Tag>
+                                )}
+                                <Tag className="!mr-0 !px-1 !py-0 text-[10px] leading-4">
+                                  {getFormFieldTypeLabel(item.type)}
+                                </Tag>
+                              </div>
+                              <div className="mt-0.5 font-mono text-[11px] text-slate-400 truncate">
+                                Key: {item.key}
+                              </div>
+                            </div>
+
+                            {isDraft && (
+                              <div className="flex items-center gap-0.5 shrink-0">
+                                <Button
+                                  size="small"
+                                  type="text"
+                                  className="!h-7 !w-7 !p-0 text-slate-500 hover:!text-sky-600"
+                                  icon={<EditOutlined className="text-xs" />}
+                                  onClick={() => {
+                                    setEditingField(item);
+                                    setModalOpen(true);
+                                  }}
+                                />
+                                <Button
+                                  size="small"
+                                  type="text"
+                                  danger
+                                  className="!h-7 !w-7 !p-0 text-slate-400 hover:!text-rose-600"
+                                  icon={<DeleteOutlined className="text-xs" />}
+                                  onClick={() => setFields((prev) => prev.filter((f) => f.key !== item.key))}
+                                />
+                              </div>
+                            )}
+                          </div>
+                        ))
                       )}
-                    />
+                    </div>
                   </Card>
                 </Col>
 
                 <Col xs={24} lg={13}>
                   <Card
+                    size="small"
                     title={L('LivePreview')}
+                    className="border-slate-200 bg-white shadow-xs"
                     extra={
                       <Button size="small" onClick={() => previewForm.validateFields()}>
                         {L('ValidateForm')}
