@@ -113,7 +113,14 @@
     <text name="UserNameOrEmail" value="Tên đăng nhập hoặc Email" />
     <text name="Password" value="Mật khẩu" />
     <text name="ResetPassword" value="Đặt lại mật khẩu" />
-    <text name="UpdatePassword" value="Cập nhật mật khẩu" />
+    <text name="UpdatePassword" value="Đổi mật khẩu" />
+    <text name="ChangePassword" value="Đổi mật khẩu" />
+    <text name="CurrentPassword" value="Mật khẩu hiện tại" />
+    <text name="NewPassword" value="Mật khẩu mới" />
+    <text name="ConfirmNewPassword" value="Xác nhận mật khẩu mới" />
+    <text name="PasswordsDoNotMatch" value="Mật khẩu xác nhận không khớp" />
+    <text name="PasswordChangedSuccessfully" value="Đổi mật khẩu thành công" />
+    <text name="PasswordResetSuccessfully" value="Đặt lại mật khẩu thành công" />
     <text name="RememberMe" value="Ghi nhớ đăng nhập" />
     <text name="LogIn" value="Đăng nhập" />
     <text name="LoginFailed" value="Đăng nhập thất bại!" />

@@ -28,7 +28,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({ target, 
         userId: target.id,
         newPassword: values.newPassword,
       });
-      message.success(L('SavedSuccessfully') || 'Password reset successfully');
+      message.success(L('PasswordResetSuccessfully') || 'Đặt lại mật khẩu thành công');
       onClose();
     } finally {
       setSaving(false);
@@ -37,45 +37,47 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({ target, 
 
   return (
     <Modal
-      title={`${L('ResetPassword') || 'Reset Password'} — ${target?.userName || ''}`}
+      title={`${L('ResetPassword') || 'Đặt lại mật khẩu'} — ${target?.userName || ''}`}
       open={Boolean(target)}
       onCancel={onClose}
       confirmLoading={saving}
       destroyOnClose
       onOk={handleOk}
+      okText={L('Save') || 'Lưu'}
+      cancelText={L('Cancel') || 'Hủy'}
     >
       <Form form={form} layout="vertical" className="mt-2">
         <Form.Item
           name="adminPassword"
-          label={L('AdminPassword') || 'Your Admin Password'}
-          rules={[{ required: true, message: 'Required' }]}
+          label={L('AdminPassword') || 'Mật khẩu quản trị'}
+          rules={[{ required: true, message: L('ThisFieldIsRequired') || 'Vui lòng nhập mật khẩu quản trị' }]}
         >
-          <Input.Password />
+          <Input.Password placeholder="Nhập mật khẩu quản trị" />
         </Form.Item>
         <Form.Item
           name="newPassword"
-          label={L('NewPassword') || 'New Password'}
-          rules={[{ required: true, message: 'Required' }]}
+          label={L('NewPassword') || 'Mật khẩu mới'}
+          rules={[{ required: true, message: L('ThisFieldIsRequired') || 'Vui lòng nhập mật khẩu mới' }]}
         >
-          <Input.Password />
+          <Input.Password placeholder="Nhập mật khẩu mới cho tài khoản" />
         </Form.Item>
         <Form.Item
           name="confirmNewPassword"
-          label={L('ConfirmNewPassword') || 'Confirm New Password'}
+          label={L('ConfirmNewPassword') || 'Xác nhận mật khẩu mới'}
           dependencies={['newPassword']}
           rules={[
-            { required: true, message: 'Required' },
+            { required: true, message: L('ThisFieldIsRequired') || 'Vui lòng xác nhận mật khẩu mới' },
             ({ getFieldValue }) => ({
               validator(_, value) {
                 if (!value || getFieldValue('newPassword') === value) {
                   return Promise.resolve();
                 }
-                return Promise.reject(new Error(L('PasswordsDoNotMatch') || 'Passwords do not match'));
+                return Promise.reject(new Error(L('PasswordsDoNotMatch') || 'Mật khẩu xác nhận không khớp'));
               },
             }),
           ]}
         >
-          <Input.Password />
+          <Input.Password placeholder="Nhập lại mật khẩu mới" />
         </Form.Item>
       </Form>
     </Modal>

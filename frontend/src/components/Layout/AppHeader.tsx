@@ -73,7 +73,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     {
       key: 'change-password',
       icon: <KeyOutlined />,
-      label: L('UpdatePassword') || 'Change Password',
+      label: L('ChangePassword') || L('UpdatePassword') || 'Đổi mật khẩu',
       onClick: onOpenChangePassword,
     },
     {
