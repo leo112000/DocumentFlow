@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, Input, Popconfirm, Select, Space, Tag, Tooltip, message } from 'antd';
+import { Button, Card, Input, Select, Space, Tag, Tooltip, message } from 'antd';
 import {
-  DeleteOutlined,
   EditOutlined,
   FormOutlined,
   HistoryOutlined,
@@ -111,12 +110,6 @@ export const DocumentTemplatesPage: React.FC = () => {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    await documentTemplateService.delete(id);
-    message.success(L('DeletedSuccessfully'));
-    fetchList();
-  };
-
   const columns = [
     {
       title: L('TemplateCode'),
@@ -186,30 +179,16 @@ export const DocumentTemplatesPage: React.FC = () => {
               />
             </Tooltip>
             {canManage && (
-              <>
-                <Tooltip title={L('Edit')}>
-                  <Button
-                    size="small"
-                    icon={<EditOutlined />}
-                    onClick={() => {
-                      setEditingTemplate(row);
-                      setFormOpen(true);
-                    }}
-                  />
-                </Tooltip>
-                <Popconfirm
-                  title={L('DeleteTemplateConfirmTitle')}
-                  description={L('DeleteTemplateConfirmDesc')}
-                  onConfirm={() => handleDelete(row.id)}
-                  okText={L('Delete')}
-                  cancelText={L('Cancel')}
-                  okButtonProps={{ danger: true }}
-                >
-                  <Tooltip title={L('Delete')}>
-                    <Button size="small" danger icon={<DeleteOutlined />} />
-                  </Tooltip>
-                </Popconfirm>
-              </>
+              <Tooltip title={L('Edit')}>
+                <Button
+                  size="small"
+                  icon={<EditOutlined />}
+                  onClick={() => {
+                    setEditingTemplate(row);
+                    setFormOpen(true);
+                  }}
+                />
+              </Tooltip>
             )}
           </Space>
         );
