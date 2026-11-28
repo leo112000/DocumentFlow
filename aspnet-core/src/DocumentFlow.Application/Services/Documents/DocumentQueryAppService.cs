@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
@@ -14,6 +15,7 @@ using Abp.Organizations;
 using Abp.Runtime.Session;
 using Abp.Timing;
 using Abp.UI;
+using ClosedXML.Excel;
 using DocumentFlow.Authorization;
 using DocumentFlow.Documents.Dto;
 using DocumentFlow.Workflows;
@@ -292,9 +294,28 @@ public class DocumentQueryAppService : DocumentFlowAppServiceBase, IDocumentQuer
 
         await PopulateCreatorNamesAsync(docs);
 
-        var sb = new System.Text.StringBuilder();
-        sb.AppendLine("Mã hồ sơ,Tiêu đề,Loại hồ sơ,Phòng ban,Người tạo,Trạng thái,Bước hiện tại,Ngày tạo,Ngày gửi");
+        using var workbook = new XLWorkbook();
+        var worksheet = workbook.Worksheets.Add("Danh sách hồ sơ");
 
+        // Tiêu đề các cột
+        var headers = new[]
+        {
+            "Mã hồ sơ", "Tiêu đề", "Loại hồ sơ", "Phòng ban", "Người tạo",
+            "Trạng thái", "Bước hiện tại", "Ngày tạo", "Ngày gửi"
+        };
+
+        for (int i = 0; i < headers.Length; i++)
+        {
+            var cell = worksheet.Cell(1, i + 1);
+            cell.Value = headers[i];
+            cell.Style.Font.Bold = true;
+            cell.Style.Fill.BackgroundColor = XLColor.FromHtml("#F1F5F9");
+            cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            cell.Style.Border.OutsideBorderColor = XLColor.FromHtml("#CBD5E1");
+            cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        }
+
+        int row = 2;
         foreach (var doc in docs)
         {
             var statusText = doc.Status switch
@@ -308,31 +329,36 @@ public class DocumentQueryAppService : DocumentFlowAppServiceBase, IDocumentQuer
                 _ => doc.Status.ToString()
             };
 
-            var line = string.Join(",",
-                EscapeCsv(doc.DocumentNo ?? "-"),
-                EscapeCsv(doc.Title ?? "-"),
-                EscapeCsv(doc.TemplateName ?? "-"),
-                EscapeCsv(doc.CreatorOuName ?? "-"),
-                EscapeCsv(doc.CreatorUserName ?? "-"),
-                EscapeCsv(statusText),
-                EscapeCsv(doc.CurrentStepName ?? "-"),
-                EscapeCsv(doc.CreationTime.ToString("yyyy-MM-dd HH:mm")),
-                EscapeCsv(doc.SubmittedTime?.ToString("yyyy-MM-dd HH:mm") ?? "-")
-            );
-            sb.AppendLine(line);
+            worksheet.Cell(row, 1).Value = doc.DocumentNo ?? "-";
+            worksheet.Cell(row, 2).Value = doc.Title ?? "-";
+            worksheet.Cell(row, 3).Value = doc.TemplateName ?? "-";
+            worksheet.Cell(row, 4).Value = doc.CreatorOuName ?? "-";
+            worksheet.Cell(row, 5).Value = doc.CreatorUserName ?? "-";
+            worksheet.Cell(row, 6).Value = statusText;
+            worksheet.Cell(row, 7).Value = doc.CurrentStepName ?? "-";
+            worksheet.Cell(row, 8).Value = doc.CreationTime.ToString("yyyy-MM-dd HH:mm");
+            worksheet.Cell(row, 9).Value = doc.SubmittedTime?.ToString("yyyy-MM-dd HH:mm") ?? "-";
+
+            for (int col = 1; col <= headers.Length; col++)
+            {
+                worksheet.Cell(row, col).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                worksheet.Cell(row, col).Style.Border.OutsideBorderColor = XLColor.FromHtml("#E2E8F0");
+            }
+
+            row++;
         }
 
-        var preamble = System.Text.Encoding.UTF8.GetPreamble();
-        var contentBytes = System.Text.Encoding.UTF8.GetBytes(sb.ToString());
-        var fullBytes = new byte[preamble.Length + contentBytes.Length];
-        Buffer.BlockCopy(preamble, 0, fullBytes, 0, preamble.Length);
-        Buffer.BlockCopy(contentBytes, 0, fullBytes, preamble.Length, contentBytes.Length);
+        worksheet.Columns().AdjustToContents();
+
+        using var memoryStream = new MemoryStream();
+        workbook.SaveAs(memoryStream);
+        var bytes = memoryStream.ToArray();
 
         return new ExportResultDto
         {
-            FileName = $"DanhSachHoSo_{Clock.Now:yyyyMMdd_HHmmss}.csv",
-            ContentType = "text/csv; charset=utf-8",
-            Base64Content = Convert.ToBase64String(fullBytes)
+            FileName = $"DanhSachHoSo_{Clock.Now:yyyyMMdd_HHmmss}.xlsx",
+            ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            Base64Content = Convert.ToBase64String(bytes)
         };
     }
 

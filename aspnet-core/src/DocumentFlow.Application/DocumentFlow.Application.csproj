@@ -14,4 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="..\DocumentFlow.Core\DocumentFlow.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+  </ItemGroup>
 </Project>

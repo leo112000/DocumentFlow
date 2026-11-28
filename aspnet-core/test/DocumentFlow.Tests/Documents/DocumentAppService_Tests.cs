@@ -669,7 +669,7 @@ public class DocumentAppService_Tests : DocumentFlowTestBase
     }
 
     [Fact]
-    public async Task Should_Export_Documents_To_Excel_Csv()
+    public async Task Should_Export_Documents_To_Excel_Xlsx()
     {
         var (staffId, _, _, ouId, templateId) = await SetupScenarioAsync();
 
@@ -685,13 +685,16 @@ public class DocumentAppService_Tests : DocumentFlowTestBase
         var exportResult = await _documentAppService.ExportToExcelAsync(new GetDocumentsInput());
 
         exportResult.ShouldNotBeNull();
-        exportResult.FileName.ShouldEndWith(".csv");
-        exportResult.ContentType.ShouldBe("text/csv; charset=utf-8");
+        exportResult.FileName.ShouldEndWith(".xlsx");
+        exportResult.ContentType.ShouldBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         exportResult.Base64Content.ShouldNotBeNullOrWhiteSpace();
 
         var bytes = Convert.FromBase64String(exportResult.Base64Content);
-        var csvContent = System.Text.Encoding.UTF8.GetString(bytes);
-        csvContent.ShouldContain("Mã hồ sơ");
-        csvContent.ShouldContain("Đơn xin nghỉ phép");
+        using var ms = new System.IO.MemoryStream(bytes);
+        using var workbook = new ClosedXML.Excel.XLWorkbook(ms);
+        var worksheet = workbook.Worksheet("Danh sách hồ sơ");
+        worksheet.ShouldNotBeNull();
+        worksheet.Cell(1, 1).GetString().ShouldBe("Mã hồ sơ");
+        worksheet.Cell(2, 2).GetString().ShouldBe("Đơn xin nghỉ phép");
     }
 }
