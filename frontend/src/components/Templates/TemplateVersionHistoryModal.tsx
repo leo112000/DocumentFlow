@@ -1,7 +1,7 @@
 import React from 'react';
-import { Button, Modal, Space, Table, Tag } from 'antd';
-import { EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
-import { L } from '@/lib/abpUtility';
+import { Button, Modal, Space, Table, Tag, Tooltip } from 'antd';
+import { CopyOutlined, EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
+import { L, Lf } from '@/lib/abpUtility';
 import { TemplateVersionStatus, TemplateVersionStatusKey } from '@/lib/enum';
 import type { DocumentTemplateDetailDto, TemplateVersionDto } from '@/services/documentTemplateService';
 
@@ -11,7 +11,7 @@ interface TemplateVersionHistoryModalProps {
   creatingDraft: boolean;
   onCancel: () => void;
   onOpenDesigner: (versionId: string) => void;
-  onCreateNewDraft: (templateId: string) => void;
+  onCreateNewDraft: (templateId: string, sourceVersionId?: string) => void;
 }
 
 export const TemplateVersionHistoryModal: React.FC<TemplateVersionHistoryModalProps> = ({
@@ -56,14 +56,29 @@ export const TemplateVersionHistoryModal: React.FC<TemplateVersionHistoryModalPr
       title: L('Actions'),
       key: 'actions',
       render: (_: unknown, record: TemplateVersionDto) => (
-        <Button
-          size="small"
-          type={record.status === TemplateVersionStatus.Draft ? 'primary' : 'default'}
-          icon={record.status === TemplateVersionStatus.Draft ? <EditOutlined /> : <EyeOutlined />}
-          onClick={() => onOpenDesigner(record.id)}
-        >
-          {record.status === TemplateVersionStatus.Draft ? L('Design') : L('View')}
-        </Button>
+        <Space size="small">
+          <Button
+            size="small"
+            type={record.status === TemplateVersionStatus.Draft ? 'primary' : 'default'}
+            icon={record.status === TemplateVersionStatus.Draft ? <EditOutlined /> : <EyeOutlined />}
+            onClick={() => onOpenDesigner(record.id)}
+          >
+            {record.status === TemplateVersionStatus.Draft ? L('Design') : L('View')}
+          </Button>
+
+          {!hasDraft && record.status !== TemplateVersionStatus.Draft && (
+            <Tooltip title={Lf('CloneFromVersionTooltip', record.versionNo)}>
+              <Button
+                size="small"
+                icon={<CopyOutlined />}
+                loading={creatingDraft}
+                onClick={() => onCreateNewDraft(template!.id, record.id)}
+              >
+                {L('Clone')}
+              </Button>
+            </Tooltip>
+          )}
+        </Space>
       ),
     },
   ];
@@ -83,7 +98,7 @@ export const TemplateVersionHistoryModal: React.FC<TemplateVersionHistoryModalPr
               loading={creatingDraft}
               onClick={() => onCreateNewDraft(template.id)}
             >
-              {L('CreateNewDraft')}
+              {L('CreateNewDraftLatest')}
             </Button>
           )}
           <Button onClick={onCancel}>{L('Close')}</Button>

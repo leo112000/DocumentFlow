@@ -91,3 +91,21 @@ public class PublishTemplateVersionInput
     [StringLength(TemplateVersion.MaxChangeNoteLength)]
     public string ChangeNote { get; set; }
 }
+
+public class CreateNewDraftInput
+{
+    [Required]
+    public Guid TemplateId { get; set; }
+
+    public Guid? SourceVersionId { get; set; }
+
+    public CreateNewDraftInput() { }
+
+    public CreateNewDraftInput(Guid templateId, Guid? sourceVersionId = null)
+    {
+        TemplateId = templateId;
+        SourceVersionId = sourceVersionId;
+    }
+
+    public static implicit operator CreateNewDraftInput(Guid templateId) => new(templateId);
+}

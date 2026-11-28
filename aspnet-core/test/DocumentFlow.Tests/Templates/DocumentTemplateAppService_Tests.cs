@@ -93,6 +93,19 @@ public class DocumentTemplateAppService_Tests : DocumentFlowTestBase
         detail.CurrentVersionNo.ShouldBe(2);
         detail.Versions.Count.ShouldBe(2);
         detail.Versions.Find(v => v.VersionNo == 1)?.Status.ShouldBe(TemplateVersionStatus.Archived);
+
+        // 8. Clone từ phiên bản v1 cụ thể (rollback / fork)
+        var v1 = detail.Versions.Find(v => v.VersionNo == 1);
+        v1.ShouldNotBeNull();
+        var v3 = await _templateAppService.CreateNewDraftAsync(new CreateNewDraftInput
+        {
+            TemplateId = created.Id,
+            SourceVersionId = v1.Id
+        });
+
+        v3.VersionNo.ShouldBe(3);
+        v3.Status.ShouldBe(TemplateVersionStatus.Draft);
+        v3.ChangeNote.ShouldContain("v1");
     }
 
     [Fact]

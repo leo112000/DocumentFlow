@@ -99,10 +99,10 @@ export const DocumentTemplatesPage: React.FC = () => {
     setHistoryOpen(true);
   };
 
-  const handleCreateNewDraft = async (templateId: string) => {
+  const handleCreateNewDraft = async (templateId: string, sourceVersionId?: string) => {
     setCreatingDraft(true);
     try {
-      const draft = await documentTemplateService.createNewDraft(templateId);
+      const draft = await documentTemplateService.createNewDraft({ templateId, sourceVersionId });
       message.success(Lf('DraftCreatedVersion', draft.versionNo));
       setHistoryOpen(false);
       navigate(`/templates/${templateId}/designer/${draft.id}`);

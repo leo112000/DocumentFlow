@@ -232,6 +232,10 @@
     <text name="View">View</text>
     <text name="VersionHistory">Version History</text>
     <text name="CreateNewDraft">Create New Draft (Clone latest)</text>
+    <text name="CreateNewDraftLatest">Create New Draft (from latest)</text>
+    <text name="Clone">Clone</text>
+    <text name="CloneFromVersion">Clone from this version</text>
+    <text name="CloneFromVersionTooltip">Clone from version v{0} to create new draft</text>
     <text name="DraftVersion">Draft</text>
     <text name="PublishedVersion">Published</text>
     <text name="ArchivedVersion">Archived</text>

@@ -196,6 +196,10 @@
     <text name="View" value="Xem" />
     <text name="VersionHistory" value="Lịch sử phiên bản" />
     <text name="CreateNewDraft" value="Tạo bản nháp mới (Nhân bản từ bản mới nhất)" />
+    <text name="CreateNewDraftLatest" value="Tạo bản nháp mới (từ bản mới nhất)" />
+    <text name="Clone" value="Nhân bản" />
+    <text name="CloneFromVersion" value="Nhân bản từ bản này" />
+    <text name="CloneFromVersionTooltip" value="Nhân bản từ bản v{0} để tạo bản nháp mới" />
     <text name="DraftVersion" value="Bản nháp" />
     <text name="PublishedVersion" value="Đang phát hành" />
     <text name="ArchivedVersion" value="Đã lưu trữ" />

@@ -160,10 +160,9 @@ export const documentTemplateService = {
     return res.data.result;
   },
 
-  async createNewDraft(templateId: string): Promise<TemplateVersionDto> {
-    const res = await http.post('/api/services/app/DocumentTemplate/CreateNewDraft', null, {
-      params: { templateId },
-    });
+  async createNewDraft(input: { templateId: string; sourceVersionId?: string } | string): Promise<TemplateVersionDto> {
+    const payload = typeof input === 'string' ? { templateId: input } : input;
+    const res = await http.post('/api/services/app/DocumentTemplate/CreateNewDraft', payload);
     return res.data.result;
   },
 };

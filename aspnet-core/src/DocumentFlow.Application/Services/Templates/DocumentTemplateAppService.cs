@@ -339,36 +339,61 @@ public class DocumentTemplateAppService : DocumentFlowAppServiceBase, IDocumentT
     }
 
     [AbpAuthorize(PermissionNames.DocumentFlow_Templates_Manage)]
-    public async Task<TemplateVersionDto> CreateNewDraftAsync(Guid templateId)
+    public async Task<TemplateVersionDto> CreateNewDraftAsync(CreateNewDraftInput input)
     {
-        var template = await _templateRepository.FirstOrDefaultAsync(templateId);
+        var template = await _templateRepository.FirstOrDefaultAsync(input.TemplateId);
         if (template == null)
         {
             throw new UserFriendlyException("Không tìm thấy loại hồ sơ.");
         }
 
         var hasDraft = await _versionRepository.GetAll()
-            .AnyAsync(x => x.TemplateId == templateId && x.Status == TemplateVersionStatus.Draft);
+            .AnyAsync(x => x.TemplateId == input.TemplateId && x.Status == TemplateVersionStatus.Draft);
 
         if (hasDraft)
         {
             throw new UserFriendlyException("Loại hồ sơ này đang có một bản nháp chưa phát hành. Vui lòng sử dụng bản nháp đó.");
         }
 
+        TemplateVersion sourceVersion;
+        if (input.SourceVersionId.HasValue)
+        {
+            sourceVersion = await _versionRepository.GetAll()
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Id == input.SourceVersionId.Value && x.TemplateId == input.TemplateId);
+
+            if (sourceVersion == null)
+            {
+                throw new UserFriendlyException("Không tìm thấy phiên bản nguồn để nhân bản.");
+            }
+        }
+        else
+        {
+            sourceVersion = await _versionRepository.GetAll()
+                .AsNoTracking()
+                .Where(x => x.TemplateId == input.TemplateId)
+                .OrderByDescending(x => x.VersionNo)
+                .FirstOrDefaultAsync();
+        }
+
         var latestVersion = await _versionRepository.GetAll()
             .AsNoTracking()
-            .Where(x => x.TemplateId == templateId)
+            .Where(x => x.TemplateId == input.TemplateId)
             .OrderByDescending(x => x.VersionNo)
             .FirstOrDefaultAsync();
 
         var nextVersionNo = (latestVersion?.VersionNo ?? 0) + 1;
+        var changeNote = sourceVersion != null
+            ? $"Nhân bản từ phiên bản v{sourceVersion.VersionNo}"
+            : "Khởi tạo bản nháp mới";
+
         var newDraft = new TemplateVersion(
             SequentialGuidGenerator.Instance.Create(),
-            templateId,
+            input.TemplateId,
             nextVersionNo,
-            latestVersion?.FormSchema ?? "{\"fields\":[]}",
-            latestVersion?.WorkflowDefinition ?? "{\"nodes\":[],\"edges\":[]}",
-            $"Nhân bản từ phiên bản v{latestVersion?.VersionNo ?? 0}",
+            sourceVersion?.FormSchema ?? "{\"fields\":[]}",
+            sourceVersion?.WorkflowDefinition ?? "{\"nodes\":[],\"edges\":[]}",
+            changeNote,
             AbpSession.TenantId);
 
         await _versionRepository.InsertAsync(newDraft);

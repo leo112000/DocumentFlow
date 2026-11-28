@@ -16,5 +16,5 @@ public interface IDocumentTemplateAppService : IApplicationService
     Task DeleteAsync(Guid id);
     Task<TemplateVersionDto> SaveDraftAsync(SaveTemplateDraftInput input);
     Task<TemplateVersionDto> PublishVersionAsync(PublishTemplateVersionInput input);
-    Task<TemplateVersionDto> CreateNewDraftAsync(Guid templateId);
+    Task<TemplateVersionDto> CreateNewDraftAsync(CreateNewDraftInput input);
 }
