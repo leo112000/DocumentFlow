@@ -26,7 +26,8 @@ interface OrganizationUnitState {
   deleteUnit: (id: number) => Promise<void>;
 
   fetchMembers: (params: { id: number; keyword?: string; skipCount: number; maxResultCount: number }) => Promise<void>;
-  addMembers: (organizationUnitId: number, userIds: number[]) => Promise<void>;
+  addMembers: (organizationUnitId: number, userIds: number[], roleIds?: number[]) => Promise<void>;
+  setUserRoles: (organizationUnitId: number, userId: number, roleIds: number[]) => Promise<void>;
   removeMember: (organizationUnitId: number, userId: number) => Promise<void>;
 
   fetchOuRoles: (params: { id: number; keyword?: string; skipCount: number; maxResultCount: number }) => Promise<void>;
@@ -98,9 +99,13 @@ export const useOrganizationUnitStore = create<OrganizationUnitState>((set, get)
     }
   },
 
-  addMembers: async (organizationUnitId, userIds) => {
-    await organizationUnitService.addUsers({ organizationUnitId, userIds });
+  addMembers: async (organizationUnitId, userIds, roleIds) => {
+    await organizationUnitService.addUsers({ organizationUnitId, userIds, roleIds });
     await get().fetchUnits();
+  },
+
+  setUserRoles: async (organizationUnitId, userId, roleIds) => {
+    await organizationUnitService.setUserRoles({ organizationUnitId, userId, roleIds });
   },
 
   removeMember: async (organizationUnitId, userId) => {

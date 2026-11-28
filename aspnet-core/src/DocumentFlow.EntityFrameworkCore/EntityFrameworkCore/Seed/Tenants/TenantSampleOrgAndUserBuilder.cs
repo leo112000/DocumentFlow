@@ -7,6 +7,7 @@ using Abp.Organizations;
 using DocumentFlow.Authorization;
 using DocumentFlow.Authorization.Roles;
 using DocumentFlow.Authorization.Users;
+using DocumentFlow.Organizations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -35,6 +36,7 @@ public class TenantSampleOrgAndUserBuilder
         var roles = CreateRolesAndPermissions();
         CreateUsers(orgUnits, roles);
         AssignRolesToOrganizationUnits(orgUnits, roles);
+        AssignMemberRolesToOrganizationUnits(orgUnits, roles);
     }
 
     private Dictionary<string, OrganizationUnit> CreateOrganizationUnits()
@@ -285,6 +287,48 @@ public class TenantSampleOrgAndUserBuilder
                 {
                     _context.OrganizationUnitRoles.Add(new OrganizationUnitRole(_tenantId, role.Id, ou.Id));
                 }
+            }
+        }
+
+        _context.SaveChanges();
+    }
+
+    private void AssignMemberRolesToOrganizationUnits(
+        Dictionary<string, OrganizationUnit> orgUnits,
+        Dictionary<string, Role> roles)
+    {
+        var sampleMemberRoles = new (string UserName, string OuKey, string RoleName)[]
+        {
+            ("giamdoc", "BGD", "Director"),
+            ("ketoantruong", "TCKT", "DepartmentManager"),
+            ("ketoantruong", "TCKT", "Accountant"),
+            ("ketoan", "TCKT", "Accountant"),
+            ("tp_cntt", "CNTT", "DepartmentManager"),
+            ("nv_cntt1", "CNTT", "Employee"),
+            ("nv_cntt1", "DEV", "Employee"),
+            ("nv_cntt2", "DEV", "Employee"),
+            ("tp_hcns", "HCNS", "DepartmentManager"),
+            ("nv_hcns", "HCNS", "Employee"),
+            ("tp_kinhdoanh", "KD", "DepartmentManager"),
+            ("nv_kinhdoanh", "KD", "Employee")
+        };
+
+        foreach (var item in sampleMemberRoles)
+        {
+            if (!orgUnits.TryGetValue(item.OuKey, out var ou)) continue;
+            if (!roles.TryGetValue(item.RoleName, out var role)) continue;
+
+            var user = _context.Users.IgnoreQueryFilters()
+                .FirstOrDefault(u => u.TenantId == _tenantId && u.UserName == item.UserName);
+            if (user == null) continue;
+
+            var exists = _context.OrganizationUnitUserRoles.IgnoreQueryFilters()
+                .Any(x => x.TenantId == _tenantId && x.OrganizationUnitId == ou.Id && x.UserId == user.Id && x.RoleId == role.Id);
+
+            if (!exists)
+            {
+                _context.OrganizationUnitUserRoles.Add(
+                    new OrganizationUnitUserRole(_tenantId, ou.Id, user.Id, role.Id));
             }
         }
 

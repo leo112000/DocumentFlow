@@ -8,9 +8,11 @@ using Abp.Domain.Repositories;
 using Abp.Extensions;
 using Abp.Linq.Extensions;
 using Abp.Organizations;
+using Abp.UI;
 using DocumentFlow.Authorization;
 using DocumentFlow.Authorization.Roles;
 using DocumentFlow.Authorization.Users;
+using DocumentFlow.Organizations;
 using DocumentFlow.OrganizationUnits.Dto;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,6 +25,7 @@ public class OrganizationUnitAppService : DocumentFlowAppServiceBase, IOrganizat
     private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
     private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
     private readonly IRepository<OrganizationUnitRole, long> _organizationUnitRoleRepository;
+    private readonly IRepository<OrganizationUnitUserRole, long> _ouUserRoleRepository;
     private readonly IRepository<Role> _roleRepository;
 
     public OrganizationUnitAppService(
@@ -30,12 +33,14 @@ public class OrganizationUnitAppService : DocumentFlowAppServiceBase, IOrganizat
         IRepository<OrganizationUnit, long> organizationUnitRepository,
         IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,
         IRepository<OrganizationUnitRole, long> organizationUnitRoleRepository,
+        IRepository<OrganizationUnitUserRole, long> ouUserRoleRepository,
         IRepository<Role> roleRepository)
     {
         _organizationUnitManager = organizationUnitManager;
         _organizationUnitRepository = organizationUnitRepository;
         _userOrganizationUnitRepository = userOrganizationUnitRepository;
         _organizationUnitRoleRepository = organizationUnitRoleRepository;
+        _ouUserRoleRepository = ouUserRoleRepository;
         _roleRepository = roleRepository;
     }
 
@@ -94,10 +99,33 @@ public class OrganizationUnitAppService : DocumentFlowAppServiceBase, IOrganizat
             .PageBy(input)
             .ToListAsync();
 
+        var userIds = items.Select(x => x.user.Id).ToList();
+        var userRolesMap = (await (from our in _ouUserRoleRepository.GetAll().AsNoTracking()
+                                   join r in _roleRepository.GetAll().AsNoTracking() on our.RoleId equals r.Id
+                                   where our.OrganizationUnitId == input.Id && userIds.Contains(our.UserId)
+                                   select new
+                                   {
+                                       our.UserId,
+                                       our.RoleId,
+                                       r.Name,
+                                       r.DisplayName
+                                   }).ToListAsync())
+                           .GroupBy(x => x.UserId)
+                           .ToDictionary(
+                               g => g.Key,
+                               g => g.Select(x => new OrganizationUnitUserRoleDto
+                               {
+                                   RoleId = x.RoleId,
+                                   RoleName = x.Name,
+                                   RoleDisplayName = x.DisplayName
+                               }).ToList()
+                           );
+
         var dtos = items.Select(item =>
         {
             var dto = ObjectMapper.Map<OrganizationUnitUserListDto>(item.user);
             dto.AddedTime = item.uou.CreationTime;
+            dto.Roles = userRolesMap.GetValueOrDefault(item.user.Id, new List<OrganizationUnitUserRoleDto>());
             return dto;
         }).ToList();
 
@@ -173,6 +201,7 @@ public class OrganizationUnitAppService : DocumentFlowAppServiceBase, IOrganizat
     {
         await _userOrganizationUnitRepository.DeleteAsync(uou => uou.OrganizationUnitId == input.Id);
         await _organizationUnitRoleRepository.DeleteAsync(our => our.OrganizationUnitId == input.Id);
+        await _ouUserRoleRepository.DeleteAsync(our => our.OrganizationUnitId == input.Id);
         await _organizationUnitManager.DeleteAsync(input.Id);
     }
 
@@ -180,6 +209,7 @@ public class OrganizationUnitAppService : DocumentFlowAppServiceBase, IOrganizat
     public async Task RemoveUserFromOrganizationUnit(UserToOrganizationUnitInput input)
     {
         await UserManager.RemoveFromOrganizationUnitAsync(input.UserId, input.OrganizationUnitId);
+        await _ouUserRoleRepository.DeleteAsync(our => our.OrganizationUnitId == input.OrganizationUnitId && our.UserId == input.UserId);
     }
 
     [AbpAuthorize(PermissionNames.Pages_OrganizationUnits_ManageRoles)]
@@ -187,14 +217,69 @@ public class OrganizationUnitAppService : DocumentFlowAppServiceBase, IOrganizat
     {
         await _organizationUnitRoleRepository.DeleteAsync(
             our => our.OrganizationUnitId == input.OrganizationUnitId && our.RoleId == input.RoleId);
+        await _ouUserRoleRepository.DeleteAsync(
+            our => our.OrganizationUnitId == input.OrganizationUnitId && our.RoleId == input.RoleId);
     }
 
     [AbpAuthorize(PermissionNames.Pages_OrganizationUnits_ManageMembers)]
     public async Task AddUsersToOrganizationUnit(UsersToOrganizationUnitInput input)
     {
+        if (input.RoleIds != null && input.RoleIds.Length > 0)
+        {
+            var allowedRoleIds = await _organizationUnitRoleRepository.GetAll().AsNoTracking()
+                .Where(our => our.OrganizationUnitId == input.OrganizationUnitId)
+                .Select(our => our.RoleId)
+                .ToListAsync();
+
+            var invalidRoles = input.RoleIds.Except(allowedRoleIds).ToList();
+            if (invalidRoles.Any())
+            {
+                throw new UserFriendlyException("Chỉ được gán những vai trò đã được định biên cho phòng ban này.");
+            }
+        }
+
         foreach (var userId in input.UserIds.Distinct())
         {
             await UserManager.AddToOrganizationUnitAsync(userId, input.OrganizationUnitId);
+
+            if (input.RoleIds != null && input.RoleIds.Length > 0)
+            {
+                foreach (var roleId in input.RoleIds.Distinct())
+                {
+                    await _ouUserRoleRepository.InsertAsync(
+                        new OrganizationUnitUserRole(AbpSession.TenantId, input.OrganizationUnitId, userId, roleId));
+                }
+            }
+        }
+    }
+
+    [AbpAuthorize(PermissionNames.Pages_OrganizationUnits_ManageMembers)]
+    public async Task SetUserRolesInOrganizationUnit(SetUserRolesInOrganizationUnitInput input)
+    {
+        var isInOu = await _userOrganizationUnitRepository.GetAll().AsNoTracking()
+            .AnyAsync(uou => uou.OrganizationUnitId == input.OrganizationUnitId && uou.UserId == input.UserId);
+        if (!isInOu)
+        {
+            throw new UserFriendlyException("Người dùng không thuộc phòng ban này.");
+        }
+
+        var allowedRoleIds = await _organizationUnitRoleRepository.GetAll().AsNoTracking()
+            .Where(our => our.OrganizationUnitId == input.OrganizationUnitId)
+            .Select(our => our.RoleId)
+            .ToListAsync();
+
+        var invalidRoles = input.RoleIds.Except(allowedRoleIds).ToList();
+        if (invalidRoles.Any())
+        {
+            throw new UserFriendlyException("Chỉ được gán những vai trò đã được định biên cho phòng ban này.");
+        }
+
+        await _ouUserRoleRepository.DeleteAsync(x => x.OrganizationUnitId == input.OrganizationUnitId && x.UserId == input.UserId);
+
+        foreach (var roleId in input.RoleIds.Distinct())
+        {
+            await _ouUserRoleRepository.InsertAsync(
+                new OrganizationUnitUserRole(AbpSession.TenantId, input.OrganizationUnitId, input.UserId, roleId));
         }
     }
 

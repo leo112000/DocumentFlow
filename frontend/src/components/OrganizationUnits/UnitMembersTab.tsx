@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Input, Popconfirm, Table, message } from 'antd';
-import { DeleteOutlined, UserAddOutlined } from '@ant-design/icons';
+import { Button, Input, Popconfirm, Table, Tag, Tooltip, message } from 'antd';
+import { DeleteOutlined, IdcardOutlined, UserAddOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import AddUnitItemsModal from '@/components/OrganizationUnits/AddUnitItemsModal';
+import EditMemberRolesModal from '@/components/OrganizationUnits/EditMemberRolesModal';
 import { L, Lf } from '@/lib/abpUtility';
 import {
   type OrganizationUnitDto,
@@ -21,6 +22,7 @@ export const UnitMembersTab: React.FC<UnitMembersTabProps> = ({ unit, canManageM
   const [page, setPage] = useState(1);
   const [keyword, setKeyword] = useState('');
   const [addOpen, setAddOpen] = useState(false);
+  const [editingMember, setEditingMember] = useState<OrganizationUnitUserListDto | null>(null);
 
   useEffect(() => {
     setPage(1);
@@ -70,27 +72,66 @@ export const UnitMembersTab: React.FC<UnitMembersTabProps> = ({ unit, canManageM
       key: 'emailAddress',
       className: 'text-[#57534E]',
     },
+    {
+      title: 'Vai trò trong phòng',
+      key: 'roles',
+      render: (_, r) => {
+        if (!r.roles || r.roles.length === 0) {
+          return <span className="text-stone-400 italic text-xs">Chưa phân vai trò</span>;
+        }
+        return (
+          <div className="flex flex-wrap gap-1">
+            {r.roles.map((role) => {
+              const isManager =
+                role.roleName.toLowerCase().includes('manager') ||
+                role.roleDisplayName.toLowerCase().includes('trưởng') ||
+                role.roleDisplayName.toLowerCase().includes('giám đốc');
+              return (
+                <Tag
+                  key={role.roleId}
+                  color={isManager ? 'gold' : 'blue'}
+                  className={isManager ? 'font-medium' : ''}
+                >
+                  {role.roleDisplayName || role.roleName}
+                </Tag>
+              );
+            })}
+          </div>
+        );
+      },
+    },
     ...(canManageMembers
       ? [
           {
             title: L('Actions'),
             key: 'actions',
-            width: 90,
+            width: 110,
             align: 'right' as const,
             render: (_: any, r: OrganizationUnitUserListDto) => (
-              <Popconfirm
-                title={Lf('RemoveMemberConfirm', r.userName)}
-                onConfirm={async () => {
-                  await removeMember(unit.id, r.id);
-                  message.success(L('MemberRemoved'));
-                  loadData();
-                }}
-                okText={L('Delete')}
-                cancelText={L('Cancel')}
-                okButtonProps={{ danger: true }}
-              >
-                <Button type="text" size="small" danger icon={<DeleteOutlined />} />
-              </Popconfirm>
+              <div className="flex items-center justify-end gap-1">
+                <Tooltip title="Phân vai trò trong phòng">
+                  <Button
+                    type="text"
+                    size="small"
+                    className="text-blue-600 hover:text-blue-700"
+                    icon={<IdcardOutlined />}
+                    onClick={() => setEditingMember(r)}
+                  />
+                </Tooltip>
+                <Popconfirm
+                  title={Lf('RemoveMemberConfirm', r.userName)}
+                  onConfirm={async () => {
+                    await removeMember(unit.id, r.id);
+                    message.success(L('MemberRemoved'));
+                    loadData();
+                  }}
+                  okText={L('Delete')}
+                  cancelText={L('Cancel')}
+                  okButtonProps={{ danger: true }}
+                >
+                  <Button type="text" size="small" danger icon={<DeleteOutlined />} />
+                </Popconfirm>
+              </div>
             ),
           },
         ]
@@ -147,6 +188,14 @@ export const UnitMembersTab: React.FC<UnitMembersTabProps> = ({ unit, canManageM
           loadData();
         }}
         onClose={() => setAddOpen(false)}
+      />
+
+      <EditMemberRolesModal
+        open={!!editingMember}
+        unit={unit}
+        member={editingMember}
+        onClose={() => setEditingMember(null)}
+        onSuccess={loadData}
       />
     </div>
   );

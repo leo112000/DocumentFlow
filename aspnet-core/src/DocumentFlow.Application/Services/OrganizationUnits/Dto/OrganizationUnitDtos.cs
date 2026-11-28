@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Abp.Application.Services.Dto;
 using Abp.Organizations;
@@ -64,6 +65,29 @@ public class OrganizationUnitUserListDto : EntityDto<long>
     public string EmailAddress { get; set; }
 
     public DateTime AddedTime { get; set; }
+
+    public List<OrganizationUnitUserRoleDto> Roles { get; set; } = new();
+}
+
+public class OrganizationUnitUserRoleDto
+{
+    public int RoleId { get; set; }
+
+    public string RoleName { get; set; }
+
+    public string RoleDisplayName { get; set; }
+}
+
+public class SetUserRolesInOrganizationUnitInput
+{
+    [Range(1, long.MaxValue)]
+    public long OrganizationUnitId { get; set; }
+
+    [Range(1, long.MaxValue)]
+    public long UserId { get; set; }
+
+    [Required]
+    public List<int> RoleIds { get; set; } = new();
 }
 
 public class GetOrganizationUnitRolesInput : PagedResultRequestDto
@@ -104,6 +128,8 @@ public class UsersToOrganizationUnitInput
 
     [Range(1, long.MaxValue)]
     public long OrganizationUnitId { get; set; }
+
+    public int[] RoleIds { get; set; }
 }
 
 public class UserToOrganizationUnitInput

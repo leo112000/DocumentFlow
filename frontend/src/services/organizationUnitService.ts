@@ -11,6 +11,12 @@ export interface OrganizationUnitDto {
   creationTime?: string;
 }
 
+export interface OrganizationUnitUserRoleDto {
+  roleId: number;
+  roleName: string;
+  roleDisplayName: string;
+}
+
 export interface OrganizationUnitUserListDto {
   id: number;
   name: string;
@@ -18,6 +24,7 @@ export interface OrganizationUnitUserListDto {
   userName: string;
   emailAddress: string;
   addedTime: string;
+  roles?: OrganizationUnitUserRoleDto[];
 }
 
 export interface OrganizationUnitRoleListDto {
@@ -78,8 +85,13 @@ export const organizationUnitService = {
     return res.data.result;
   },
 
-  async addUsers(input: { organizationUnitId: number; userIds: number[] }) {
+  async addUsers(input: { organizationUnitId: number; userIds: number[]; roleIds?: number[] }) {
     const res = await http.post('api/services/app/OrganizationUnit/AddUsersToOrganizationUnit', input);
+    return res.data;
+  },
+
+  async setUserRoles(input: { organizationUnitId: number; userId: number; roleIds: number[] }) {
+    const res = await http.post('api/services/app/OrganizationUnit/SetUserRolesInOrganizationUnit', input);
     return res.data;
   },
 

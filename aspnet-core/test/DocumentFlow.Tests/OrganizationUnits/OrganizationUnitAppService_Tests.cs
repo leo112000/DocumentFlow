@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Abp.Application.Services.Dto;
+using Abp.UI;
 using DocumentFlow.OrganizationUnits;
 using DocumentFlow.OrganizationUnits.Dto;
 using Microsoft.EntityFrameworkCore;
@@ -125,5 +127,72 @@ public class OrganizationUnitAppService_Tests : DocumentFlowTestBase
 
         var afterRoles = await _ouAppService.GetOrganizationUnitRoles(new GetOrganizationUnitRolesInput { Id = ou1.Id });
         afterRoles.TotalCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Should_Assign_And_Validate_Department_Specific_Roles_For_Members()
+    {
+        var ou = await _ouAppService.CreateOrganizationUnit(new CreateOrganizationUnitInput { DisplayName = "R&D" });
+
+        var tenantId = AbpSession.TenantId;
+        var adminUser = await UsingDbContextAsync(async ctx =>
+            await ctx.Users.FirstAsync(u => u.TenantId == tenantId && u.UserName == "admin"));
+        var roles = await UsingDbContextAsync(async ctx =>
+            await ctx.Roles.Where(r => r.TenantId == tenantId).ToListAsync());
+
+        var roleA = roles[0];
+        var roleB = roles.Count > 1 ? roles[1] : null;
+
+        // Định biên chỉ gán roleA vào phòng ban
+        await _ouAppService.AddRolesToOrganizationUnit(new RolesToOrganizationUnitInput
+        {
+            OrganizationUnitId = ou.Id,
+            RoleIds = new[] { roleA.Id }
+        });
+
+        // Thêm user vào phòng ban
+        await _ouAppService.AddUsersToOrganizationUnit(new UsersToOrganizationUnitInput
+        {
+            OrganizationUnitId = ou.Id,
+            UserIds = new[] { adminUser.Id }
+        });
+
+        // 1. Phân vai trò hợp lệ: roleA
+        await _ouAppService.SetUserRolesInOrganizationUnit(new SetUserRolesInOrganizationUnitInput
+        {
+            OrganizationUnitId = ou.Id,
+            UserId = adminUser.Id,
+            RoleIds = new List<int> { roleA.Id }
+        });
+
+        var usersAfterAssign = await _ouAppService.GetOrganizationUnitUsers(new GetOrganizationUnitUsersInput { Id = ou.Id });
+        usersAfterAssign.TotalCount.ShouldBe(1);
+        usersAfterAssign.Items[0].Roles.Count.ShouldBe(1);
+        usersAfterAssign.Items[0].Roles[0].RoleId.ShouldBe(roleA.Id);
+
+        // 2. Phân vai trò không hợp lệ: roleB chưa được định biên trong OU -> Phải quăng UserFriendlyException
+        if (roleB != null)
+        {
+            await Should.ThrowAsync<UserFriendlyException>(async () =>
+            {
+                await _ouAppService.SetUserRolesInOrganizationUnit(new SetUserRolesInOrganizationUnitInput
+                {
+                    OrganizationUnitId = ou.Id,
+                    UserId = adminUser.Id,
+                    RoleIds = new List<int> { roleB.Id }
+                });
+            });
+        }
+
+        // 3. Xóa user khỏi phòng ban -> Kiểm tra vai trò trong phòng cũng được dọn sạch
+        await _ouAppService.RemoveUserFromOrganizationUnit(new UserToOrganizationUnitInput
+        {
+            OrganizationUnitId = ou.Id,
+            UserId = adminUser.Id
+        });
+
+        var remainingRoles = await UsingDbContextAsync(async ctx =>
+            await ctx.OrganizationUnitUserRoles.Where(x => x.OrganizationUnitId == ou.Id && x.UserId == adminUser.Id).ToListAsync());
+        remainingRoles.ShouldBeEmpty();
     }
 }

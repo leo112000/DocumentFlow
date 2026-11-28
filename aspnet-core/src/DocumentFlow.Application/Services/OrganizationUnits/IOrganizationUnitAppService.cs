@@ -27,6 +27,8 @@ public interface IOrganizationUnitAppService : IApplicationService
 
     Task AddUsersToOrganizationUnit(UsersToOrganizationUnitInput input);
 
+    Task SetUserRolesInOrganizationUnit(SetUserRolesInOrganizationUnitInput input);
+
     Task AddRolesToOrganizationUnit(RolesToOrganizationUnitInput input);
 
     Task<PagedResultDto<NameValueDto>> FindUsers(FindOrganizationUnitUsersInput input);

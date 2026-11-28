@@ -24,6 +24,7 @@ using DocumentFlow.Authorization.Users;
 using DocumentFlow.Common;
 using DocumentFlow.Delegations;
 using DocumentFlow.Documents.Dto;
+using DocumentFlow.Organizations;
 using DocumentFlow.Templates;
 using DocumentFlow.Workflows;
 using DocumentFlow.Workflows.Engine;
@@ -54,6 +55,7 @@ public class DocumentCommandAppService : DocumentFlowAppServiceBase, IDocumentCo
     private readonly IRepository<IdempotencyRecord, long> _idempotencyRepository;
     private readonly IRepository<OrganizationUnit, long> _ouRepository;
     private readonly IRepository<UserOrganizationUnit, long> _userOuRepository;
+    private readonly IRepository<OrganizationUnitUserRole, long> _ouUserRoleRepository;
     private readonly IRepository<UserRole, long> _userRoleRepository;
     private readonly IRepository<Role, int> _roleRepository;
     private readonly INotificationPublisher _notificationPublisher;
@@ -78,6 +80,7 @@ public class DocumentCommandAppService : DocumentFlowAppServiceBase, IDocumentCo
         IRepository<IdempotencyRecord, long> idempotencyRepository,
         IRepository<OrganizationUnit, long> ouRepository,
         IRepository<UserOrganizationUnit, long> userOuRepository,
+        IRepository<OrganizationUnitUserRole, long> ouUserRoleRepository,
         IRepository<UserRole, long> userRoleRepository,
         IRepository<Role, int> roleRepository,
         INotificationPublisher notificationPublisher,
@@ -98,6 +101,7 @@ public class DocumentCommandAppService : DocumentFlowAppServiceBase, IDocumentCo
         _idempotencyRepository = idempotencyRepository;
         _ouRepository = ouRepository;
         _userOuRepository = userOuRepository;
+        _ouUserRoleRepository = ouUserRoleRepository;
         _userRoleRepository = userRoleRepository;
         _roleRepository = roleRepository;
         _notificationPublisher = notificationPublisher;
@@ -652,15 +656,27 @@ public class DocumentCommandAppService : DocumentFlowAppServiceBase, IDocumentCo
                 long? currentOuId = creatorOuId;
                 while (currentOuId.HasValue)
                 {
-                    var usersInOuWithRole = await _userOuRepository.GetAll()
+                    // 1. Ưu tiên tìm trong OrganizationUnitUserRoles (bảng phân chức danh theo từng phòng ban)
+                    var usersInOuWithRole = await _ouUserRoleRepository.GetAll()
                         .AsNoTracking()
-                        .Where(uou => uou.OrganizationUnitId == currentOuId.Value)
-                        .Join(_userRoleRepository.GetAll().AsNoTracking().Where(ur => ur.RoleId == targetRole.Id),
-                            uou => uou.UserId,
-                            ur => ur.UserId,
-                            (uou, ur) => uou.UserId)
+                        .Where(x => x.OrganizationUnitId == currentOuId.Value && x.RoleId == targetRole.Id)
+                        .Select(x => x.UserId)
                         .Distinct()
                         .ToListAsync();
+
+                    // 2. Fallback tương thích: nếu phòng ban chưa gán chức vụ riêng, kiểm tra theo UserRoles thông thường
+                    if (usersInOuWithRole.Count == 0)
+                    {
+                        usersInOuWithRole = await _userOuRepository.GetAll()
+                            .AsNoTracking()
+                            .Where(uou => uou.OrganizationUnitId == currentOuId.Value)
+                            .Join(_userRoleRepository.GetAll().AsNoTracking().Where(ur => ur.RoleId == targetRole.Id),
+                                uou => uou.UserId,
+                                ur => ur.UserId,
+                                (uou, ur) => uou.UserId)
+                            .Distinct()
+                            .ToListAsync();
+                    }
 
                     if (usersInOuWithRole.Count > 0)
                     {

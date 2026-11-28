@@ -5,6 +5,7 @@ using DocumentFlow.Common;
 using DocumentFlow.Delegations;
 using DocumentFlow.Documents;
 using DocumentFlow.MultiTenancy;
+using DocumentFlow.Organizations;
 using DocumentFlow.Templates;
 using DocumentFlow.Workflows;
 using Microsoft.EntityFrameworkCore;
@@ -35,6 +36,9 @@ public class DocumentFlowDbContext : AbpZeroDbContext<Tenant, Role, User, Docume
     // 5. History & Idempotency
     public DbSet<DocumentHistory> DocumentHistories { get; set; }
     public DbSet<IdempotencyRecord> IdempotencyRecords { get; set; }
+
+    // 6. Organization Unit Extensions
+    public DbSet<OrganizationUnitUserRole> OrganizationUnitUserRoles { get; set; }
 
     public DocumentFlowDbContext(DbContextOptions<DocumentFlowDbContext> options)
         : base(options)

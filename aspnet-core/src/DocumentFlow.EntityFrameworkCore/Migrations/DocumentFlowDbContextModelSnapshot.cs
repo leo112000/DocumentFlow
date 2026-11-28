@@ -2063,6 +2063,52 @@ namespace DocumentFlow.Migrations
                     b.ToTable("AbpTenants");
                 });
 
+            modelBuilder.Entity("DocumentFlow.Organizations.OrganizationUnitUserRole", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("OrganizationUnitId", "RoleId")
+                        .HasDatabaseName("IX_OrganizationUnitUserRoles_OU_Role");
+
+                    b.HasIndex("OrganizationUnitId", "UserId")
+                        .HasDatabaseName("IX_OrganizationUnitUserRoles_OU_User");
+
+                    b.HasIndex("TenantId", "OrganizationUnitId", "UserId", "RoleId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_OrganizationUnitUserRoles_Tenant_OU_User_Role")
+                        .HasFilter("[TenantId] IS NOT NULL");
+
+                    b.ToTable("OrganizationUnitUserRoles", (string)null);
+                });
+
             modelBuilder.Entity("DocumentFlow.Templates.DocumentTemplate", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2803,6 +2849,33 @@ namespace DocumentFlow.Migrations
                     b.Navigation("Edition");
 
                     b.Navigation("LastModifierUser");
+                });
+
+            modelBuilder.Entity("DocumentFlow.Organizations.OrganizationUnitUserRole", b =>
+                {
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnit")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DocumentFlow.Authorization.Roles.Role", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DocumentFlow.Authorization.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OrganizationUnit");
+
+                    b.Navigation("Role");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("DocumentFlow.Templates.DocumentTemplate", b =>
