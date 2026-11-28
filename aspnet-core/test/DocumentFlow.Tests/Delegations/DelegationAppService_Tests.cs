@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Abp.Application.Services.Dto;
+using Abp.UI;
 using DocumentFlow.Authorization.Users;
 using DocumentFlow.Delegations;
 using DocumentFlow.Delegations.Dto;
@@ -68,6 +69,15 @@ public class DelegationAppService_Tests : DocumentFlowTestBase
             var entity = await ctx.Delegations.FirstOrDefaultAsync(d => d.Id == created.Id);
             entity.ShouldNotBeNull();
             entity.IsActive.ShouldBeFalse();
+        });
+    }
+
+    [Fact]
+    public async Task Should_Throw_When_Deactivating_With_Empty_Id()
+    {
+        await Should.ThrowAsync<UserFriendlyException>(async () =>
+        {
+            await _delegationAppService.DeactivateAsync(new EntityDto<Guid>(Guid.Empty));
         });
     }
 

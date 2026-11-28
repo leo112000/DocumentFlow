@@ -5,7 +5,7 @@ import { ResponsiveTableCardList, MobileTouchCard } from '@/components/Common/Re
 import StatusPill from '@/components/Common/StatusPill';
 import DelegationFormModal from '@/components/Delegations/DelegationFormModal';
 import { PermissionNames } from '@/lib/appconst';
-import { isGranted, L } from '@/lib/abpUtility';
+import { isGranted, getAbp, L } from '@/lib/abpUtility';
 import { delegationService, type DelegationDto } from '@/services/delegationService';
 
 export const DelegationsPage: React.FC = () => {
@@ -17,8 +17,11 @@ export const DelegationsPage: React.FC = () => {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deactivatingId, setDeactivatingId] = useState<string | null>(null);
 
   const canManage = isGranted(PermissionNames.DocumentFlow_Delegations_Manage);
+  const canManageAll = isGranted(PermissionNames.DocumentFlow_Delegations_ManageAll);
+  const currentUserId = getAbp()?.session?.userId;
 
   const fetchList = useCallback(async (kw = keyword, p = page) => {
     setLoading(true);
@@ -57,9 +60,20 @@ export const DelegationsPage: React.FC = () => {
   };
 
   const handleDeactivate = async (id: string) => {
-    await delegationService.deactivate(id);
-    message.success(L('SavedSuccessfully'));
-    fetchList();
+    setDeactivatingId(id);
+    try {
+      await delegationService.deactivate(id);
+      message.success(L('SavedSuccessfully'));
+      fetchList();
+    } catch (err: unknown) {
+      const errorMsg =
+        (err as { response?: { data?: { error?: { message?: string } } }; message?: string })?.response?.data?.error?.message ||
+        (err as Error)?.message ||
+        L('OperationFailed');
+      message.error(errorMsg);
+    } finally {
+      setDeactivatingId(null);
+    }
   };
 
   const columns = [
@@ -104,19 +118,23 @@ export const DelegationsPage: React.FC = () => {
       title: L('Actions'),
       key: 'actions',
       align: 'right' as const,
-      render: (_: unknown, row: DelegationDto) =>
-        canManage && row.isActive ? (
+      render: (_: unknown, row: DelegationDto) => {
+        const canDeactivateThis =
+          canManage && row.isActive && (canManageAll || row.fromUserId === currentUserId || row.toUserId === currentUserId);
+        return canDeactivateThis ? (
           <Popconfirm
             title={L('DeactivateConfirm')}
             onConfirm={() => handleDeactivate(row.id)}
             okText={L('Confirm')}
             cancelText={L('Cancel')}
+            okButtonProps={{ loading: deactivatingId === row.id }}
           >
-            <Button size="small" danger icon={<StopOutlined />}>
+            <Button size="small" danger icon={<StopOutlined />} loading={deactivatingId === row.id}>
               {L('Deactivate')}
             </Button>
           </Popconfirm>
-        ) : null,
+        ) : null;
+      },
     },
   ];
 
@@ -168,14 +186,15 @@ export const DelegationsPage: React.FC = () => {
             subTitle={row.reason || `${new Date(row.startDate).toLocaleDateString()} - ${new Date(row.endDate).toLocaleDateString()}`}
             metricSub={new Date(row.endDate).toLocaleDateString('vi-VN')}
             actionNode={
-              canManage && row.isActive ? (
+              canManage && row.isActive && (canManageAll || row.fromUserId === currentUserId || row.toUserId === currentUserId) ? (
                 <Popconfirm
                   title={L('DeactivateConfirm')}
                   onConfirm={() => handleDeactivate(row.id)}
                   okText={L('Confirm')}
                   cancelText={L('Cancel')}
+                  okButtonProps={{ loading: deactivatingId === row.id }}
                 >
-                  <Button size="small" danger icon={<StopOutlined />} className="min-h-[34px]">
+                  <Button size="small" danger icon={<StopOutlined />} className="min-h-[34px]" loading={deactivatingId === row.id}>
                     {L('Deactivate')}
                   </Button>
                 </Popconfirm>

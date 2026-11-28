@@ -212,15 +212,21 @@ public class DelegationAppService : DocumentFlowAppServiceBase, IDelegationAppSe
     [AbpAuthorize(PermissionNames.DocumentFlow_Delegations_Manage)]
     public async Task DeactivateAsync(EntityDto<Guid> input)
     {
+        if (input == null || input.Id == Guid.Empty)
+        {
+            throw new UserFriendlyException("Mã ủy quyền không hợp lệ.");
+        }
+
         var delegation = await _delegationRepository.GetAsync(input.Id);
         var currentUserId = AbpSession.GetUserId();
 
         if (delegation.FromUserId != currentUserId &&
+            delegation.ToUserId != currentUserId &&
             !await PermissionChecker.IsGrantedAsync(PermissionNames.DocumentFlow_Delegations_ManageAll))
         {
             throw new UserFriendlyException(
                 DelegationErrorCodes.ForbiddenOperation,
-                "Bạn chỉ có thể hủy ủy quyền do chính mình tạo.");
+                "Bạn chỉ có thể hủy ủy quyền do mình tạo hoặc nhận ủy quyền.");
         }
 
         delegation.Deactivate();

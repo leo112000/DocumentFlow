@@ -42,7 +42,7 @@ export const delegationService = {
   },
 
   async deactivate(id: string): Promise<void> {
-    await http.post('/api/services/app/Delegation/Deactivate', null, { params: { id } });
+    await http.post('/api/services/app/Delegation/Deactivate', { id });
   },
 
   async getAssignableUsers(): Promise<DelegationUserLookupDto[]> {
