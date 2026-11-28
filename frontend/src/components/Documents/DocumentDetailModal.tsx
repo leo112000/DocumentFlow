@@ -56,31 +56,41 @@ export const DocumentDetailModal: React.FC<DocumentDetailModalProps> = ({
           <Descriptions
             bordered
             size="small"
-            column={isMobile ? 1 : { xs: 1, sm: 2 }}
+            column={isMobile ? 1 : 2}
+            labelStyle={{
+              width: isMobile ? 110 : 135,
+              whiteSpace: 'nowrap',
+              fontWeight: 500,
+              color: '#64748b',
+              backgroundColor: '#f8fafc',
+            }}
+            contentStyle={{
+              backgroundColor: '#ffffff',
+            }}
             className="mb-5"
           >
-            <Descriptions.Item label={<span className="text-slate-500">{L('DocumentNo')}</span>}>
-              <span className="tabular-nums font-mono font-semibold text-xs text-sky-700 bg-sky-50 border border-sky-200 rounded px-2 py-0.5">
+            <Descriptions.Item label={L('DocumentNo')}>
+              <span className="tabular-nums font-mono font-semibold text-xs text-sky-700 bg-sky-50 border border-sky-200 rounded px-2 py-0.5 whitespace-nowrap inline-block">
                 {document.documentNo || '—'}
               </span>
             </Descriptions.Item>
-            <Descriptions.Item label={<span className="text-slate-500">{L('Status')}</span>}>
+            <Descriptions.Item label={L('Status')}>
               <StatusPill tone={documentStatusToTone(document.status)}>
                 {L(statusMeta.key)}
               </StatusPill>
             </Descriptions.Item>
-            <Descriptions.Item label={<span className="text-slate-500">{L('TemplateName')}</span>}>
+            <Descriptions.Item label={L('TemplateName')}>
               <span className="font-semibold text-slate-900">
                 {document.templateName} (v{document.versionNo})
               </span>
             </Descriptions.Item>
-            <Descriptions.Item label={<span className="text-slate-500">{L('CurrentStep')}</span>}>
+            <Descriptions.Item label={L('CurrentStep')}>
               <span className="font-medium text-slate-800">{document.currentStepName || '—'}</span>
             </Descriptions.Item>
-            <Descriptions.Item label={<span className="text-slate-500">{L('Creator')}</span>}>
+            <Descriptions.Item label={L('Creator')}>
               <span className="font-medium text-slate-800">{document.creatorUserName || '—'}</span>
             </Descriptions.Item>
-            <Descriptions.Item label={<span className="text-slate-500">{L('CreatorOu')}</span>}>
+            <Descriptions.Item label={L('CreatorOu')}>
               <span className="font-medium text-slate-800">{document.creatorOuName || '—'}</span>
             </Descriptions.Item>
           </Descriptions>

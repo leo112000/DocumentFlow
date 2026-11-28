@@ -76,7 +76,7 @@ export const StatusPill: React.FC<StatusPillProps> = ({ tone, children, classNam
   const style = TONE_STYLES[tone];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold leading-5 ${className}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold leading-5 ${className}`}
       style={{
         backgroundColor: style.bg,
         color: style.text,
