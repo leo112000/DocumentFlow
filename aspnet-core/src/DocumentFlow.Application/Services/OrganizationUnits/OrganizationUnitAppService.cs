@@ -42,15 +42,18 @@ public class OrganizationUnitAppService : DocumentFlowAppServiceBase, IOrganizat
     public async Task<ListResultDto<OrganizationUnitDto>> GetOrganizationUnits()
     {
         var organizationUnits = await _organizationUnitRepository.GetAll()
+            .AsNoTracking()
             .OrderBy(ou => ou.Code)
             .ToListAsync();
 
         var memberCounts = await _userOrganizationUnitRepository.GetAll()
+            .AsNoTracking()
             .GroupBy(uou => uou.OrganizationUnitId)
             .Select(g => new { OrganizationUnitId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.OrganizationUnitId, x => x.Count);
 
         var roleCounts = await _organizationUnitRoleRepository.GetAll()
+            .AsNoTracking()
             .GroupBy(our => our.OrganizationUnitId)
             .Select(g => new { OrganizationUnitId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.OrganizationUnitId, x => x.Count);
@@ -68,9 +71,9 @@ public class OrganizationUnitAppService : DocumentFlowAppServiceBase, IOrganizat
 
     public async Task<PagedResultDto<OrganizationUnitUserListDto>> GetOrganizationUnitUsers(GetOrganizationUnitUsersInput input)
     {
-        var query = from uou in _userOrganizationUnitRepository.GetAll()
-                    join ou in _organizationUnitRepository.GetAll() on uou.OrganizationUnitId equals ou.Id
-                    join user in UserManager.Users on uou.UserId equals user.Id
+        var query = from uou in _userOrganizationUnitRepository.GetAll().AsNoTracking()
+                    join ou in _organizationUnitRepository.GetAll().AsNoTracking() on uou.OrganizationUnitId equals ou.Id
+                    join user in UserManager.Users.AsNoTracking() on uou.UserId equals user.Id
                     where uou.OrganizationUnitId == input.Id
                     select new { uou, user };
 
@@ -103,9 +106,9 @@ public class OrganizationUnitAppService : DocumentFlowAppServiceBase, IOrganizat
 
     public async Task<PagedResultDto<OrganizationUnitRoleListDto>> GetOrganizationUnitRoles(GetOrganizationUnitRolesInput input)
     {
-        var query = from our in _organizationUnitRoleRepository.GetAll()
-                    join ou in _organizationUnitRepository.GetAll() on our.OrganizationUnitId equals ou.Id
-                    join role in _roleRepository.GetAll() on our.RoleId equals role.Id
+        var query = from our in _organizationUnitRoleRepository.GetAll().AsNoTracking()
+                    join ou in _organizationUnitRepository.GetAll().AsNoTracking() on our.OrganizationUnitId equals ou.Id
+                    join role in _roleRepository.GetAll().AsNoTracking() on our.RoleId equals role.Id
                     where our.OrganizationUnitId == input.Id
                     select new { our, role };
 

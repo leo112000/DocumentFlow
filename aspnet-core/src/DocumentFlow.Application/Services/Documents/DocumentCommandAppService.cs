@@ -552,6 +552,21 @@ public class DocumentCommandAppService : DocumentFlowAppServiceBase, IDocumentCo
                     $"Không tìm thấy người xử lý cho bước '{inst.StepName}'. Vui lòng kiểm tra lại cấu hình nhân sự/vai trò.");
             }
 
+            // Tối ưu N+1: gom và truy vấn toàn bộ ủy quyền còn hiệu lực cho danh sách baseUserIds trong 1 câu query duy nhất
+            var activeDelegations = await _delegationRepository.GetAll()
+                .AsNoTracking()
+                .Where(d => baseUserIds.Contains(d.FromUserId) &&
+                            d.IsActive &&
+                            d.StartDate <= now &&
+                            d.EndDate >= now &&
+                            (d.TemplateId == null || d.TemplateId == doc.TemplateId))
+                .Select(d => new { d.Id, d.FromUserId, d.ToUserId })
+                .ToListAsync();
+
+            var delegationsByFromUser = activeDelegations
+                .GroupBy(d => d.FromUserId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
             var addedUserIds = new HashSet<long>();
             foreach (var uid in baseUserIds)
             {
@@ -561,27 +576,19 @@ public class DocumentCommandAppService : DocumentFlowAppServiceBase, IDocumentCo
                     notifyUserIds.Add(uid);
                 }
 
-                // Kiểm tra ủy quyền đang hiệu lực của user uid
-                var activeDelegations = await _delegationRepository.GetAll()
-                    .AsNoTracking()
-                    .Where(d => d.FromUserId == uid &&
-                                d.IsActive &&
-                                d.StartDate <= now &&
-                                d.EndDate >= now &&
-                                (d.TemplateId == null || d.TemplateId == doc.TemplateId))
-                    .Select(d => new { d.Id, d.ToUserId })
-                    .ToListAsync();
-
-                foreach (var del in activeDelegations)
+                if (delegationsByFromUser.TryGetValue(uid, out var userDelegations))
                 {
-                    if (addedUserIds.Add(del.ToUserId))
+                    foreach (var del in userDelegations)
                     {
-                        await _assigneeRepository.InsertAsync(new WorkflowTaskAssignee(
-                            taskId,
-                            del.ToUserId,
-                            originalUserId: uid,
-                            delegationId: del.Id));
-                        notifyUserIds.Add(del.ToUserId);
+                        if (addedUserIds.Add(del.ToUserId))
+                        {
+                            await _assigneeRepository.InsertAsync(new WorkflowTaskAssignee(
+                                taskId,
+                                del.ToUserId,
+                                originalUserId: uid,
+                                delegationId: del.Id));
+                            notifyUserIds.Add(del.ToUserId);
+                        }
                     }
                 }
             }
@@ -681,11 +688,22 @@ public class DocumentCommandAppService : DocumentFlowAppServiceBase, IDocumentCo
             .Where(t => t.InstanceId == instanceId && t.Id != exceptTaskId && t.Status == WorkflowTaskStatus.Pending)
             .ToListAsync();
 
+        if (others.Count == 0) return;
+
+        // Tối ưu N+1: gom và truy vấn toàn bộ tokens trong 1 câu query duy nhất
+        var tokenIds = others.Select(o => o.TokenId).Distinct().ToList();
+        var tokens = await _tokenRepository.GetAll()
+            .Where(t => tokenIds.Contains(t.Id))
+            .ToListAsync();
+        var tokenMap = tokens.ToDictionary(t => t.Id);
+
         foreach (var other in others)
         {
             other.Complete(WorkflowTaskStatus.Cancelled, now);
-            var token = await _tokenRepository.FirstOrDefaultAsync(other.TokenId);
-            token?.Cancel();
+            if (tokenMap.TryGetValue(other.TokenId, out var token))
+            {
+                token.Cancel();
+            }
         }
     }
 

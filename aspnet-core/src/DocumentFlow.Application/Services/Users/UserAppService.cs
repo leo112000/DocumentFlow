@@ -145,6 +145,40 @@ public class UserAppService : AsyncCrudAppService<User, UserDto, long, PagedUser
         user.SetNormalizedNames();
     }
 
+    public override async Task<PagedResultDto<UserDto>> GetAllAsync(PagedUserResultRequestDto input)
+    {
+        CheckGetAllPermission();
+
+        var query = CreateFilteredQuery(input).AsNoTracking();
+
+        var totalCount = await AsyncQueryableExecuter.CountAsync(query);
+
+        query = ApplySorting(query, input);
+        query = ApplyPaging(query, input);
+
+        var entities = await AsyncQueryableExecuter.ToListAsync(query);
+
+        // Tối ưu N+1: gom toàn bộ RoleId trên trang hiện tại và truy vấn 1 lần duy nhất
+        var allRoleIds = entities.SelectMany(u => u.Roles.Select(r => r.RoleId)).Distinct().ToList();
+        var roleNamesMap = allRoleIds.Count > 0
+            ? await _roleRepository.GetAll().AsNoTracking()
+                .Where(r => allRoleIds.Contains(r.Id))
+                .ToDictionaryAsync(r => r.Id, r => r.NormalizedName)
+            : new Dictionary<int, string>();
+
+        var dtos = entities.Select(u =>
+        {
+            var dto = base.MapToEntityDto(u);
+            dto.RoleNames = u.Roles
+                .Select(r => roleNamesMap.TryGetValue(r.RoleId, out var name) ? name : null)
+                .Where(n => n != null)
+                .ToArray();
+            return dto;
+        }).ToList();
+
+        return new PagedResultDto<UserDto>(totalCount, dtos);
+    }
+
     protected override UserDto MapToEntityDto(User user)
     {
         var roleIds = user.Roles.Select(x => x.RoleId).ToArray();
