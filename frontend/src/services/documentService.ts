@@ -66,6 +66,12 @@ export interface DashboardStatsDto {
   myPendingTaskCount: number;
 }
 
+export interface ExportResultDto {
+  fileName: string;
+  contentType: string;
+  base64Content: string;
+}
+
 const createIdempotencyHeaders = () => ({
   'Idempotency-Key': typeof crypto !== 'undefined' && crypto.randomUUID
     ? crypto.randomUUID()
@@ -150,6 +156,16 @@ export const documentService = {
 
   async getDashboardStats(): Promise<DashboardStatsDto> {
     const res = await http.get('/api/services/app/Document/GetDashboardStats');
+    return res.data.result;
+  },
+
+  async exportToExcel(params: {
+    keyword?: string;
+    status?: DocumentStatus;
+    templateId?: string;
+    sorting?: string;
+  }): Promise<ExportResultDto> {
+    const res = await http.get('/api/services/app/Document/ExportToExcel', { params });
     return res.data.result;
   },
 };

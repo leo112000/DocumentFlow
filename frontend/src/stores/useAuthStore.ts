@@ -31,6 +31,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       const abp = getAbp();
       const expireDate = rememberMe ? new Date(Date.now() + 1000 * result.expireInSeconds) : undefined;
       abp.auth.setToken(result.accessToken, expireDate);
+      if (result.refreshToken) {
+        localStorage.setItem('df_refresh_token', result.refreshToken);
+      }
       abp.utils.setCookieValue(
         AppConsts.authorization.encryptedAuthTokenName,
         result.encryptedAccessToken,
@@ -43,6 +46,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: () => {
+    tokenAuthService.logOut().catch(() => {});
     localStorage.clear();
     sessionStorage.clear();
     const abp = getAbp();

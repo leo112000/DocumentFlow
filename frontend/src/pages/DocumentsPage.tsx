@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Card, Drawer, Input, Popconfirm, Select, Space, Tooltip, message } from 'antd';
 import {
+  DownloadOutlined,
   EditOutlined,
   EyeOutlined,
   FilterOutlined,
@@ -36,6 +37,7 @@ export const DocumentsPage: React.FC = () => {
 
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedDetail, setSelectedDetail] = useState<DocumentDetailDto | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const canCreate = isGranted(PermissionNames.DocumentFlow_Documents_Create);
 
@@ -117,6 +119,37 @@ export const DocumentsPage: React.FC = () => {
     await documentService.submit({ documentId: row.id, rowVersion: row.rowVersion });
     message.success(L('SavedSuccessfully'));
     fetchList();
+  };
+
+  const handleExport = async () => {
+    try {
+      setExporting(true);
+      const res = await documentService.exportToExcel({
+        keyword: keyword || undefined,
+        status: statusFilter,
+      });
+
+      const byteCharacters = atob(res.base64Content);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: res.contentType });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = res.fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+      message.success('Xuất dữ liệu Excel thành công');
+    } catch {
+      message.error('Không thể xuất danh sách hồ sơ');
+    } finally {
+      setExporting(false);
+    }
   };
 
   const columns = [
@@ -206,18 +239,27 @@ export const DocumentsPage: React.FC = () => {
     <Card
       title={L('DocumentListTitle')}
       extra={
-        canCreate && (
+        <Space>
           <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              setEditingDoc(null);
-              setFormOpen(true);
-            }}
+            icon={<DownloadOutlined />}
+            loading={exporting}
+            onClick={handleExport}
           >
-            {L('Create')}
+            Xuất Excel
           </Button>
-        )
+          {canCreate && (
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                setEditingDoc(null);
+                setFormOpen(true);
+              }}
+            >
+              {L('Create')}
+            </Button>
+          )}
+        </Space>
       }
     >
       {/* Desktop Filter Bar */}

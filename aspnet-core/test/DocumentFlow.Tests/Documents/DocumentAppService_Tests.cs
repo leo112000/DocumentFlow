@@ -474,4 +474,56 @@ public class DocumentAppService_Tests : DocumentFlowTestBase
             Id = doc.Id, Title = "Sửa sau trả lại", CreatorOuId = ou2.Id, Data = "{\"amount\":1000}"
         }));
     }
+
+    [Fact]
+    public async Task Should_Reject_Document_And_End_Workflow()
+    {
+        var (staffId, managerId, _, ouId, templateId) = await SetupScenarioAsync();
+
+        // 1. Staff tạo và gửi hồ sơ
+        AbpSession.UserId = staffId;
+        var doc = await _documentAppService.CreateAsync(new CreateDocumentInput
+        {
+            TemplateId = templateId,
+            Title = "Hồ sơ xin phê duyệt để test Reject",
+            CreatorOuId = ouId,
+            Data = "{\"amount\": 5000000}"
+        });
+
+        await _documentAppService.SubmitAsync(new SubmitDocumentInput
+        {
+            DocumentId = doc.Id
+        });
+
+        // 2. Manager nhận task và từ chối không có comment -> phải ném UserFriendlyException
+        AbpSession.UserId = managerId;
+        var pending = await _documentAppService.GetMyPendingTasksAsync(new PagedResultRequestDto());
+        pending.Items.Count.ShouldBeGreaterThan(0);
+        var taskId = pending.Items[0].TaskId;
+
+        await Should.ThrowAsync<UserFriendlyException>(() =>
+            _documentAppService.RejectTaskAsync(new ActOnTaskInput
+            {
+                TaskId = taskId,
+                Comment = "" // Rỗng -> lỗi
+            }));
+
+        // 3. Manager từ chối hợp lệ kèm lý do
+        var rejectResult = await _documentAppService.RejectTaskAsync(new ActOnTaskInput
+        {
+            TaskId = taskId,
+            Comment = "Hồ sơ không đủ điều kiện ngân sách"
+        });
+
+        rejectResult.Status.ShouldBe(DocumentStatus.Rejected);
+
+        // 4. Kiểm tra lại chi tiết hồ sơ: trạng thái phải là Rejected
+        var detail = await _documentAppService.GetDetailAsync(doc.Id);
+        detail.Status.ShouldBe(DocumentStatus.Rejected);
+        detail.Histories.Any(h => h.Action == DocumentHistoryAction.Rejected || h.Comment.Contains("ngân sách")).ShouldBeTrue();
+
+        // 5. Task không còn trong danh sách chờ của Manager
+        var remainingPending = await _documentAppService.GetMyPendingTasksAsync(new PagedResultRequestDto());
+        remainingPending.Items.Any(t => t.TaskId == taskId).ShouldBeFalse();
+    }
 }

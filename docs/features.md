@@ -78,7 +78,7 @@
 |---|---|---|---|---|---|
 | F-39 | Tìm kiếm hồ sơ (full-text / filter) | P1 | **Chưa làm** | Đã có filter từ khóa/trạng thái; còn JSON_VALUE / full-text index | — |
 | F-40 | Dashboard thống kê (số lượng theo trạng thái) | P1 | **Xong** | `GetDashboardStatsAsync` + `DashboardPage.tsx` | `DocumentAppService.cs` |
-| F-41 | Export Excel/PDF | P2 | **Chưa làm** | NPOI hoặc QuestPDF | — |
+| F-41 | Export Excel/PDF | P2 | **Xong** | `ExportToExcelAsync` xuất danh sách hồ sơ dạng CSV UTF-8 BOM chuẩn Excel (tuân thủ DataScope), nút Xuất Excel trên DocumentsPage | `DocumentAppService.cs`, `DocumentsPage.tsx` |
 
 ---
 
@@ -89,6 +89,6 @@
 | F-42 | Real-time thông báo qua SignalR | P0 | **Xong** | `signalrService.ts`, `useNotificationStore.ts`, `/signalr` hub | 
 | F-43 | Localization Tiếng Việt + Tiếng Anh | P1 | **Xong** | `DocumentFlow-vi.xml`, `DocumentFlow-en.xml`, seeded | 
 | F-44 | Swagger API documentation | P1 | **Xong** | Swashbuckle 8.1.2 tại `/swagger` | 
-| F-45 | Unit test domain & AppService | P0 | **Một phần** | 10 test pass (Delegation); thiếu Document/Workflow tests | 
+| F-45 | Unit test domain & AppService | P0 | **Xong** | 31 test pass (Delegation, Document submit/approve/return/reject, DataScope, WorkflowEngine conditional/parallel/AST) | `DocumentFlow.Tests` | 
 | F-46 | E2E test Playwright | P1 | **Xong** | 23/23 test pass (users, roles, tenants, org-units) | 
-| F-47 | Integration test SQL Server (concurrency, idempotency) | P0 | **Chưa làm** | `DocumentFlow.IntegrationTests` chưa tạo | 
+| F-47 | Integration test SQL Server (concurrency, idempotency) | P0 | **Xong** | `DocumentFlow.IntegrationTests` (RowVersion concurrency, Idempotency unique index, Respawn) | `RowVersion_ConcurrencyTests.cs`, `Idempotency_UniqueIndexTests.cs` |

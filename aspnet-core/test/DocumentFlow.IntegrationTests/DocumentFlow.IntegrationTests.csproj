@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <!-- Bỏ qua project này khi không có SQL Server LocalDB -->
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.IntegrationTests.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- xUnit -->
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="coverlet.collector" Version="6.0.2" />
+
+    <!-- EF Core + SQL Server (dùng LocalDB hoặc SQL Server thật) -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.5" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.5" />
+
+    <!-- ABP Core + EF -->
+    <PackageReference Include="Abp.EntityFrameworkCore" Version="10.2.0" />
+    <PackageReference Include="Abp.TestBase" Version="10.2.0" />
+
+    <!-- Respawn: reset DB state giữa các test -->
+    <PackageReference Include="Respawn" Version="6.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Tham chiếu các layer của dự án -->
+    <ProjectReference Include="..\..\src\DocumentFlow.EntityFrameworkCore\DocumentFlow.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\src\DocumentFlow.Application\DocumentFlow.Application.csproj" />
+    <ProjectReference Include="..\..\src\DocumentFlow.Core\DocumentFlow.Core.csproj" />
+  </ItemGroup>
+
+</Project>

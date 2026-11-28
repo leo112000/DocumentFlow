@@ -9,5 +9,9 @@ namespace DocumentFlow.Models.TokenAuth
         public int ExpireInSeconds { get; set; }
 
         public long UserId { get; set; }
+
+        public string RefreshToken { get; set; }
+
+        public System.DateTime? RefreshTokenExpireDate { get; set; }
     }
 }

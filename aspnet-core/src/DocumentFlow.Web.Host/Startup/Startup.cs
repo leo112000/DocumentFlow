@@ -8,6 +8,8 @@ using DocumentFlow.Identity;
 using Castle.Facilities.Logging;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -17,6 +19,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading.RateLimiting;
 
 namespace DocumentFlow.Web.Host.Startup
 {
@@ -47,6 +50,21 @@ namespace DocumentFlow.Web.Host.Startup
             AuthConfigurer.Configure(services, _appConfiguration);
 
             services.AddSignalR();
+
+            // Rate Limiting (P1 Security): Chống brute-force cho các endpoint xác thực
+            services.AddRateLimiter(options =>
+            {
+                options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                options.AddPolicy("auth-policy", httpContext =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+                        factory: _ => new FixedWindowRateLimiterOptions
+                        {
+                            AutoReplenishment = true,
+                            PermitLimit = 10,
+                            Window = TimeSpan.FromMinutes(1)
+                        }));
+            });
 
             // Configure CORS for angular2 UI
             services.AddCors(
@@ -89,7 +107,18 @@ namespace DocumentFlow.Web.Host.Startup
 
             app.UseStaticFiles();
 
+            // P1 Security: Thêm các Security Headers chuẩn OWASP
+            app.Use(async (context, next) =>
+            {
+                context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
+                context.Response.Headers.Append("X-Frame-Options", "SAMEORIGIN");
+                context.Response.Headers.Append("Referrer-Policy", "strict-origin-when-cross-origin");
+                await next();
+            });
+
             app.UseRouting();
+
+            app.UseRateLimiter(); // Kích hoạt Rate Limiting
 
             app.UseAuthentication();
             app.UseAuthorization();
@@ -103,18 +132,22 @@ namespace DocumentFlow.Web.Host.Startup
                 endpoints.MapControllerRoute("defaultWithArea", "{area}/{controller=Home}/{action=Index}/{id?}");
             });
 
-            // Enable middleware to serve generated Swagger as a JSON endpoint
-            app.UseSwagger(c => { c.RouteTemplate = "swagger/{documentName}/swagger.json"; });
-
-            // Enable middleware to serve swagger-ui assets (HTML, JS, CSS etc.)
-            app.UseSwaggerUI(options =>
+            // P1 Security: Chỉ bật Swagger trong môi trường Development hoặc Staging, không expose trên Production
+            if (env.IsDevelopment() || env.IsStaging())
             {
-                // specifying the Swagger JSON endpoint.
-                options.SwaggerEndpoint($"/swagger/{_apiVersion}/swagger.json", $"DocumentFlow API {_apiVersion}");
-                options.IndexStream = () => Assembly.GetExecutingAssembly()
-                    .GetManifestResourceStream("DocumentFlow.Web.Host.wwwroot.swagger.ui.index.html");
-                options.DisplayRequestDuration(); // Controls the display of the request duration (in milliseconds) for "Try it out" requests.
-            }); // URL: /swagger
+                // Enable middleware to serve generated Swagger as a JSON endpoint
+                app.UseSwagger(c => { c.RouteTemplate = "swagger/{documentName}/swagger.json"; });
+
+                // Enable middleware to serve swagger-ui assets (HTML, JS, CSS etc.)
+                app.UseSwaggerUI(options =>
+                {
+                    // specifying the Swagger JSON endpoint.
+                    options.SwaggerEndpoint($"/swagger/{_apiVersion}/swagger.json", $"DocumentFlow API {_apiVersion}");
+                    options.IndexStream = () => Assembly.GetExecutingAssembly()
+                        .GetManifestResourceStream("DocumentFlow.Web.Host.wwwroot.swagger.ui.index.html");
+                    options.DisplayRequestDuration(); // Controls the display of the request duration (in milliseconds) for "Try it out" requests.
+                }); // URL: /swagger
+            }
         }
 
         private void ConfigureSwagger(IServiceCollection services)

@@ -21,9 +21,15 @@ namespace DocumentFlow.Controllers
 {
     private const long MaxFileSizeBytes = 20 * 1024 * 1024; // 20 MB
 
-    private static readonly HashSet<string> BlockedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    // P1 Security: Whitelist các định dạng tệp tin cho phép tải lên
+    private static readonly HashSet<string> AllowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        ".exe", ".bat", ".cmd", ".sh", ".ps1", ".msi", ".dll", ".vbs", ".js"
+        // Văn bản & bảng tính
+        ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".csv", ".rtf",
+        // Hình ảnh
+        ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp",
+        // Tệp nén
+        ".zip", ".rar", ".7z", ".tar", ".gz"
     };
 
     private readonly IRepository<DocumentAttachment, Guid> _attachmentRepository;
@@ -58,9 +64,9 @@ namespace DocumentFlow.Controllers
         var originalName = Path.GetFileName(file.FileName);
         var ext = Path.GetExtension(originalName);
 
-        if (!string.IsNullOrEmpty(ext) && BlockedExtensions.Contains(ext))
+        if (string.IsNullOrWhiteSpace(ext) || !AllowedExtensions.Contains(ext))
         {
-            throw new UserFriendlyException($"Định dạng tệp '{ext}' không được phép tải lên vì lý do bảo mật.");
+            throw new UserFriendlyException($"Định dạng tệp '{(string.IsNullOrEmpty(ext) ? "không có phần mở rộng" : ext)}' không được hỗ trợ. Chỉ chấp nhận các tệp tài liệu, bảng tính, hình ảnh và nén thông dụng.");
         }
 
         var attachmentId = SequentialGuidGenerator.Instance.Create();

@@ -9,6 +9,7 @@ using Abp.Authorization;
 using Abp.Domain.Repositories;
 using Abp.Extensions;
 using Abp.Linq.Extensions;
+using Abp.Runtime.Caching;
 using Abp.Runtime.Session;
 using Abp.Timing;
 using Abp.UI;
@@ -35,15 +36,18 @@ public class DocumentTemplateAppService : DocumentFlowAppServiceBase, IDocumentT
     private readonly IRepository<DocumentTemplate, Guid> _templateRepository;
     private readonly IRepository<TemplateVersion, Guid> _versionRepository;
     private readonly IRepository<Document, Guid> _documentRepository;
+    private readonly ICacheManager _cacheManager;
 
     public DocumentTemplateAppService(
         IRepository<DocumentTemplate, Guid> templateRepository,
         IRepository<TemplateVersion, Guid> versionRepository,
-        IRepository<Document, Guid> documentRepository)
+        IRepository<Document, Guid> documentRepository,
+        ICacheManager cacheManager)
     {
         _templateRepository = templateRepository;
         _versionRepository = versionRepository;
         _documentRepository = documentRepository;
+        _cacheManager = cacheManager;
     }
 
     public async Task<PagedResultDto<DocumentTemplateDto>> GetListAsync(GetDocumentTemplatesInput input)
@@ -137,29 +141,34 @@ public class DocumentTemplateAppService : DocumentFlowAppServiceBase, IDocumentT
 
     public async Task<TemplateVersionDto> GetVersionAsync(Guid versionId)
     {
-        var version = await _versionRepository.GetAll()
-            .AsNoTracking()
-            .Where(x => x.Id == versionId)
-            .Select(v => new TemplateVersionDto
-            {
-                Id = v.Id,
-                TemplateId = v.TemplateId,
-                VersionNo = v.VersionNo,
-                Status = v.Status,
-                FormSchema = v.FormSchema,
-                WorkflowDefinition = v.WorkflowDefinition,
-                ChangeNote = v.ChangeNote,
-                PublishedTime = v.PublishedTime,
-                CreationTime = v.CreationTime
-            })
-            .FirstOrDefaultAsync();
-
-        if (version == null)
+        // P2 Performance: Cache các phiên bản biểu mẫu theo VersionId
+        var cacheKey = versionId.ToString();
+        return await _cacheManager.GetCache<string, TemplateVersionDto>("TemplateVersions").GetAsync(cacheKey, async _ =>
         {
-            throw new UserFriendlyException("Không tìm thấy phiên bản biểu mẫu.");
-        }
+            var version = await _versionRepository.GetAll()
+                .AsNoTracking()
+                .Where(x => x.Id == versionId)
+                .Select(v => new TemplateVersionDto
+                {
+                    Id = v.Id,
+                    TemplateId = v.TemplateId,
+                    VersionNo = v.VersionNo,
+                    Status = v.Status,
+                    FormSchema = v.FormSchema,
+                    WorkflowDefinition = v.WorkflowDefinition,
+                    ChangeNote = v.ChangeNote,
+                    PublishedTime = v.PublishedTime,
+                    CreationTime = v.CreationTime
+                })
+                .FirstOrDefaultAsync();
 
-        return version;
+            if (version == null)
+            {
+                throw new UserFriendlyException("Không tìm thấy phiên bản biểu mẫu.");
+            }
+
+            return version;
+        });
     }
 
     [AbpAuthorize(PermissionNames.DocumentFlow_Templates_Manage)]
@@ -271,6 +280,9 @@ public class DocumentTemplateAppService : DocumentFlowAppServiceBase, IDocumentT
         version.UpdateSchema(input.FormSchema, workflowJson, input.ChangeNote);
         await CurrentUnitOfWork.SaveChangesAsync();
 
+        // Xóa cache để cập nhật phiên bản mới nhất
+        await _cacheManager.GetCache("TemplateVersions").RemoveAsync(input.VersionId.ToString());
+
         return ObjectMapper.Map<TemplateVersionDto>(version);
     }
 
@@ -319,6 +331,9 @@ public class DocumentTemplateAppService : DocumentFlowAppServiceBase, IDocumentT
         template.SetPublishedVersion(version.Id);
 
         await CurrentUnitOfWork.SaveChangesAsync();
+
+        // Xóa cache khi publish phiên bản
+        await _cacheManager.GetCache("TemplateVersions").RemoveAsync(version.Id.ToString());
 
         return ObjectMapper.Map<TemplateVersionDto>(version);
     }

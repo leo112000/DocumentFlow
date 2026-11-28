@@ -16,3 +16,7 @@ aspnet-core/docker/mvc/Mvc-Logs/
 
 # DocumentFlow uploaded attachments
 aspnet-core/src/DocumentFlow.Web.Host/App_Data/Attachments/
+
+# Local developer secrets — KHÔNG commit lên git
+aspnet-core/src/DocumentFlow.Web.Host/appsettings.Development.json
+aspnet-core/src/DocumentFlow.Web.Host/appsettings.Local.json

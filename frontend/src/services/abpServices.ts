@@ -14,12 +14,21 @@ export interface AuthenticateResultModel {
   encryptedAccessToken: string;
   expireInSeconds: number;
   userId: number;
+  refreshToken?: string;
+  refreshTokenExpireDate?: string;
 }
 
 export const tokenAuthService = {
   async authenticate(input: AuthenticateModel): Promise<AuthenticateResultModel> {
     const res = await http.post('/api/TokenAuth/Authenticate', input);
     return res.data.result;
+  },
+  async refreshToken(input?: { refreshToken?: string }): Promise<AuthenticateResultModel> {
+    const res = await http.post('/api/TokenAuth/RefreshToken', input || {});
+    return res.data.result;
+  },
+  async logOut(): Promise<void> {
+    await http.post('/api/TokenAuth/LogOut');
   },
 };
 
