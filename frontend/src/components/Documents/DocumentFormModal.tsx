@@ -60,7 +60,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
         });
         const parsedSchema: FormSchema = JSON.parse(editingDoc.formSchema || '{"fields":[]}');
         setSchema(parsedSchema);
-        dynamicForm.setFieldsValue(hydrateFormData(parsedSchema, editingDoc.data));
+        dynamicForm.setFieldsValue(hydrateFormData(parsedSchema, editingDoc.data, editingDoc.attachments));
       } else {
         metaForm.resetFields();
         dynamicForm.resetFields();
@@ -161,7 +161,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
       {schema.fields.length > 0 && (
         <>
           <Divider orientation="left">{L('DocumentDataTab')}</Divider>
-          <DynamicFormRenderer schema={schema} form={dynamicForm} />
+          <DynamicFormRenderer schema={schema} form={dynamicForm} attachments={editingDoc?.attachments} />
         </>
       )}
     </Modal>

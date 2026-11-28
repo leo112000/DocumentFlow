@@ -46,6 +46,7 @@ public class DocumentQueryAppService : DocumentFlowAppServiceBase, IDocumentQuer
     private readonly IRepository<WorkflowTaskAssignee, long> _assigneeRepository;
     private readonly IRepository<OrganizationUnit, long> _ouRepository;
     private readonly IRepository<UserOrganizationUnit, long> _userOuRepository;
+    private readonly IRepository<DocumentAttachment, Guid> _attachmentRepository;
 
     public DocumentQueryAppService(
         IRepository<Document, Guid> documentRepository,
@@ -53,7 +54,8 @@ public class DocumentQueryAppService : DocumentFlowAppServiceBase, IDocumentQuer
         IRepository<WorkflowTask, Guid> taskRepository,
         IRepository<WorkflowTaskAssignee, long> assigneeRepository,
         IRepository<OrganizationUnit, long> ouRepository,
-        IRepository<UserOrganizationUnit, long> userOuRepository)
+        IRepository<UserOrganizationUnit, long> userOuRepository,
+        IRepository<DocumentAttachment, Guid> attachmentRepository)
     {
         _documentRepository = documentRepository;
         _historyRepository = historyRepository;
@@ -61,6 +63,7 @@ public class DocumentQueryAppService : DocumentFlowAppServiceBase, IDocumentQuer
         _assigneeRepository = assigneeRepository;
         _ouRepository = ouRepository;
         _userOuRepository = userOuRepository;
+        _attachmentRepository = attachmentRepository;
     }
 
     public async Task<PagedResultDto<DocumentDto>> GetListAsync(GetDocumentsInput input)
@@ -189,6 +192,24 @@ public class DocumentQueryAppService : DocumentFlowAppServiceBase, IDocumentQuer
             .ToListAsync();
 
         doc.Tasks = tasks;
+
+        var attachments = await _attachmentRepository.GetAll()
+            .AsNoTracking()
+            .Where(a => a.DocumentId == id)
+            .OrderBy(a => a.CreationTime)
+            .Select(a => new DocumentAttachmentDto
+            {
+                Id = a.Id,
+                FileName = a.FileName,
+                ContentType = a.ContentType,
+                SizeBytes = a.SizeBytes,
+                FieldKey = a.FieldKey,
+                CreationTime = a.CreationTime
+            })
+            .ToListAsync();
+
+        doc.Attachments = attachments;
+
         return doc;
     }
 

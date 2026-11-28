@@ -1,4 +1,5 @@
 import http from './httpService';
+import type { DocumentAttachmentDto } from './attachmentService';
 import type { PagedResultDto } from './dto/common';
 import { DocumentHistoryAction, DocumentStatus } from '@/lib/enum';
 
@@ -40,6 +41,7 @@ export interface DocumentDetailDto extends DocumentDto {
   data: string;
   formSchema: string;
   histories: DocumentHistoryDto[];
+  attachments?: DocumentAttachmentDto[];
 }
 
 export interface PendingTaskDto {

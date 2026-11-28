@@ -286,6 +286,7 @@
     <text name="WhenField">When field...</text>
     <text name="CompareValue">Compare value</text>
     <text name="SelectFile">Select Attachment</text>
+    <text name="NoAttachment">No attachment</text>
     <text name="SelectValue">Select value...</text>
     <text name="NoFieldsYet">No fields yet. Click "Add Field".</text>
 

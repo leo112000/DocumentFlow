@@ -250,6 +250,7 @@
     <text name="WhenField" value="Khi trường..." />
     <text name="CompareValue" value="Giá trị so sánh" />
     <text name="SelectFile" value="Chọn tệp đính kèm" />
+    <text name="NoAttachment" value="Chưa có tệp đính kèm" />
     <text name="SelectValue" value="Chọn giá trị..." />
     <text name="NoFieldsYet" value="Chưa có trường nào. Hãy bấm Thêm trường." />
 

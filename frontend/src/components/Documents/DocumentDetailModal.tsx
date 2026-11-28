@@ -98,7 +98,7 @@ export const DocumentDetailModal: React.FC<DocumentDetailModalProps> = ({
           <div className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             {L('DocumentDataTab')}
           </div>
-          <DynamicFormRenderer schema={schema} form={form} readOnly />
+          <DynamicFormRenderer schema={schema} form={form} readOnly attachments={document.attachments} />
         </div>
       </div>
 

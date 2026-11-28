@@ -57,6 +57,7 @@ public class DocumentDetailDto : DocumentDto
     public string FormSchema { get; set; }
     public List<DocumentHistoryDto> Histories { get; set; } = new();
     public List<DocumentTaskItemDto> Tasks { get; set; } = new();
+    public List<DocumentAttachmentDto> Attachments { get; set; } = new();
 }
 
 public class PendingTaskDto

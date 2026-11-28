@@ -6,6 +6,7 @@ export interface DocumentAttachmentDto {
   fileName: string;
   contentType: string;
   sizeBytes: number;
+  fieldKey?: string;
   creationTime: string;
 }
 
