@@ -11,9 +11,11 @@ using Abp.Extensions;
 using Abp.Linq.Extensions;
 using Abp.Notifications;
 using Abp.Runtime.Session;
+using Abp.Timing;
 using Abp.UI;
 using DocumentFlow.Authorization;
 using DocumentFlow.Delegations.Dto;
+using DocumentFlow.Workflows;
 using Microsoft.EntityFrameworkCore;
 
 namespace DocumentFlow.Delegations;
@@ -31,13 +33,19 @@ public class DelegationAppService : DocumentFlowAppServiceBase, IDelegationAppSe
         };
 
     private readonly IRepository<Delegation, Guid> _delegationRepository;
+    private readonly IRepository<WorkflowTask, Guid> _taskRepository;
+    private readonly IRepository<WorkflowTaskAssignee, long> _assigneeRepository;
     private readonly INotificationPublisher _notificationPublisher;
 
     public DelegationAppService(
         IRepository<Delegation, Guid> delegationRepository,
+        IRepository<WorkflowTask, Guid> taskRepository,
+        IRepository<WorkflowTaskAssignee, long> assigneeRepository,
         INotificationPublisher notificationPublisher)
     {
         _delegationRepository = delegationRepository;
+        _taskRepository = taskRepository;
+        _assigneeRepository = assigneeRepository;
         _notificationPublisher = notificationPublisher;
     }
 
@@ -158,6 +166,37 @@ public class DelegationAppService : DocumentFlowAppServiceBase, IDelegationAppSe
         await _delegationRepository.InsertAsync(delegation);
         await CurrentUnitOfWork.SaveChangesAsync();
 
+        // Tự động gán quyền xử lý (WorkflowTaskAssignee) cho các nhiệm vụ đang chờ của fromUserId
+        var now = Clock.Now;
+        if (delegation.IsActive && delegation.StartDate <= now && delegation.EndDate >= now)
+        {
+            var pendingTaskIds = await (
+                from t in _taskRepository.GetAll()
+                join a in _assigneeRepository.GetAll() on t.Id equals a.TaskId
+                where a.UserId == fromUserId &&
+                      a.ActedTime == null &&
+                      t.Status == WorkflowTaskStatus.Pending &&
+                      (delegation.TemplateId == null || t.Document.TemplateId == delegation.TemplateId)
+                select t.Id
+            ).Distinct().ToListAsync();
+
+            var existingToUserTaskIds = await _assigneeRepository.GetAll()
+                .Where(a => pendingTaskIds.Contains(a.TaskId) && a.UserId == input.ToUserId)
+                .Select(a => a.TaskId)
+                .ToListAsync();
+
+            foreach (var taskId in pendingTaskIds.Except(existingToUserTaskIds))
+            {
+                await _assigneeRepository.InsertAsync(new WorkflowTaskAssignee(
+                    taskId,
+                    input.ToUserId,
+                    originalUserId: fromUserId,
+                    delegationId: delegation.Id));
+            }
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+
         await _notificationPublisher.PublishAsync(
             "DocumentFlow.DelegationReceived",
             new MessageNotificationData($"{fromUser.UserName} đã ủy quyền xử lý hồ sơ cho bạn ({input.StartDate:dd/MM/yyyy} - {input.EndDate:dd/MM/yyyy})."),
@@ -185,6 +224,17 @@ public class DelegationAppService : DocumentFlowAppServiceBase, IDelegationAppSe
         }
 
         delegation.Deactivate();
+
+        // Thu hồi các assignee ủy quyền chưa xử lý gắn với delegation này
+        var unactedAssignees = await _assigneeRepository.GetAll()
+            .Where(a => a.DelegationId == delegation.Id && a.ActedTime == null)
+            .ToListAsync();
+
+        foreach (var assignee in unactedAssignees)
+        {
+            await _assigneeRepository.DeleteAsync(assignee);
+        }
+
         await CurrentUnitOfWork.SaveChangesAsync();
     }
 
