@@ -120,7 +120,7 @@ export const DelegationsPage: React.FC = () => {
       align: 'right' as const,
       render: (_: unknown, row: DelegationDto) => {
         const canDeactivateThis =
-          canManage && row.isActive && (canManageAll || row.fromUserId === currentUserId || row.toUserId === currentUserId);
+          canManage && row.isActive && (canManageAll || row.fromUserId === currentUserId);
         return canDeactivateThis ? (
           <Popconfirm
             title={L('DeactivateConfirm')}
@@ -186,7 +186,7 @@ export const DelegationsPage: React.FC = () => {
             subTitle={row.reason || `${new Date(row.startDate).toLocaleDateString()} - ${new Date(row.endDate).toLocaleDateString()}`}
             metricSub={new Date(row.endDate).toLocaleDateString('vi-VN')}
             actionNode={
-              canManage && row.isActive && (canManageAll || row.fromUserId === currentUserId || row.toUserId === currentUserId) ? (
+              canManage && row.isActive && (canManageAll || row.fromUserId === currentUserId) ? (
                 <Popconfirm
                   title={L('DeactivateConfirm')}
                   onConfirm={() => handleDeactivate(row.id)}
