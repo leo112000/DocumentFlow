@@ -26,9 +26,7 @@ Thiết kế chi tiết: [docs/PROJECT_GUIDE.md](docs/PROJECT_GUIDE.md) · ERD &
 | `aspnet-core/src/DocumentFlow.Migrator/` | Console chạy migration + seed | API endpoint, UI |
 | `aspnet-core/src/DocumentFlow.Web.Core/` | `TokenAuthController`, JWT, SignalR wiring, Web Module | Logic nghiệp vụ, `DbContext` |
 | `aspnet-core/src/DocumentFlow.Web.Host/` | `Startup.cs`, `appsettings*.json`, Swagger, `/signalr` | Entity, AppService |
-| `aspnet-core/src/DocumentFlow.Web.Mvc/` | Template MVC cũ của ABP | **KHÔNG sửa, KHÔNG thêm code** (sẽ gỡ khỏi solution) |
 | `aspnet-core/test/DocumentFlow.Tests/` | Unit & Application test (`Abp.TestBase` + InMemory) | Phụ thuộc HTTP server thật |
-| `aspnet-core/test/DocumentFlow.Web.Tests/` | Web/Controller integration test (`Abp.AspNetCore.TestBase`) | Production code |
 | `aspnet-core/test/DocumentFlow.IntegrationTests/` *(cần tạo)* | Test với SQL Server thật (LocalDB/Testcontainers) | Mock DB |
 | `frontend/` | SPA React, `e2e/` Playwright | Logic phân quyền thay backend (FE chỉ ẩn/hiện; backend luôn kiểm tra lại) |
 
