@@ -12,5 +12,7 @@ public interface IDelegationAppService : IApplicationService
 
     Task<DelegationDto> CreateAsync(CreateDelegationInput input);
 
+    Task<ListResultDto<DelegationUserLookupDto>> GetAssignableUsersAsync();
+
     Task DeactivateAsync(EntityDto<Guid> input);
 }

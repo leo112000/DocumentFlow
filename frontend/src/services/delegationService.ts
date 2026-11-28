@@ -1,6 +1,12 @@
 import http from './httpService';
 import type { PagedResultDto } from './dto/common';
 
+export interface DelegationUserLookupDto {
+  id: number;
+  userName: string;
+  fullName: string;
+}
+
 export interface DelegationDto {
   id: string;
   fromUserId: number;
@@ -37,5 +43,10 @@ export const delegationService = {
 
   async deactivate(id: string): Promise<void> {
     await http.post('/api/services/app/Delegation/Deactivate', null, { params: { id } });
+  },
+
+  async getAssignableUsers(): Promise<DelegationUserLookupDto[]> {
+    const res = await http.get('/api/services/app/Delegation/GetAssignableUsers');
+    return res.data.result.items;
   },
 };

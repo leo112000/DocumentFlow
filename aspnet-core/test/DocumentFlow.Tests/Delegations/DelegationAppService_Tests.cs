@@ -70,4 +70,24 @@ public class DelegationAppService_Tests : DocumentFlowTestBase
             entity.IsActive.ShouldBeFalse();
         });
     }
+
+    [Fact]
+    public async Task Should_Get_Assignable_Users_Excluding_Current_User()
+    {
+        var otherUser = await _userAppService.CreateAsync(new CreateUserDto
+        {
+            UserName = "assignable.colleague",
+            Name = "Colleague",
+            Surname = "Test",
+            EmailAddress = "colleague@example.com",
+            IsActive = true,
+            Password = "123qwe"
+        });
+
+        var assignable = await _delegationAppService.GetAssignableUsersAsync();
+
+        assignable.ShouldNotBeNull();
+        assignable.Items.ShouldContain(u => u.Id == otherUser.Id);
+        assignable.Items.ShouldNotContain(u => u.Id == AbpSession.UserId.Value);
+    }
 }

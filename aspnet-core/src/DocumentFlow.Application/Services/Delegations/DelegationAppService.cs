@@ -87,6 +87,26 @@ public class DelegationAppService : DocumentFlowAppServiceBase, IDelegationAppSe
     }
 
     [AbpAuthorize(PermissionNames.DocumentFlow_Delegations_Manage)]
+    public async Task<ListResultDto<DelegationUserLookupDto>> GetAssignableUsersAsync()
+    {
+        var currentUserId = AbpSession.GetUserId();
+        var users = await UserManager.Users
+            .AsNoTracking()
+            .Where(u => u.IsActive && u.Id != currentUserId)
+            .OrderBy(u => u.Surname)
+            .ThenBy(u => u.Name)
+            .Select(u => new DelegationUserLookupDto
+            {
+                Id = u.Id,
+                UserName = u.UserName,
+                FullName = (u.Surname + " " + u.Name).Trim()
+            })
+            .ToListAsync();
+
+        return new ListResultDto<DelegationUserLookupDto>(users);
+    }
+
+    [AbpAuthorize(PermissionNames.DocumentFlow_Delegations_Manage)]
     public async Task<DelegationDto> CreateAsync(CreateDelegationInput input)
     {
         var currentUserId = AbpSession.GetUserId();

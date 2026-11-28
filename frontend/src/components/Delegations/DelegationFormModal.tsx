@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { DatePicker, Form, Input, Modal, Select } from 'antd';
 import { L } from '@/lib/abpUtility';
-import { userService } from '@/services/abpServices';
+import { delegationService, type DelegationUserLookupDto } from '@/services/delegationService';
 
 interface DelegationFormModalProps {
   open: boolean;
@@ -22,12 +22,12 @@ export const DelegationFormModal: React.FC<DelegationFormModalProps> = ({
   onSubmit,
 }) => {
   const [form] = Form.useForm();
-  const [users, setUsers] = useState<{ id: number; userName: string; fullName: string }[]>([]);
+  const [users, setUsers] = useState<DelegationUserLookupDto[]>([]);
 
   useEffect(() => {
     if (open) {
       form.resetFields();
-      userService.getAll({ skipCount: 0, maxResultCount: 100 }).then((res) => setUsers(res.items));
+      delegationService.getAssignableUsers().then(setUsers);
     }
   }, [open, form]);
 
