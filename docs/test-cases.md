@@ -79,9 +79,10 @@
 | TC-E-15 | Thêm vai trò vào phòng ban | OU và role tồn tại | Chọn OU → tab Roles → Thêm | Role xuất hiện trong tab | **Pass** |
 | TC-E-16 | Di chuyển phòng ban | OU con tồn tại | Move → chọn cha mới | OU xuất hiện dưới cha mới | **Pass** |
 | TC-E-17 | Xoá phòng ban | OU tồn tại | Delete → Confirm | OU biến mất khỏi cây | **Pass** |
-| TC-E-18 | Tạo hồ sơ | Server chạy, đăng nhập | Chọn loại hồ sơ → điền form → Lưu nháp | Hồ sơ trạng thái Draft | **Chưa viết** |
-| TC-E-19 | Gửi hồ sơ | Hồ sơ Draft | Submit | Trạng thái chuyển InProgress; người xử lý nhận thông báo | **Chưa viết** |
-| TC-E-20 | Phê duyệt hồ sơ | Hồ sơ InProgress, đăng nhập approver | Approve | Chuyển bước tiếp hoặc Approved | **Chưa viết** |
-| TC-E-21 | Trả lại hồ sơ | Hồ sơ InProgress | Return + ghi chú | Trạng thái Returned; người tạo nhận thông báo | **Chưa viết** |
-| TC-E-22 | Từ chối hồ sơ | Hồ sơ InProgress | Reject + ghi chú | Trạng thái Rejected; kết thúc quy trình | **Chưa viết** |
-| TC-E-23 | Real-time thông báo SignalR | 2 tab mở | Tab 1 submit hồ sơ | Tab 2 (approver) nhận thông báo tức thì | **Chưa viết** |
+| TC-E-18 | Tạo hồ sơ | Server chạy, đăng nhập | Chọn loại hồ sơ → điền form → Lưu nháp | Hồ sơ trạng thái Draft | **Pass** |
+| TC-E-19 | Gửi hồ sơ | Hồ sơ Draft | Submit | Trạng thái chuyển InProgress; người xử lý nhận nhiệm vụ | **Pass** |
+| TC-E-20 | Phê duyệt hồ sơ | Hồ sơ InProgress, đăng nhập approver | Approve | Chuyển bước tiếp hoặc Approved | **Pass** |
+| TC-E-21 | Trả lại hồ sơ | Hồ sơ InProgress | Return + ghi chú | Trạng thái Returned; người tạo nhận thông báo | **Pass** |
+| TC-E-22 | Từ chối hồ sơ | Hồ sơ InProgress | Reject + ghi chú | Trạng thái Rejected; kết thúc quy trình | **Pass** |
+| TC-E-23 | Xuất Excel danh sách hồ sơ | Trang hồ sơ | Bấm Xuất Excel | Tải về file `.xlsx` thành công | **Pass** |
+| TC-E-24 | Real-time thông báo SignalR | 2 tab mở | Tab 1 submit hồ sơ | Tab 2 (approver) nhận thông báo tức thì | **Chưa viết** |
