@@ -6,16 +6,16 @@ import { ResponsiveTableCardList, MobileTouchCard } from '@/components/Common/Re
 import StatusPill from '@/components/Common/StatusPill';
 import ResetPasswordModal from '@/components/Users/ResetPasswordModal';
 import UserFormModal from '@/components/Users/UserFormModal';
+import { useDebounce } from '@/hooks/useDebounce';
 import { PermissionNames } from '@/lib/appconst';
 import { isGranted, L } from '@/lib/abpUtility';
-import type { UserDto } from '@/services/abpServices';
-import { useUserStore } from '@/stores/useUserStore';
-import { useDebounce } from '@/hooks/useDebounce';
+import { type UserDto, userService } from '@/services/abpServices';
+import type { PagedResultDto } from '@/services/dto/common';
 
 export const UsersPage: React.FC = () => {
-  const { users, loading, fetchUsers, deleteUser, toggleUserActive } = useUserStore();
   const canActivate = isGranted(PermissionNames.Pages_Users_Activation);
-
+  const [users, setUsers] = useState<PagedResultDto<UserDto>>({ totalCount: 0, items: [] });
+  const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [keyword, setKeyword] = useState('');
@@ -24,17 +24,47 @@ export const UsersPage: React.FC = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [resetTarget, setResetTarget] = useState<UserDto | null>(null);
 
-  const loadData = useCallback(() => {
-    fetchUsers({
-      skipCount: (page - 1) * pageSize,
-      maxResultCount: pageSize,
-      keyword: debouncedKeyword || undefined,
-    });
-  }, [fetchUsers, debouncedKeyword, page, pageSize]);
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await userService.getAll({
+        skipCount: (page - 1) * pageSize,
+        maxResultCount: pageSize,
+        keyword: debouncedKeyword || undefined,
+      });
+      setUsers(res);
+    } finally {
+      setLoading(false);
+    }
+  }, [debouncedKeyword, page, pageSize]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  const handleToggleActive = async (user: UserDto, checked: boolean) => {
+    try {
+      if (checked) {
+        await userService.activate(user.id);
+      } else {
+        await userService.deActivate(user.id);
+      }
+      message.success(checked ? 'User activated' : 'User deactivated');
+      loadData();
+    } catch {
+      message.error('Failed to change user activation');
+    }
+  };
+
+  const handleDeleteUser = async (id: number) => {
+    try {
+      await userService.delete({ id });
+      message.success('User deleted');
+      loadData();
+    } catch {
+      message.error('Failed to delete user');
+    }
+  };
 
   const columns: ColumnsType<UserDto> = [
     {
@@ -52,28 +82,33 @@ export const UsersPage: React.FC = () => {
       title: L('EmailAddress') || 'Email',
       dataIndex: 'emailAddress',
       key: 'emailAddress',
-      className: 'text-slate-600',
     },
     {
-      title: L('IsActive') || 'Status',
+      title: L('IsActive') || 'Active',
       dataIndex: 'isActive',
       key: 'isActive',
-      width: 120,
-      render: (active: boolean, record) =>
-        canActivate ? (
-          <Switch
-            size="small"
-            checked={active}
-            onChange={async (checked) => {
-              await toggleUserActive(record.id, checked);
-              message.success(checked ? 'User activated' : 'User deactivated');
-            }}
-          />
-        ) : (
-          <Tag color={active ? 'green' : 'red'} className="rounded-full">
-            {active ? L('Yes') || 'Active' : L('No') || 'Inactive'}
-          </Tag>
-        ),
+      width: 100,
+      render: (active: boolean, record) => (
+        <Switch
+          checked={active}
+          disabled={!canActivate}
+          onChange={(checked) => handleToggleActive(record, checked)}
+        />
+      ),
+    },
+    {
+      title: L('Roles') || 'Roles',
+      dataIndex: 'roleNames',
+      key: 'roleNames',
+      render: (roles: string[]) => (
+        <Space size={[0, 4]} wrap>
+          {(roles || []).map((r) => (
+            <Tag key={r} color="blue" className="rounded-full">
+              {r}
+            </Tag>
+          ))}
+        </Space>
+      ),
     },
     {
       title: L('Actions') || 'Actions',
@@ -82,6 +117,14 @@ export const UsersPage: React.FC = () => {
       align: 'right',
       render: (_, record) => (
         <Space>
+          <Tooltip title={L('ResetPassword') || 'Reset Password'}>
+            <Button
+              type="text"
+              size="small"
+              icon={<KeyOutlined />}
+              onClick={() => setResetTarget(record)}
+            />
+          </Tooltip>
           <Tooltip title={L('Edit') || 'Edit'}>
             <Button
               type="text"
@@ -93,20 +136,9 @@ export const UsersPage: React.FC = () => {
               }}
             />
           </Tooltip>
-          <Tooltip title={L('ResetPassword') || 'Reset Password'}>
-            <Button
-              type="text"
-              size="small"
-              icon={<KeyOutlined />}
-              onClick={() => setResetTarget(record)}
-            />
-          </Tooltip>
           <Popconfirm
             title="Delete this user?"
-            onConfirm={async () => {
-              await deleteUser(record.id);
-              message.success('User deleted');
-            }}
+            onConfirm={() => handleDeleteUser(record.id)}
             okText="Delete"
             okButtonProps={{ danger: true }}
           >
@@ -127,33 +159,34 @@ export const UsersPage: React.FC = () => {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Input.Search
-            allowClear
-            placeholder={L('SearchWithThreeDot') || 'Search users...'}
-            onSearch={(val) => {
+            placeholder={L('SearchWithThreeDot') || 'Search...'}
+            value={keyword}
+            onChange={(e) => {
+              setKeyword(e.target.value);
               setPage(1);
-              setKeyword(val);
             }}
-            className="w-60"
+            className="w-full sm:w-64"
+            allowClear
           />
           <Button
             type="primary"
             icon={<PlusOutlined />}
-            className="!bg-indigo-600"
             onClick={() => {
               setEditingId(null);
               setModalOpen(true);
             }}
+            className="w-full sm:w-auto"
           >
-            {L('Create')}
+            {L('CreateNewUser') || 'Create User'}
           </Button>
         </div>
       </div>
 
       <ResponsiveTableCardList<UserDto>
-        rowKey="id"
-        columns={columns}
-        dataSource={users.items}
         loading={loading}
+        dataSource={users.items}
+        columns={columns}
+        rowKey="id"
         pagination={{
           current: page,
           pageSize,
@@ -178,6 +211,14 @@ export const UsersPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Button
                   size="small"
+                  icon={<KeyOutlined />}
+                  onClick={() => setResetTarget(record)}
+                  className="min-h-[34px]"
+                >
+                  Reset
+                </Button>
+                <Button
+                  size="small"
                   icon={<EditOutlined />}
                   onClick={() => {
                     setEditingId(record.id);
@@ -187,20 +228,9 @@ export const UsersPage: React.FC = () => {
                 >
                   {L('Edit') || 'Edit'}
                 </Button>
-                <Button
-                  size="small"
-                  icon={<KeyOutlined />}
-                  onClick={() => setResetTarget(record)}
-                  className="min-h-[34px]"
-                >
-                  {L('ResetPassword') || 'Reset'}
-                </Button>
                 <Popconfirm
                   title="Delete this user?"
-                  onConfirm={async () => {
-                    await deleteUser(record.id);
-                    message.success('User deleted');
-                  }}
+                  onConfirm={() => handleDeleteUser(record.id)}
                   okText="Delete"
                   okButtonProps={{ danger: true }}
                 >
@@ -221,7 +251,10 @@ export const UsersPage: React.FC = () => {
         onSaved={loadData}
       />
 
-      <ResetPasswordModal target={resetTarget} onClose={() => setResetTarget(null)} />
+      <ResetPasswordModal
+        target={resetTarget}
+        onClose={() => setResetTarget(null)}
+      />
     </Card>
   );
 };

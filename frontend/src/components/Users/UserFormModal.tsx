@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Checkbox, Form, Input, Modal, Tabs, message } from 'antd';
 import { L } from '@/lib/abpUtility';
-import { useUserStore } from '@/stores/useUserStore';
+import { type RoleOptionDto, userService } from '@/services/abpServices';
 
 interface UserFormModalProps {
   open: boolean;
@@ -11,7 +11,7 @@ interface UserFormModalProps {
 }
 
 export const UserFormModal: React.FC<UserFormModalProps> = ({ open, editingId, onClose, onSaved }) => {
-  const { roles, fetchRoles, getUser, createUser, updateUser } = useUserStore();
+  const [roles, setRoles] = useState<RoleOptionDto[]>([]);
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
 
@@ -19,10 +19,11 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({ open, editingId, o
     if (!open) return;
     let active = true;
     (async () => {
-      await fetchRoles();
+      const roleList = await userService.getRoles();
       if (!active) return;
+      setRoles(roleList);
       if (editingId) {
-        const user = await getUser(editingId);
+        const user = await userService.get({ id: editingId });
         if (active) {
           form.setFieldsValue({ ...user, roleNames: user.roleNames || [] });
         }
@@ -34,7 +35,7 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({ open, editingId, o
     return () => {
       active = false;
     };
-  }, [open, editingId, fetchRoles, form, getUser]);
+  }, [open, editingId, form]);
 
   const handleOk = async () => {
     const values = await form.validateFields();
@@ -50,10 +51,10 @@ export const UserFormModal: React.FC<UserFormModalProps> = ({ open, editingId, o
         ...(editingId ? { id: editingId } : { password: values.password }),
       };
       if (editingId) {
-        await updateUser(payload);
+        await userService.update(payload);
         message.success('User updated');
       } else {
-        await createUser(payload);
+        await userService.create(payload);
         message.success('User created');
       }
       onClose();

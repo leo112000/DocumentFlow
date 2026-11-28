@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Checkbox, Form, Input, Modal, Tabs, message } from 'antd';
 import { L } from '@/lib/abpUtility';
-import { useRoleStore } from '@/stores/useRoleStore';
+import { type PermissionDto, roleService } from '@/services/abpServices';
 
 interface RoleFormModalProps {
   open: boolean;
@@ -11,7 +11,7 @@ interface RoleFormModalProps {
 }
 
 export const RoleFormModal: React.FC<RoleFormModalProps> = ({ open, editingId, onClose, onSaved }) => {
-  const { allPermissions, fetchAllPermissions, getRoleForEdit, createRole, updateRole } = useRoleStore();
+  const [allPermissions, setAllPermissions] = useState<PermissionDto[]>([]);
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
 
@@ -19,10 +19,11 @@ export const RoleFormModal: React.FC<RoleFormModalProps> = ({ open, editingId, o
     if (!open) return;
     let active = true;
     (async () => {
-      await fetchAllPermissions();
+      const perms = await roleService.getAllPermissions();
       if (!active) return;
+      setAllPermissions(perms);
       if (editingId) {
-        const data = await getRoleForEdit(editingId);
+        const data = await roleService.getRoleForEdit({ id: editingId });
         if (active) {
           form.setFieldsValue({
             name: data.role.name,
@@ -39,7 +40,7 @@ export const RoleFormModal: React.FC<RoleFormModalProps> = ({ open, editingId, o
     return () => {
       active = false;
     };
-  }, [open, editingId, fetchAllPermissions, form, getRoleForEdit]);
+  }, [open, editingId, form]);
 
   const handleOk = async () => {
     const values = await form.validateFields();
@@ -53,10 +54,10 @@ export const RoleFormModal: React.FC<RoleFormModalProps> = ({ open, editingId, o
         ...(editingId ? { id: editingId } : {}),
       };
       if (editingId) {
-        await updateRole(payload);
+        await roleService.update(payload);
         message.success('Role updated');
       } else {
-        await createRole(payload);
+        await roleService.create(payload);
         message.success('Role created');
       }
       onClose();

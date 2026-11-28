@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Checkbox, Form, Input, Modal, message } from 'antd';
 import { L } from '@/lib/abpUtility';
-import { useTenantStore } from '@/stores/useTenantStore';
+import { tenantService } from '@/services/abpServices';
 
 interface TenantFormModalProps {
   open: boolean;
@@ -11,7 +11,6 @@ interface TenantFormModalProps {
 }
 
 export const TenantFormModal: React.FC<TenantFormModalProps> = ({ open, editingId, onClose, onSaved }) => {
-  const { getTenant, createTenant, updateTenant } = useTenantStore();
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
 
@@ -20,7 +19,7 @@ export const TenantFormModal: React.FC<TenantFormModalProps> = ({ open, editingI
     let active = true;
     (async () => {
       if (editingId) {
-        const tenant = await getTenant(editingId);
+        const tenant = await tenantService.get({ id: editingId });
         if (active) form.setFieldsValue(tenant);
       } else {
         form.resetFields();
@@ -30,14 +29,14 @@ export const TenantFormModal: React.FC<TenantFormModalProps> = ({ open, editingI
     return () => {
       active = false;
     };
-  }, [open, editingId, form, getTenant]);
+  }, [open, editingId, form]);
 
   const handleOk = async () => {
     const values = await form.validateFields();
     setSaving(true);
     try {
       if (editingId) {
-        await updateTenant({
+        await tenantService.update({
           id: editingId,
           tenancyName: values.tenancyName,
           name: values.name,
@@ -45,7 +44,7 @@ export const TenantFormModal: React.FC<TenantFormModalProps> = ({ open, editingI
         });
         message.success('Tenant updated');
       } else {
-        await createTenant({
+        await tenantService.create({
           tenancyName: values.tenancyName,
           name: values.name,
           adminEmailAddress: values.adminEmailAddress,

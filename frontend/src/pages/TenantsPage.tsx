@@ -5,30 +5,48 @@ import type { ColumnsType } from 'antd/es/table';
 import { ResponsiveTableCardList, MobileTouchCard } from '@/components/Common/ResponsiveTableCardList';
 import StatusPill from '@/components/Common/StatusPill';
 import TenantFormModal from '@/components/Tenants/TenantFormModal';
+import { useDebounce } from '@/hooks/useDebounce';
 import { L } from '@/lib/abpUtility';
-import type { TenantDto } from '@/services/abpServices';
-import { useTenantStore } from '@/stores/useTenantStore';
+import { type TenantDto, tenantService } from '@/services/abpServices';
+import type { PagedResultDto } from '@/services/dto/common';
 
 export const TenantsPage: React.FC = () => {
-  const { tenants, loading, fetchTenants, deleteTenant } = useTenantStore();
-
+  const [tenants, setTenants] = useState<PagedResultDto<TenantDto>>({ totalCount: 0, items: [] });
+  const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [keyword, setKeyword] = useState('');
+  const debouncedKeyword = useDebounce(keyword, 400);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
 
-  const loadData = useCallback(() => {
-    fetchTenants({
-      skipCount: (page - 1) * pageSize,
-      maxResultCount: pageSize,
-      keyword: keyword || undefined,
-    });
-  }, [fetchTenants, keyword, page, pageSize]);
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await tenantService.getAll({
+        skipCount: (page - 1) * pageSize,
+        maxResultCount: pageSize,
+        keyword: debouncedKeyword || undefined,
+      });
+      setTenants(res);
+    } finally {
+      setLoading(false);
+    }
+  }, [debouncedKeyword, page, pageSize]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  const handleDeleteTenant = async (id: number) => {
+    try {
+      await tenantService.delete({ id });
+      message.success('Tenant deleted');
+      loadData();
+    } catch {
+      message.error('Failed to delete tenant');
+    }
+  };
 
   const columns: ColumnsType<TenantDto> = [
     {
@@ -71,10 +89,7 @@ export const TenantsPage: React.FC = () => {
           />
           <Popconfirm
             title="Delete this tenant?"
-            onConfirm={async () => {
-              await deleteTenant(record.id);
-              message.success('Tenant deleted');
-            }}
+            onConfirm={() => handleDeleteTenant(record.id)}
             okText="Delete"
             okButtonProps={{ danger: true }}
           >
@@ -95,33 +110,34 @@ export const TenantsPage: React.FC = () => {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Input.Search
-            allowClear
-            placeholder={L('SearchWithThreeDot') || 'Search tenants...'}
-            onSearch={(val) => {
+            placeholder={L('SearchWithThreeDot') || 'Search...'}
+            value={keyword}
+            onChange={(e) => {
+              setKeyword(e.target.value);
               setPage(1);
-              setKeyword(val);
             }}
-            className="w-60"
+            className="w-full sm:w-64"
+            allowClear
           />
           <Button
             type="primary"
             icon={<PlusOutlined />}
-            className="!bg-indigo-600"
             onClick={() => {
               setEditingId(null);
               setModalOpen(true);
             }}
+            className="w-full sm:w-auto"
           >
-            {L('Create')}
+            {L('CreateNewTenant') || 'Create Tenant'}
           </Button>
         </div>
       </div>
 
       <ResponsiveTableCardList<TenantDto>
-        rowKey="id"
-        columns={columns}
-        dataSource={tenants.items}
         loading={loading}
+        dataSource={tenants.items}
+        columns={columns}
+        rowKey="id"
         pagination={{
           current: page,
           pageSize,
@@ -141,6 +157,7 @@ export const TenantsPage: React.FC = () => {
               </StatusPill>
             }
             title={record.name}
+            subTitle={record.name}
             actionNode={
               <div className="flex items-center gap-2">
                 <Button
@@ -156,10 +173,7 @@ export const TenantsPage: React.FC = () => {
                 </Button>
                 <Popconfirm
                   title="Delete this tenant?"
-                  onConfirm={async () => {
-                    await deleteTenant(record.id);
-                    message.success('Tenant deleted');
-                  }}
+                  onConfirm={() => handleDeleteTenant(record.id)}
                   okText="Delete"
                   okButtonProps={{ danger: true }}
                 >

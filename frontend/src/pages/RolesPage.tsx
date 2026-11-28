@@ -5,14 +5,14 @@ import type { ColumnsType } from 'antd/es/table';
 import { ResponsiveTableCardList, MobileTouchCard } from '@/components/Common/ResponsiveTableCardList';
 import StatusPill from '@/components/Common/StatusPill';
 import RoleFormModal from '@/components/Roles/RoleFormModal';
-import { L } from '@/lib/abpUtility';
-import type { RoleDto } from '@/services/abpServices';
-import { useRoleStore } from '@/stores/useRoleStore';
 import { useDebounce } from '@/hooks/useDebounce';
+import { L } from '@/lib/abpUtility';
+import { type RoleDto, roleService } from '@/services/abpServices';
+import type { PagedResultDto } from '@/services/dto/common';
 
 export const RolesPage: React.FC = () => {
-  const { roles, loading, fetchRoles, deleteRole } = useRoleStore();
-
+  const [roles, setRoles] = useState<PagedResultDto<RoleDto>>({ totalCount: 0, items: [] });
+  const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [keyword, setKeyword] = useState('');
@@ -20,17 +20,33 @@ export const RolesPage: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
 
-  const loadData = useCallback(() => {
-    fetchRoles({
-      skipCount: (page - 1) * pageSize,
-      maxResultCount: pageSize,
-      keyword: debouncedKeyword || undefined,
-    });
-  }, [fetchRoles, debouncedKeyword, page, pageSize]);
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await roleService.getAll({
+        skipCount: (page - 1) * pageSize,
+        maxResultCount: pageSize,
+        keyword: debouncedKeyword || undefined,
+      });
+      setRoles(res);
+    } finally {
+      setLoading(false);
+    }
+  }, [debouncedKeyword, page, pageSize]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  const handleDeleteRole = async (id: number) => {
+    try {
+      await roleService.delete({ id });
+      message.success('Role deleted');
+      loadData();
+    } catch {
+      message.error('Failed to delete role');
+    }
+  };
 
   const columns: ColumnsType<RoleDto> = [
     {
@@ -48,7 +64,7 @@ export const RolesPage: React.FC = () => {
       title: L('Description') || 'Description',
       dataIndex: 'description',
       key: 'description',
-      className: 'text-slate-500',
+      render: (text) => <span className="text-slate-500">{text || '-'}</span>,
     },
     {
       title: L('Actions') || 'Actions',
@@ -68,10 +84,7 @@ export const RolesPage: React.FC = () => {
           />
           <Popconfirm
             title="Delete this role?"
-            onConfirm={async () => {
-              await deleteRole(record.id);
-              message.success('Role deleted');
-            }}
+            onConfirm={() => handleDeleteRole(record.id)}
             okText="Delete"
             okButtonProps={{ danger: true }}
           >
@@ -92,33 +105,34 @@ export const RolesPage: React.FC = () => {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Input.Search
-            allowClear
-            placeholder={L('SearchWithThreeDot') || 'Search roles...'}
-            onSearch={(val) => {
+            placeholder={L('SearchWithThreeDot') || 'Search...'}
+            value={keyword}
+            onChange={(e) => {
+              setKeyword(e.target.value);
               setPage(1);
-              setKeyword(val);
             }}
-            className="w-60"
+            className="w-full sm:w-64"
+            allowClear
           />
           <Button
             type="primary"
             icon={<PlusOutlined />}
-            className="!bg-indigo-600"
             onClick={() => {
               setEditingId(null);
               setModalOpen(true);
             }}
+            className="w-full sm:w-auto"
           >
-            {L('Create')}
+            {L('CreateNewRole') || 'Create Role'}
           </Button>
         </div>
       </div>
 
       <ResponsiveTableCardList<RoleDto>
-        rowKey="id"
-        columns={columns}
-        dataSource={roles.items}
         loading={loading}
+        dataSource={roles.items}
+        columns={columns}
+        rowKey="id"
         pagination={{
           current: page,
           pageSize,
@@ -132,9 +146,13 @@ export const RolesPage: React.FC = () => {
         renderMobileCard={(record) => (
           <MobileTouchCard
             code={record.name}
-            statusNode={<StatusPill tone="inProgress">Role</StatusPill>}
-            title={record.displayName || record.name}
-            subTitle={record.description || 'Vai trò hệ thống'}
+            statusNode={
+              <StatusPill tone="inProgress">
+                {record.displayName}
+              </StatusPill>
+            }
+            title={record.displayName}
+            subTitle={record.description}
             actionNode={
               <div className="flex items-center gap-2">
                 <Button
@@ -150,10 +168,7 @@ export const RolesPage: React.FC = () => {
                 </Button>
                 <Popconfirm
                   title="Delete this role?"
-                  onConfirm={async () => {
-                    await deleteRole(record.id);
-                    message.success('Role deleted');
-                  }}
+                  onConfirm={() => handleDeleteRole(record.id)}
                   okText="Delete"
                   okButtonProps={{ danger: true }}
                 >
