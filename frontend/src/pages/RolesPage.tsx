@@ -8,6 +8,7 @@ import RoleFormModal from '@/components/Roles/RoleFormModal';
 import { L } from '@/lib/abpUtility';
 import type { RoleDto } from '@/services/abpServices';
 import { useRoleStore } from '@/stores/useRoleStore';
+import { useDebounce } from '@/hooks/useDebounce';
 
 export const RolesPage: React.FC = () => {
   const { roles, loading, fetchRoles, deleteRole } = useRoleStore();
@@ -15,6 +16,7 @@ export const RolesPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [keyword, setKeyword] = useState('');
+  const debouncedKeyword = useDebounce(keyword, 400);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
 
@@ -22,9 +24,9 @@ export const RolesPage: React.FC = () => {
     fetchRoles({
       skipCount: (page - 1) * pageSize,
       maxResultCount: pageSize,
-      keyword: keyword || undefined,
+      keyword: debouncedKeyword || undefined,
     });
-  }, [fetchRoles, keyword, page, pageSize]);
+  }, [fetchRoles, debouncedKeyword, page, pageSize]);
 
   useEffect(() => {
     loadData();

@@ -21,12 +21,14 @@ import {
   type DocumentDetailDto,
   type DocumentDto,
 } from '@/services/documentService';
+import { useDebounce } from '@/hooks/useDebounce';
 
 export const DocumentsPage: React.FC = () => {
   const [items, setItems] = useState<DocumentDto[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [keyword, setKeyword] = useState('');
+  const debouncedKeyword = useDebounce(keyword, 400);
   const [statusFilter, setStatusFilter] = useState<DocumentStatus | undefined>(undefined);
   const [page, setPage] = useState(1);
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
@@ -41,7 +43,7 @@ export const DocumentsPage: React.FC = () => {
 
   const canCreate = isGranted(PermissionNames.DocumentFlow_Documents_Create);
 
-  const fetchList = useCallback(async (kw = keyword, st = statusFilter, p = page) => {
+  const fetchList = useCallback(async (kw = debouncedKeyword, st = statusFilter, p = page) => {
     setLoading(true);
     try {
       const res = await documentService.getList({
@@ -55,7 +57,7 @@ export const DocumentsPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [keyword, statusFilter, page]);
+  }, [debouncedKeyword, statusFilter, page]);
 
   useEffect(() => {
     fetchList();

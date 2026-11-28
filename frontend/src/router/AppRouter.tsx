@@ -4,6 +4,7 @@ import { Spin } from 'antd';
 import AppLayout from '@/components/Layout/AppLayout';
 import UserLayout from '@/components/Layout/UserLayout';
 import ProtectedRoute from '@/components/Router/ProtectedRoute';
+import ErrorBoundary from '@/components/Common/ErrorBoundary';
 import { PermissionNames } from '@/lib/appconst';
 
 // Code-splitting với React.lazy() cho tất cả các trang
@@ -31,8 +32,9 @@ const PageFallback: React.FC = () => (
 
 export const AppRouter: React.FC = () => {
   return (
-    <Suspense fallback={<PageFallback />}>
-      <Routes>
+    <ErrorBoundary>
+      <Suspense fallback={<PageFallback />}>
+        <Routes>
         <Route element={<UserLayout />}>
           <Route path="/user/login" element={<LoginPage />} />
         </Route>
@@ -140,6 +142,7 @@ export const AppRouter: React.FC = () => {
         </Route>
       </Routes>
     </Suspense>
+  </ErrorBoundary>
   );
 };
 

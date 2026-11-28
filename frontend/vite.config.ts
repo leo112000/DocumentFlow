@@ -14,11 +14,13 @@ export default defineConfig({
     strictPort: false,
   },
   build: {
+    chunkSizeWarningLimit: 1500,
     rollupOptions: {
       output: {
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-antd': ['antd', '@ant-design/icons'],
+          'vendor-antd': ['antd'],
+          'vendor-icons': ['@ant-design/icons'],
         },
       },
     },

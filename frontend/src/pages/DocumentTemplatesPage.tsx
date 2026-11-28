@@ -20,6 +20,7 @@ import {
   type DocumentTemplateDetailDto,
   type DocumentTemplateDto,
 } from '@/services/documentTemplateService';
+import { useDebounce } from '@/hooks/useDebounce';
 
 export const DocumentTemplatesPage: React.FC = () => {
   const navigate = useNavigate();
@@ -27,6 +28,7 @@ export const DocumentTemplatesPage: React.FC = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [keyword, setKeyword] = useState('');
+  const debouncedKeyword = useDebounce(keyword, 400);
   const [isActiveFilter, setIsActiveFilter] = useState<boolean | undefined>(undefined);
   const [page, setPage] = useState(1);
 
@@ -40,7 +42,7 @@ export const DocumentTemplatesPage: React.FC = () => {
 
   const canManage = isGranted(PermissionNames.DocumentFlow_Templates_Manage);
 
-  const fetchList = useCallback(async (kw = keyword, p = page, active = isActiveFilter) => {
+  const fetchList = useCallback(async (kw = debouncedKeyword, p = page, active = isActiveFilter) => {
     setLoading(true);
     try {
       const res = await documentTemplateService.getList({
@@ -54,7 +56,7 @@ export const DocumentTemplatesPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [keyword, page, isActiveFilter]);
+  }, [debouncedKeyword, page, isActiveFilter]);
 
   useEffect(() => {
     fetchList();

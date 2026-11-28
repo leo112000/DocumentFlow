@@ -10,6 +10,7 @@ import { PermissionNames } from '@/lib/appconst';
 import { isGranted, L } from '@/lib/abpUtility';
 import type { UserDto } from '@/services/abpServices';
 import { useUserStore } from '@/stores/useUserStore';
+import { useDebounce } from '@/hooks/useDebounce';
 
 export const UsersPage: React.FC = () => {
   const { users, loading, fetchUsers, deleteUser, toggleUserActive } = useUserStore();
@@ -18,6 +19,7 @@ export const UsersPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [keyword, setKeyword] = useState('');
+  const debouncedKeyword = useDebounce(keyword, 400);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [resetTarget, setResetTarget] = useState<UserDto | null>(null);
@@ -26,9 +28,9 @@ export const UsersPage: React.FC = () => {
     fetchUsers({
       skipCount: (page - 1) * pageSize,
       maxResultCount: pageSize,
-      keyword: keyword || undefined,
+      keyword: debouncedKeyword || undefined,
     });
-  }, [fetchUsers, keyword, page, pageSize]);
+  }, [fetchUsers, debouncedKeyword, page, pageSize]);
 
   useEffect(() => {
     loadData();
