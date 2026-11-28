@@ -123,9 +123,6 @@ export const EditMemberRolesModal: React.FC<EditMemberRolesModalProps> = ({
                 value: r.id,
               }))}
             />
-            <div className="text-xs text-gray-500 italic">
-              * Người dùng có vai trò "Trưởng phòng" sẽ được ưu tiên nhận các hồ sơ phê duyệt gửi đến cấp Trưởng phòng của phòng ban này.
-            </div>
           </div>
         )}
       </div>
