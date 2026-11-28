@@ -3,6 +3,7 @@ import { Card, Tag, Typography } from 'antd';
 import { ArrowDownOutlined } from '@ant-design/icons';
 import { L } from '@/lib/abpUtility';
 import { AssigneeTypeKey, WorkflowNodeType, WorkflowNodeTypeKey } from '@/lib/enum';
+import { formatVietnameseNumber } from '@/lib/formatUtility';
 import type { WorkflowDefinitionModel, WorkflowNode } from '@/services/documentTemplateService';
 
 const { Text } = Typography;
@@ -74,7 +75,15 @@ export const WorkflowFlowPreview: React.FC<WorkflowFlowPreviewProps> = ({ workfl
                   .map((e) =>
                     e.label
                       ? e.label
-                      : `${e.condition?.left?.field} ${e.condition?.op} ${String(e.condition?.right?.const ?? '')}`
+                      : `${e.condition?.left?.field} ${e.condition?.op} ${
+                          typeof e.condition?.right?.const === 'number' ||
+                          (!Number.isNaN(Number(e.condition?.right?.const)) &&
+                            e.condition?.right?.const !== '' &&
+                            e.condition?.right?.const !== null &&
+                            e.condition?.right?.const !== undefined)
+                            ? formatVietnameseNumber(e.condition?.right?.const as any)
+                            : String(e.condition?.right?.const ?? '')
+                        }`
                   );
 
                 return (

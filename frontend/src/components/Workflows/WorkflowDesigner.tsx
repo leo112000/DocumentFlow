@@ -12,6 +12,7 @@ import WorkflowEdgeModal from '@/components/Workflows/WorkflowEdgeModal';
 import WorkflowFlowPreview from '@/components/Workflows/WorkflowFlowPreview';
 import WorkflowNodeModal from '@/components/Workflows/WorkflowNodeModal';
 import { L } from '@/lib/abpUtility';
+import { formatVietnameseNumber } from '@/lib/formatUtility';
 import {
   ApprovalMode,
   AssigneeType,
@@ -352,7 +353,13 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
                         {edge.condition ? (
                           <span>
                             Điều kiện: {edge.condition.left?.field} {edge.condition.op}{' '}
-                            {String(edge.condition.right?.const ?? '')}
+                            {typeof edge.condition.right?.const === 'number' ||
+                            (!Number.isNaN(Number(edge.condition.right?.const)) &&
+                              edge.condition.right?.const !== '' &&
+                              edge.condition.right?.const !== null &&
+                              edge.condition.right?.const !== undefined)
+                              ? formatVietnameseNumber(edge.condition.right.const as any)
+                              : String(edge.condition.right?.const ?? '')}
                           </span>
                         ) : edge.label ? (
                           <span>Nhãn: {edge.label}</span>

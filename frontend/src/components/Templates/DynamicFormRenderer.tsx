@@ -11,6 +11,7 @@ import {
 import dayjs from 'dayjs';
 import { L, Lf } from '@/lib/abpUtility';
 import { FormFieldType } from '@/lib/enum';
+import { formatVietnameseNumber, parseVietnameseNumber } from '@/lib/formatUtility';
 import { attachmentService, type DocumentAttachmentDto } from '@/services/attachmentService';
 import type { FormFieldDefinition, FormSchema, VisibleCondition } from '@/services/documentTemplateService';
 
@@ -161,12 +162,14 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
         );
       case FormFieldType.Number:
         return (
-          <InputNumber
+          <InputNumber<number>
             className="w-full"
             min={field.min}
             max={field.max}
             placeholder={field.placeholder}
             disabled={readOnly}
+            formatter={(val) => formatVietnameseNumber(val)}
+            parser={(val) => parseVietnameseNumber(val)}
           />
         );
       case FormFieldType.Date:
@@ -303,7 +306,12 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
                     className="!mb-0"
                   >
                     {col.type === FormFieldType.Number ? (
-                      <InputNumber className="w-full" disabled={readOnly} />
+                      <InputNumber<number>
+                        className="w-full"
+                        disabled={readOnly}
+                        formatter={(val) => formatVietnameseNumber(val)}
+                        parser={(val) => parseVietnameseNumber(val)}
+                      />
                     ) : col.type === FormFieldType.Date ? (
                       <DatePicker className="w-full" format="DD/MM/YYYY" disabled={readOnly} />
                     ) : (

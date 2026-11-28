@@ -14,6 +14,7 @@ import StatusPill, { documentStatusToTone } from '@/components/Common/StatusPill
 import DocumentDetailModal from '@/components/Documents/DocumentDetailModal';
 import { PermissionNames } from '@/lib/appconst';
 import { isGranted, L } from '@/lib/abpUtility';
+import { formatVietnameseNumber } from '@/lib/formatUtility';
 import { DocumentStatus, DocumentStatusKey } from '@/lib/enum';
 import {
   documentService,
@@ -138,7 +139,7 @@ export const DashboardPage: React.FC = () => {
               <span className="truncate text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{L('MyPendingCount')}</span>
             </div>
             <div className="tabular-nums mt-2 text-xl font-black text-slate-900 sm:mt-3 sm:text-2xl">
-              {stats?.myPendingTaskCount ?? 0}
+              {formatVietnameseNumber(stats?.myPendingTaskCount ?? 0)}
             </div>
             <SparkBars color="#F59E0B" heights={[40, 65, 50, 85, 60, 95, 70, 80, 100, 75]} />
           </Card>
@@ -155,7 +156,7 @@ export const DashboardPage: React.FC = () => {
               <span className="truncate text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{L('InProgressDocuments')}</span>
             </div>
             <div className="tabular-nums mt-2 text-xl font-black text-slate-900 sm:mt-3 sm:text-2xl">
-              {stats?.inProgressCount ?? 0}
+              {formatVietnameseNumber(stats?.inProgressCount ?? 0)}
             </div>
             <SparkBars color="#0284C7" heights={[55, 70, 80, 65, 90, 75, 85, 60, 75, 88]} />
           </Card>
@@ -172,7 +173,7 @@ export const DashboardPage: React.FC = () => {
               <span className="truncate text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{L('ReturnedDocuments')}</span>
             </div>
             <div className="tabular-nums mt-2 text-xl font-black text-slate-900 sm:mt-3 sm:text-2xl">
-              {stats?.returnedCount ?? 0}
+              {formatVietnameseNumber(stats?.returnedCount ?? 0)}
             </div>
             <SparkBars color="#EF4444" heights={[35, 50, 45, 70, 55, 60, 80, 65, 50, 60]} />
           </Card>
@@ -190,10 +191,10 @@ export const DashboardPage: React.FC = () => {
             </div>
             <div className="mt-2 flex flex-wrap items-baseline gap-1.5 sm:mt-3">
               <span className="tabular-nums text-xl font-black text-slate-900 sm:text-2xl">
-                {stats?.approvedCount ?? 0}
+                {formatVietnameseNumber(stats?.approvedCount ?? 0)}
               </span>
               <span className="tabular-nums text-[11px] text-slate-500 sm:text-xs">
-                ({L('RejectedDocuments')}: {stats?.rejectedCount ?? 0})
+                ({L('RejectedDocuments')}: {formatVietnameseNumber(stats?.rejectedCount ?? 0)})
               </span>
             </div>
             <SparkBars color="#10B981" heights={[45, 60, 50, 75, 65, 55, 70, 85, 60, 75]} />

@@ -76,7 +76,19 @@ test.describe('Dynamic Form Templates & Designer', () => {
     await fieldModal.getByRole('button', { name: /Xác nhận/i }).click();
     await expect(fieldModal).toBeHidden();
 
-    // 6. Kiểm tra Live Preview (Lý do khẩn cấp phải đang ẩn, chọn 'Khẩn cấp' sẽ hiện ra)
+    // 6. Thêm trường Số: amount (Kiểm tra định dạng phân tách tiếng Việt)
+    await page.getByRole('button', { name: /Thêm trường/i }).click();
+    fieldModal = page.getByRole('dialog', { name: /Thêm trường dữ liệu mới/i });
+    await fieldModal.locator('#label').fill('Số tiền đề xuất');
+    await fieldModal.locator('#key').fill('amount');
+    await fieldModal.locator('.ant-select').first().click();
+    await page.locator('.ant-select-item-option', { hasText: 'Số (Number)' }).click();
+    await fieldModal.getByRole('button', { name: /Xác nhận/i }).click();
+    await expect(fieldModal).toBeHidden();
+
+    // 7. Kiểm tra Live Preview:
+    // - Lý do khẩn cấp phải đang ẩn, chọn 'Khẩn cấp' sẽ hiện ra
+    // - Nhập số vào ô Số tiền đề xuất phải tự động phân tách hàng nghìn theo tiếng Việt (1500000 -> 1.500.000)
     const previewCard = page.locator('.ant-card', { hasText: 'Xem trước biểu mẫu' });
     await expect(previewCard.getByText('Tiêu đề đề xuất')).toBeVisible();
     await expect(previewCard.getByText('Lý do khẩn cấp')).toBeHidden();
@@ -85,7 +97,11 @@ test.describe('Dynamic Form Templates & Designer', () => {
     await page.locator('.ant-select-item-option', { hasText: 'Khẩn cấp' }).click();
     await expect(previewCard.getByText('Lý do khẩn cấp')).toBeVisible();
 
-    // 7. Lưu bản nháp và Phát hành (Publish)
+    const amountInput = previewCard.locator('.ant-input-number-input').first();
+    await amountInput.fill('1500000');
+    await expect(amountInput).toHaveValue('1.500.000');
+
+    // 8. Lưu bản nháp và Phát hành (Publish)
     await page.getByRole('button', { name: /Lưu bản nháp/i }).click();
     await expect(page.getByText('Đã lưu bản nháp biểu mẫu')).toBeVisible();
 

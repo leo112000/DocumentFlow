@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, Col, Form, Input, InputNumber, Modal, Row, Select, Switch, Tooltip } from 'antd';
 import { DeleteOutlined, PlusOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { L } from '@/lib/abpUtility';
+import { formatVietnameseNumber, parseVietnameseNumber } from '@/lib/formatUtility';
 import {
   ConditionOperator,
   FormFieldType,
@@ -178,7 +179,11 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
           fieldType === FormFieldType.Dropdown) && (
           <Form.Item name="defaultValue" label={L('DefaultValue')}>
             {fieldType === FormFieldType.Number ? (
-              <InputNumber className="w-full" />
+              <InputNumber
+                className="w-full"
+                formatter={formatVietnameseNumber}
+                parser={parseVietnameseNumber}
+              />
             ) : (
               <Input />
             )}
@@ -209,12 +214,20 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item name="min" label={L('MinValue')}>
-                <InputNumber className="w-full" />
+                <InputNumber
+                  className="w-full"
+                  formatter={formatVietnameseNumber}
+                  parser={parseVietnameseNumber}
+                />
               </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item name="max" label={L('MaxValue')}>
-                <InputNumber className="w-full" />
+                <InputNumber
+                  className="w-full"
+                  formatter={formatVietnameseNumber}
+                  parser={parseVietnameseNumber}
+                />
               </Form.Item>
             </Col>
           </Row>
