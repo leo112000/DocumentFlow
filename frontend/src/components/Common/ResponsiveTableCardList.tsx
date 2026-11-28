@@ -117,7 +117,7 @@ export function ResponsiveTableCardList<T extends object>({
           loading={loading}
           columns={columns}
           dataSource={dataSource}
-          scroll={scroll ?? { x: 'max-content' }}
+          scroll={scroll}
           size={size}
           onRow={onRow}
           rowClassName={rowClassName}

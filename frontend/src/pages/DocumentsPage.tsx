@@ -200,7 +200,6 @@ export const DocumentsPage: React.FC = () => {
       key: 'actions',
       align: 'right' as const,
       width: 130,
-      fixed: 'right' as const,
       render: (_: unknown, row: DocumentDto) => {
         const isEditable =
           canCreate && (row.status === DocumentStatus.Draft || row.status === DocumentStatus.Returned);

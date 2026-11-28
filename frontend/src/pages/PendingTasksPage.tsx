@@ -112,7 +112,7 @@ export const PendingTasksPage: React.FC = () => {
       title: L('DocumentTitle'),
       dataIndex: 'documentTitle',
       key: 'documentTitle',
-      minWidth: 200,
+      ellipsis: true,
       render: (val: string) => <span className="font-medium text-slate-800">{val}</span>,
     },
     {
@@ -126,7 +126,8 @@ export const PendingTasksPage: React.FC = () => {
       title: L('StepName'),
       dataIndex: 'stepName',
       key: 'stepName',
-      width: 220,
+      width: 200,
+      ellipsis: true,
       render: (val: string, row: PendingTaskDto) => (
         <Space wrap size={[0, 4]}>
           <StatusPill tone="inProgress">{val}</StatusPill>
@@ -140,7 +141,7 @@ export const PendingTasksPage: React.FC = () => {
       title: L('CreatorOu'),
       dataIndex: 'creatorOuName',
       key: 'creatorOuName',
-      width: 180,
+      width: 160,
       ellipsis: true,
       render: (val: string) => val || <span className="text-slate-400">—</span>,
     },
@@ -148,7 +149,7 @@ export const PendingTasksPage: React.FC = () => {
       title: L('AssignedTime'),
       dataIndex: 'assignedTime',
       key: 'assignedTime',
-      width: 160,
+      width: 155,
       render: (val: string) => (
         <span className="tabular-nums text-xs text-[#475569]">{new Date(val).toLocaleString()}</span>
       ),
@@ -157,10 +158,9 @@ export const PendingTasksPage: React.FC = () => {
       title: L('Actions'),
       key: 'actions',
       align: 'right' as const,
-      width: 295,
-      fixed: 'right' as const,
+      width: 150,
       render: (_: unknown, row: PendingTaskDto) => (
-        <Space size={6}>
+        <Space size={4}>
           <Tooltip title={L('View')}>
             <Button
               size="small"
@@ -168,29 +168,29 @@ export const PendingTasksPage: React.FC = () => {
               onClick={() => handleOpenDetail(row.documentId)}
             />
           </Tooltip>
-          <Button
-            size="small"
-            type="primary"
-            icon={<CheckOutlined />}
-            onClick={() => openActionModal(row, 'approve')}
-          >
-            {L('Approve')}
-          </Button>
-          <Button
-            size="small"
-            icon={<RollbackOutlined />}
-            onClick={() => openActionModal(row, 'return')}
-          >
-            {L('Return')}
-          </Button>
-          <Button
-            size="small"
-            danger
-            icon={<CloseOutlined />}
-            onClick={() => openActionModal(row, 'reject')}
-          >
-            {L('Reject')}
-          </Button>
+          <Tooltip title={L('Approve')}>
+            <Button
+              size="small"
+              type="primary"
+              icon={<CheckOutlined />}
+              onClick={() => openActionModal(row, 'approve')}
+            />
+          </Tooltip>
+          <Tooltip title={L('Return')}>
+            <Button
+              size="small"
+              icon={<RollbackOutlined />}
+              onClick={() => openActionModal(row, 'return')}
+            />
+          </Tooltip>
+          <Tooltip title={L('Reject')}>
+            <Button
+              size="small"
+              danger
+              icon={<CloseOutlined />}
+              onClick={() => openActionModal(row, 'reject')}
+            />
+          </Tooltip>
         </Space>
       ),
     },
@@ -203,7 +203,6 @@ export const PendingTasksPage: React.FC = () => {
         loading={loading}
         dataSource={items}
         columns={columns}
-        scroll={{ x: 1250 }}
         pagination={{
           current: page,
           pageSize: 10,
