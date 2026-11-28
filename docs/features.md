@@ -18,6 +18,7 @@
 | F-06 | Quản lý phòng ban (cây nhiều cấp, CRUD) | P0 | **Xong** | `OrganizationUnitAppService`, `OrganizationUnitsPage.tsx` | `OrganizationUnitAppService_Tests.cs`; E2E org-units |
 | F-07 | Thêm/xoá thành viên khỏi phòng ban | P0 | **Xong** | `AddUsersToUnit`, `RemoveUserFromUnit` | E2E org-units members |
 | F-08 | Thêm/xoá vai trò khỏi phòng ban | P0 | **Xong** | `AddRolesToUnit`, `RemoveRoleFromUnit` | E2E org-units roles |
+| F-08b | Phân chức danh cho thành viên theo từng phòng ban | P0 | **Xong** | `OrganizationUnitUserRole`, giải quyết 1 người nhiều phòng ban với chức danh khác nhau | `OrganizationUnitAppService_Tests.cs` |
 | F-09 | Di chuyển phòng ban (thay đổi cha) | P1 | **Xong** | `MoveAsync` | E2E move-unit |
 | F-10 | Quản lý tenant (SaaS multi-tenant) | P1 | **Xong** | `TenantAppService`, `TenantsPage.tsx` | E2E tenants |
 | F-11 | Ủy quyền xử lý (Delegation) | P1 | **Xong** | `DelegationAppService`, entity `Delegation` | `Delegation_Tests.cs`, `DelegationAppService_Tests.cs` |
