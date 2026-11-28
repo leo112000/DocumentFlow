@@ -10,6 +10,7 @@ interface ResponsiveTableCardListProps<T extends object> {
   size?: TableProps<T>['size'];
   onRow?: TableProps<T>['onRow'];
   rowClassName?: TableProps<T>['rowClassName'];
+  scroll?: TableProps<T>['scroll'];
   pagination?: {
     current: number;
     pageSize: number;
@@ -102,6 +103,7 @@ export function ResponsiveTableCardList<T extends object>({
   size = 'middle',
   onRow,
   rowClassName,
+  scroll,
   pagination,
   renderMobileCard,
   emptyDescription,
@@ -115,7 +117,7 @@ export function ResponsiveTableCardList<T extends object>({
           loading={loading}
           columns={columns}
           dataSource={dataSource}
-          scroll={{ x: 'max-content' }}
+          scroll={scroll ?? { x: 'max-content' }}
           size={size}
           onRow={onRow}
           rowClassName={rowClassName}

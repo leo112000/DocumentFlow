@@ -98,6 +98,7 @@ export const PendingTasksPage: React.FC = () => {
       title: L('DocumentNo'),
       dataIndex: 'documentNo',
       key: 'documentNo',
+      width: 140,
       render: (val: string) =>
         val ? (
           <span className="tabular-nums rounded border border-[#E5E5E0] bg-[#F5F5F4] px-2 py-0.5 text-xs font-semibold text-[#1C1917]">
@@ -111,19 +112,23 @@ export const PendingTasksPage: React.FC = () => {
       title: L('DocumentTitle'),
       dataIndex: 'documentTitle',
       key: 'documentTitle',
-      render: (val: string) => <span className="font-medium">{val}</span>,
+      minWidth: 200,
+      render: (val: string) => <span className="font-medium text-slate-800">{val}</span>,
     },
     {
       title: L('TemplateName'),
       dataIndex: 'templateName',
       key: 'templateName',
+      width: 160,
+      ellipsis: true,
     },
     {
       title: L('StepName'),
       dataIndex: 'stepName',
       key: 'stepName',
+      width: 220,
       render: (val: string, row: PendingTaskDto) => (
-        <Space>
+        <Space wrap size={[0, 4]}>
           <StatusPill tone="inProgress">{val}</StatusPill>
           {row.originalUserName && (
             <StatusPill tone="delegated">{Lf('OnBehalfOf', row.originalUserName)}</StatusPill>
@@ -135,21 +140,27 @@ export const PendingTasksPage: React.FC = () => {
       title: L('CreatorOu'),
       dataIndex: 'creatorOuName',
       key: 'creatorOuName',
+      width: 180,
+      ellipsis: true,
+      render: (val: string) => val || <span className="text-slate-400">—</span>,
     },
     {
       title: L('AssignedTime'),
       dataIndex: 'assignedTime',
       key: 'assignedTime',
+      width: 160,
       render: (val: string) => (
-        <span className="tabular-nums text-[#475569]">{new Date(val).toLocaleString()}</span>
+        <span className="tabular-nums text-xs text-[#475569]">{new Date(val).toLocaleString()}</span>
       ),
     },
     {
       title: L('Actions'),
       key: 'actions',
       align: 'right' as const,
+      width: 295,
+      fixed: 'right' as const,
       render: (_: unknown, row: PendingTaskDto) => (
-        <Space>
+        <Space size={6}>
           <Tooltip title={L('View')}>
             <Button
               size="small"
@@ -192,6 +203,7 @@ export const PendingTasksPage: React.FC = () => {
         loading={loading}
         dataSource={items}
         columns={columns}
+        scroll={{ x: 1250 }}
         pagination={{
           current: page,
           pageSize: 10,
