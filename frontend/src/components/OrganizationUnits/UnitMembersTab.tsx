@@ -172,6 +172,12 @@ export const UnitMembersTab: React.FC<UnitMembersTabProps> = ({ unit, canManageM
           current: page,
           pageSize: 10,
           total: members.totalCount,
+          showSizeChanger: true,
+          showTotal: (total) => (
+            <span className="text-slate-500 font-medium text-xs sm:text-sm">
+              Tổng cộng: <strong className="text-slate-800 tabular-nums">{total.toLocaleString('vi-VN')}</strong> thành viên
+            </span>
+          ),
           onChange: setPage,
         }}
       />

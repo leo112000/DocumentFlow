@@ -126,6 +126,12 @@ export const UnitRolesTab: React.FC<UnitRolesTabProps> = ({ unit, canManageRoles
           current: page,
           pageSize: 10,
           total: ouRoles.totalCount,
+          showSizeChanger: true,
+          showTotal: (total) => (
+            <span className="text-slate-500 font-medium text-xs sm:text-sm">
+              Tổng cộng: <strong className="text-slate-800 tabular-nums">{total.toLocaleString('vi-VN')}</strong> vai trò
+            </span>
+          ),
           onChange: setPage,
         }}
       />

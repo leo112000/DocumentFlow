@@ -16,6 +16,7 @@ interface ResponsiveTableCardListProps<T extends object> {
     pageSize: number;
     total: number;
     showSizeChanger?: boolean;
+    showTotal?: (total: number, range: [number, number]) => React.ReactNode;
     onChange: (page: number, pageSize: number) => void;
   };
   renderMobileCard: (item: T) => React.ReactNode;
@@ -136,7 +137,14 @@ export function ResponsiveTableCardList<T extends object>({
                   current: pagination.current,
                   pageSize: pagination.pageSize,
                   total: pagination.total,
-                  showSizeChanger: true,
+                  showSizeChanger: pagination.showSizeChanger ?? true,
+                  showTotal:
+                    pagination.showTotal ??
+                    ((total) => (
+                      <span className="text-slate-500 font-medium text-xs sm:text-sm">
+                        Tổng cộng: <strong className="text-slate-800 tabular-nums">{total.toLocaleString('vi-VN')}</strong> bản ghi
+                      </span>
+                    )),
                   onChange: pagination.onChange,
                 }
               : false
@@ -166,15 +174,20 @@ export function ResponsiveTableCardList<T extends object>({
               return <React.Fragment key={key}>{renderMobileCard(item)}</React.Fragment>;
             })}
 
-            {pagination && pagination.total > pagination.pageSize && (
-              <div className="flex justify-center pt-2">
-                <Pagination
-                  simple
-                  current={pagination.current}
-                  pageSize={pagination.pageSize}
-                  total={pagination.total}
-                  onChange={(p, ps) => pagination.onChange(p, ps)}
-                />
+            {pagination && (
+              <div className="flex items-center justify-between gap-2 pt-2 px-1 text-xs text-slate-500">
+                <span>
+                  Tổng cộng: <strong className="text-slate-700 tabular-nums">{pagination.total.toLocaleString('vi-VN')}</strong> bản ghi
+                </span>
+                {pagination.total > pagination.pageSize && (
+                  <Pagination
+                    simple
+                    current={pagination.current}
+                    pageSize={pagination.pageSize}
+                    total={pagination.total}
+                    onChange={(p, ps) => pagination.onChange(p, ps)}
+                  />
+                )}
               </div>
             )}
           </>
