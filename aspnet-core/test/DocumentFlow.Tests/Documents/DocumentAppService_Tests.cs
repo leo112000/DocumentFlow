@@ -667,4 +667,31 @@ public class DocumentAppService_Tests : DocumentFlowTestBase
 
         approveResult.Status.ShouldBe(DocumentStatus.Approved);
     }
+
+    [Fact]
+    public async Task Should_Export_Documents_To_Excel_Csv()
+    {
+        var (staffId, _, _, ouId, templateId) = await SetupScenarioAsync();
+
+        AbpSession.UserId = staffId;
+        await _documentAppService.CreateAsync(new CreateDocumentInput
+        {
+            TemplateId = templateId,
+            Title = "Đơn xin nghỉ phép",
+            CreatorOuId = ouId,
+            Data = "{}"
+        });
+
+        var exportResult = await _documentAppService.ExportToExcelAsync(new GetDocumentsInput());
+
+        exportResult.ShouldNotBeNull();
+        exportResult.FileName.ShouldEndWith(".csv");
+        exportResult.ContentType.ShouldBe("text/csv; charset=utf-8");
+        exportResult.Base64Content.ShouldNotBeNullOrWhiteSpace();
+
+        var bytes = Convert.FromBase64String(exportResult.Base64Content);
+        var csvContent = System.Text.Encoding.UTF8.GetString(bytes);
+        csvContent.ShouldContain("Mã hồ sơ");
+        csvContent.ShouldContain("Đơn xin nghỉ phép");
+    }
 }

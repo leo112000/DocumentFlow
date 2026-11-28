@@ -165,7 +165,7 @@ export const documentService = {
     templateId?: string;
     sorting?: string;
   }): Promise<ExportResultDto> {
-    const res = await http.get('/api/services/app/Document/ExportToExcel', { params });
+    const res = await http.post('api/services/app/Document/ExportToExcel', params);
     return res.data.result;
   },
 };

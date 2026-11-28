@@ -147,8 +147,9 @@ export const DocumentsPage: React.FC = () => {
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
       message.success('Xuất dữ liệu Excel thành công');
-    } catch {
-      message.error('Không thể xuất danh sách hồ sơ');
+    } catch (err: any) {
+      console.error('Export error:', err);
+      message.error(err?.response?.data?.error?.message || 'Không thể xuất danh sách hồ sơ');
     } finally {
       setExporting(false);
     }

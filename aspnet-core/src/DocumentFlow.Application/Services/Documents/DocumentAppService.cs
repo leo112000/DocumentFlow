@@ -5,6 +5,7 @@ using Abp.Authorization;
 using DocumentFlow.Authorization;
 using DocumentFlow.Documents.Dto;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace DocumentFlow.Documents;
 
@@ -53,6 +54,7 @@ public class DocumentAppService : DocumentFlowAppServiceBase, IDocumentAppServic
     public Task<DashboardStatsDto> GetDashboardStatsAsync()
         => _queryAppService.GetDashboardStatsAsync();
 
+    [HttpPost]
     public Task<ExportResultDto> ExportToExcelAsync(GetDocumentsInput input)
         => _queryAppService.ExportToExcelAsync(input);
 

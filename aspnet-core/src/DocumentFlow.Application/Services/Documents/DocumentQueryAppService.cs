@@ -282,7 +282,7 @@ public class DocumentQueryAppService : DocumentFlowAppServiceBase, IDocumentQuer
                 TemplateName = x.Template.Name,
                 Status = x.Status,
                 CreatorOuId = x.CreatorOuId,
-                CreatorOuName = x.CreatorOu.DisplayName,
+                CreatorOuName = x.CreatorOu != null ? x.CreatorOu.DisplayName : null,
                 CurrentStepName = x.CurrentStepName,
                 CreationTime = x.CreationTime,
                 SubmittedTime = x.SubmittedTime,
