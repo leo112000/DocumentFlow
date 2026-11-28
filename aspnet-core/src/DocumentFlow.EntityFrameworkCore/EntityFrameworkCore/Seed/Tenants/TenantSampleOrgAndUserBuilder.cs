@@ -126,6 +126,7 @@ public class TenantSampleOrgAndUserBuilder
                     PermissionNames.DocumentFlow_Documents_Create,
                     PermissionNames.DocumentFlow_Documents_ViewAll,
                     PermissionNames.DocumentFlow_Templates,
+                    PermissionNames.DocumentFlow_Templates_Manage,
                     PermissionNames.DocumentFlow_Delegations,
                     PermissionNames.DocumentFlow_Delegations_Manage,
                     PermissionNames.DocumentFlow_Delegations_ManageAll,
