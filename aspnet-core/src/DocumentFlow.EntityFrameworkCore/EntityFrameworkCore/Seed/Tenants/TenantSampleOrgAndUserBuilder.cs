@@ -34,6 +34,7 @@ public class TenantSampleOrgAndUserBuilder
         var orgUnits = CreateOrganizationUnits();
         var roles = CreateRolesAndPermissions();
         CreateUsers(orgUnits, roles);
+        AssignRolesToOrganizationUnits(orgUnits, roles);
     }
 
     private Dictionary<string, OrganizationUnit> CreateOrganizationUnits()
@@ -252,5 +253,41 @@ public class TenantSampleOrgAndUserBuilder
 
             _context.SaveChanges();
         }
+    }
+
+    private void AssignRolesToOrganizationUnits(
+        Dictionary<string, OrganizationUnit> orgUnits,
+        Dictionary<string, Role> roles)
+    {
+        var sampleOuRoles = new (string OuKey, string[] RoleNames)[]
+        {
+            ("BGD", new[] { "Director" }),
+            ("TCKT", new[] { "DepartmentManager", "Accountant" }),
+            ("CNTT", new[] { "DepartmentManager", "Employee" }),
+            ("DEV", new[] { "Employee" }),
+            ("HCNS", new[] { "DepartmentManager", "Employee" }),
+            ("KD", new[] { "DepartmentManager", "Employee" })
+        };
+
+        foreach (var item in sampleOuRoles)
+        {
+            if (!orgUnits.TryGetValue(item.OuKey, out var ou)) continue;
+
+            foreach (var roleName in item.RoleNames)
+            {
+                if (!roles.TryGetValue(roleName, out var role)) continue;
+
+                var exists = _context.OrganizationUnitRoles
+                    .IgnoreQueryFilters()
+                    .Any(our => our.TenantId == _tenantId && our.OrganizationUnitId == ou.Id && our.RoleId == role.Id && !our.IsDeleted);
+
+                if (!exists)
+                {
+                    _context.OrganizationUnitRoles.Add(new OrganizationUnitRole(_tenantId, role.Id, ou.Id));
+                }
+            }
+        }
+
+        _context.SaveChanges();
     }
 }
