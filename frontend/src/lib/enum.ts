@@ -113,6 +113,7 @@ export enum AssigneeType {
   Role = 'role',
   OrganizationUnit = 'organizationUnit',
   CreatorOuRole = 'creatorOuRole',
+  SpecificOuRole = 'specificOuRole',
 }
 
 export const AssigneeTypeKey: Record<AssigneeType, string> = {
@@ -120,6 +121,7 @@ export const AssigneeTypeKey: Record<AssigneeType, string> = {
   [AssigneeType.Role]: 'AssigneeRole',
   [AssigneeType.OrganizationUnit]: 'AssigneeOu',
   [AssigneeType.CreatorOuRole]: 'AssigneeCreatorOuRole',
+  [AssigneeType.SpecificOuRole]: 'AssigneeSpecificOuRole',
 };
 
 export const getAssigneeTypeOptions = () =>

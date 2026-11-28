@@ -19,6 +19,7 @@ public static class AssigneeTypes
     public const string Role = "role";
     public const string OrganizationUnit = "organizationUnit";
     public const string CreatorOuRole = "creatorOuRole";
+    public const string SpecificOuRole = "specificOuRole";
 }
 
 public class WorkflowDefinitionModel

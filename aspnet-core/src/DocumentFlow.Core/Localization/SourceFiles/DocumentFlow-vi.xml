@@ -285,6 +285,7 @@
     <text name="AssigneeRole" value="Theo Vai trò (Role)" />
     <text name="AssigneeOu" value="Theo Phòng ban" />
     <text name="AssigneeCreatorOuRole" value="Vai trò trong phòng ban người tạo (vd: Trưởng phòng)" />
+    <text name="AssigneeSpecificOuRole" value="Vai trò trong phòng ban cụ thể (vd: Trưởng phòng Kế toán)" />
     <text name="NodeStart" value="Bắt đầu (Start)" />
     <text name="NodeApproval" value="Bước phê duyệt" />
     <text name="NodeCondition" value="Rẽ nhánh điều kiện" />

@@ -321,6 +321,7 @@
     <text name="AssigneeRole">By Role</text>
     <text name="AssigneeOu">By Organization Unit</text>
     <text name="AssigneeCreatorOuRole">Role in Creator's OU (e.g. Manager)</text>
+    <text name="AssigneeSpecificOuRole">Role in Specific OU (e.g. Accounting Manager)</text>
     <text name="NodeStart">Start</text>
     <text name="NodeApproval">Approval Step</text>
     <text name="NodeCondition">Condition Gateway</text>

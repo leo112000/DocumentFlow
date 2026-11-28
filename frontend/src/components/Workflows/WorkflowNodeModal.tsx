@@ -134,24 +134,7 @@ export const WorkflowNodeModal: React.FC<WorkflowNodeModalProps> = ({
               </Form.Item>
             )}
 
-            {(assigneeType === AssigneeType.Role || assigneeType === AssigneeType.CreatorOuRole) && (
-              <Form.Item
-                name={['assigneeConfig', 'roleName']}
-                label={L('AssigneeRole')}
-                rules={[{ required: true }]}
-              >
-                <Select
-                  showSearch
-                  optionFilterProp="label"
-                  options={roles.map((r) => ({
-                    label: `${r.displayName} (${r.name})`,
-                    value: r.name,
-                  }))}
-                />
-              </Form.Item>
-            )}
-
-            {assigneeType === AssigneeType.OrganizationUnit && (
+            {(assigneeType === AssigneeType.OrganizationUnit || assigneeType === AssigneeType.SpecificOuRole) && (
               <Form.Item
                 name={['assigneeConfig', 'organizationUnitId']}
                 label={L('AssigneeOu')}
@@ -163,6 +146,25 @@ export const WorkflowNodeModal: React.FC<WorkflowNodeModalProps> = ({
                   options={organizationUnits.map((ou) => ({
                     label: ou.displayName,
                     value: ou.id,
+                  }))}
+                />
+              </Form.Item>
+            )}
+
+            {(assigneeType === AssigneeType.Role ||
+              assigneeType === AssigneeType.CreatorOuRole ||
+              assigneeType === AssigneeType.SpecificOuRole) && (
+              <Form.Item
+                name={['assigneeConfig', 'roleName']}
+                label={L('AssigneeRole')}
+                rules={[{ required: true }]}
+              >
+                <Select
+                  showSearch
+                  optionFilterProp="label"
+                  options={roles.map((r) => ({
+                    label: `${r.displayName} (${r.name})`,
+                    value: r.name,
                   }))}
                 />
               </Form.Item>

@@ -526,4 +526,145 @@ public class DocumentAppService_Tests : DocumentFlowTestBase
         var remainingPending = await _documentAppService.GetMyPendingTasksAsync(new PagedResultRequestDto());
         remainingPending.Items.Any(t => t.TaskId == taskId).ShouldBeFalse();
     }
+
+    [Fact]
+    public async Task Should_Resolve_Assignee_By_SpecificOuRole_Across_Different_Departments()
+    {
+        // 1. Tạo 2 phòng ban khác nhau: OU1 (Kinh doanh) và OU2 (Kế toán)
+        var ouSales = await _ouAppService.CreateOrganizationUnit(new CreateOrganizationUnitInput { DisplayName = "Phòng Kinh Doanh" });
+        var ouAccounting = await _ouAppService.CreateOrganizationUnit(new CreateOrganizationUnitInput { DisplayName = "Phòng Kế Toán" });
+
+        var roleKeToan = await _roleAppService.CreateAsync(new CreateRoleDto
+        {
+            Name = "KeToanTruongRole",
+            DisplayName = "Kế toán trưởng",
+            GrantedPermissions = new List<string> { "DocumentFlow.Documents", "DocumentFlow.Documents.Create" }
+        });
+
+        var roleStaff = await _roleAppService.CreateAsync(new CreateRoleDto
+        {
+            Name = "StaffSalesRole",
+            DisplayName = "Nhân viên Sales",
+            GrantedPermissions = new List<string> { "DocumentFlow.Documents", "DocumentFlow.Documents.Create" }
+        });
+
+        // 2. Tạo nhân viên Sales (OU1) và Trưởng phòng Kế toán (OU2)
+        var salesUser = await _userAppService.CreateAsync(new CreateUserDto
+        {
+            UserName = "sales.user1",
+            Name = "Sales",
+            Surname = "User",
+            EmailAddress = "sales.user1@example.com",
+            IsActive = true,
+            Password = "123qwe",
+            RoleNames = new[] { roleStaff.Name }
+        });
+
+        var accountantUser = await _userAppService.CreateAsync(new CreateUserDto
+        {
+            UserName = "accountant.mgr",
+            Name = "Accountant",
+            Surname = "Manager",
+            EmailAddress = "accountant.mgr@example.com",
+            IsActive = true,
+            Password = "123qwe",
+            RoleNames = new[] { roleKeToan.Name }
+        });
+
+        // Gán thành viên vào phòng
+        await _ouAppService.AddUsersToOrganizationUnit(new UsersToOrganizationUnitInput
+        {
+            OrganizationUnitId = ouSales.Id,
+            UserIds = new[] { salesUser.Id }
+        });
+
+        await _ouAppService.AddRolesToOrganizationUnit(new RolesToOrganizationUnitInput
+        {
+            OrganizationUnitId = ouAccounting.Id,
+            RoleIds = new[] { roleKeToan.Id }
+        });
+
+        await _ouAppService.AddUsersToOrganizationUnit(new UsersToOrganizationUnitInput
+        {
+            OrganizationUnitId = ouAccounting.Id,
+            UserIds = new[] { accountantUser.Id },
+            RoleIds = new[] { roleKeToan.Id }
+        });
+
+        // 3. Tạo mẫu quy trình: Người ở phòng bất kỳ tạo đơn, nhưng bước duyệt chỉ định đến "Kế toán trưởng của Phòng Kế toán" (SpecificOuRole)
+        var tpl = await _templateAppService.CreateAsync(new CreateDocumentTemplateInput
+        {
+            Code = "EXPENSE_CLAIM",
+            Name = "Đề nghị thanh toán"
+        });
+
+        var formJson = """{"fields":[{"key":"title","label":"Tiêu đề","type":"text","required":true}]}""";
+        var wfJson = $$"""
+        {
+          "nodes": [
+            { "id": "start", "type": "start", "label": "Bắt đầu" },
+            {
+              "id": "step_ketoan",
+              "type": "approval",
+              "label": "Kế toán trưởng duyệt",
+              "approvalMode": 0,
+              "assigneeConfig": {
+                "type": "specificOuRole",
+                "organizationUnitId": {{ouAccounting.Id}},
+                "roleName": "KeToanTruongRole"
+              }
+            },
+            { "id": "end", "type": "end", "label": "Hoàn tất" }
+          ],
+          "edges": [
+            { "id": "e1", "source": "start", "target": "step_ketoan" },
+            { "id": "e2", "source": "step_ketoan", "target": "end" }
+          ]
+        }
+        """;
+
+        var draft = tpl.DraftVersionId.Value;
+        await _templateAppService.SaveDraftAsync(new SaveTemplateDraftInput
+        {
+            VersionId = draft,
+            FormSchema = formJson,
+            WorkflowDefinition = wfJson
+        });
+        await _templateAppService.PublishVersionAsync(new PublishTemplateVersionInput
+        {
+            VersionId = draft
+        });
+
+        // 4. Nhân viên Sales (ở OU Kinh doanh) tạo và nộp hồ sơ
+        AbpSession.UserId = salesUser.Id;
+
+        var doc = await _documentAppService.CreateAsync(new CreateDocumentInput
+        {
+            TemplateId = tpl.Id,
+            Title = "Thanh toán công tác phí",
+            CreatorOuId = ouSales.Id,
+            Data = "{\"title\":\"Công tác phí HN\"}"
+        });
+
+        await _documentAppService.SubmitAsync(new SubmitDocumentInput { DocumentId = doc.Id });
+
+        // 5. Kiểm tra: Nhân viên Sales không có task duyệt
+        var salesPending = await _documentAppService.GetMyPendingTasksAsync(new PagedResultRequestDto());
+        salesPending.Items.Any(t => t.DocumentId == doc.Id).ShouldBeFalse();
+
+        // 6. Chuyển sang tài khoản Kế toán trưởng (ở OU Kế toán) -> Nhận được task và duyệt thành công!
+        AbpSession.UserId = accountantUser.Id;
+
+        var accountantPending = await _documentAppService.GetMyPendingTasksAsync(new PagedResultRequestDto());
+        accountantPending.Items.Any(t => t.DocumentId == doc.Id).ShouldBeTrue();
+
+        var task = accountantPending.Items.First(t => t.DocumentId == doc.Id);
+        var approveResult = await _documentAppService.ApproveTaskAsync(new ActOnTaskInput
+        {
+            TaskId = task.TaskId,
+            Comment = "Đã kiểm tra hóa đơn hợp lệ"
+        });
+
+        approveResult.Status.ShouldBe(DocumentStatus.Approved);
+    }
 }

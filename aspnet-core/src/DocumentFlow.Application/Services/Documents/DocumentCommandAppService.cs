@@ -693,6 +693,40 @@ public class DocumentCommandAppService : DocumentFlowAppServiceBase, IDocumentCo
 
                 return new List<long>();
 
+            case AssigneeTypes.SpecificOuRole:
+                if (!config.OrganizationUnitId.HasValue || string.IsNullOrWhiteSpace(config.RoleName))
+                    return new List<long>();
+
+                var roleInOu = await _roleRepository.GetAll().AsNoTracking()
+                    .FirstOrDefaultAsync(r => r.Name == config.RoleName);
+                if (roleInOu == null) return new List<long>();
+
+                var targetOuId = config.OrganizationUnitId.Value;
+
+                // 1. Ưu tiên tìm trong OrganizationUnitUserRoles của đúng phòng ban chỉ định
+                var usersInSpecificOu = await _ouUserRoleRepository.GetAll()
+                    .AsNoTracking()
+                    .Where(x => x.OrganizationUnitId == targetOuId && x.RoleId == roleInOu.Id)
+                    .Select(x => x.UserId)
+                    .Distinct()
+                    .ToListAsync();
+
+                // 2. Fallback: nếu phòng ban chưa gán chức vụ riêng, kiểm tra theo UserOrganizationUnit + UserRole
+                if (usersInSpecificOu.Count == 0)
+                {
+                    usersInSpecificOu = await _userOuRepository.GetAll()
+                        .AsNoTracking()
+                        .Where(uou => uou.OrganizationUnitId == targetOuId)
+                        .Join(_userRoleRepository.GetAll().AsNoTracking().Where(ur => ur.RoleId == roleInOu.Id),
+                            uou => uou.UserId,
+                            ur => ur.UserId,
+                            (uou, ur) => uou.UserId)
+                        .Distinct()
+                        .ToListAsync();
+                }
+
+                return usersInSpecificOu;
+
             default:
                 return new List<long>();
         }
