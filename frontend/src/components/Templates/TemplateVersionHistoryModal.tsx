@@ -29,12 +29,15 @@ export const TemplateVersionHistoryModal: React.FC<TemplateVersionHistoryModalPr
       title: L('Version'),
       dataIndex: 'versionNo',
       key: 'versionNo',
+      width: 90,
+      align: 'center' as const,
       render: (val: number) => <span className="font-semibold">v{val}</span>,
     },
     {
       title: L('Status'),
       dataIndex: 'status',
       key: 'status',
+      width: 140,
       render: (status: TemplateVersionStatus) => {
         const info = TemplateVersionStatusKey[status];
         return <Tag color={info.color}>{L(info.key)}</Tag>;
@@ -50,11 +53,14 @@ export const TemplateVersionHistoryModal: React.FC<TemplateVersionHistoryModalPr
       title: L('PublishedTime'),
       dataIndex: 'publishedTime',
       key: 'publishedTime',
+      width: 180,
       render: (val: string) => (val ? new Date(val).toLocaleString() : '—'),
     },
     {
       title: L('Actions'),
       key: 'actions',
+      width: 180,
+      align: 'center' as const,
       render: (_: unknown, record: TemplateVersionDto) => (
         <Space size="small">
           <Button
@@ -87,7 +93,8 @@ export const TemplateVersionHistoryModal: React.FC<TemplateVersionHistoryModalPr
     <Modal
       open={open}
       title={`${L('VersionHistory')} — ${template?.name || ''}`}
-      width={780}
+      width={1000}
+      style={{ maxWidth: '95vw', top: 30 }}
       onCancel={onCancel}
       footer={
         <Space>
@@ -107,8 +114,8 @@ export const TemplateVersionHistoryModal: React.FC<TemplateVersionHistoryModalPr
     >
       <Table
         rowKey="id"
-        size="small"
-        scroll={{ x: 'max-content' }}
+        size="middle"
+        scroll={{ y: 480 }}
         pagination={false}
         dataSource={template?.versions || []}
         columns={columns}
