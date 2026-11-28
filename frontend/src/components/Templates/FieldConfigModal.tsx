@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
-import { Button, Col, Form, Input, InputNumber, Modal, Row, Select, Switch } from 'antd';
-import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import React, { useEffect, useState } from 'react';
+import { Button, Col, Form, Input, InputNumber, Modal, Row, Select, Switch, Tooltip } from 'antd';
+import { DeleteOutlined, PlusOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { L } from '@/lib/abpUtility';
 import {
   ConditionOperator,
@@ -10,6 +10,30 @@ import {
   getTableColumnTypeOptions,
 } from '@/lib/enum';
 import type { FormFieldDefinition } from '@/services/documentTemplateService';
+
+export const removeVietnameseTones = (str: string): string => {
+  return str
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D');
+};
+
+export const slugifyToCamelCase = (label: string): string => {
+  if (!label) return '';
+  const clean = removeVietnameseTones(label)
+    .replace(/[^a-zA-Z0-9\s_]/g, ' ')
+    .trim();
+  const words = clean.split(/[\s_]+/).filter(Boolean);
+  if (words.length === 0) return '';
+  return words
+    .map((w, idx) => {
+      const lower = w.toLowerCase();
+      if (idx === 0) return lower;
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join('');
+};
 
 interface FieldConfigModalProps {
   open: boolean;
@@ -28,9 +52,11 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
 }) => {
   const [form] = Form.useForm();
   const fieldType = Form.useWatch('type', form);
+  const [isKeyTouched, setIsKeyTouched] = useState(false);
 
   useEffect(() => {
     if (open) {
+      setIsKeyTouched(false);
       if (editingField) {
         form.setFieldsValue(editingField);
       } else {
@@ -52,6 +78,14 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
     onSave(cleaned);
   };
 
+  const handleLabelChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newLabel = e.target.value;
+    if (!editingField && !isKeyTouched) {
+      const generated = slugifyToCamelCase(newLabel);
+      form.setFieldsValue({ key: generated });
+    }
+  };
+
   return (
     <Modal
       open={open}
@@ -67,19 +101,56 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
         <Row gutter={16}>
           <Col span={12}>
             <Form.Item name="label" label={L('FieldLabel')} rules={[{ required: true }]}>
-              <Input />
+              <Input
+                placeholder="vd: Họ và tên, Tổng tiền, Ngày vào làm"
+                onChange={handleLabelChange}
+              />
             </Form.Item>
           </Col>
           <Col span={12}>
             <Form.Item
               name="key"
-              label={L('FieldKey')}
+              label={
+                <span className="flex items-center justify-between w-full">
+                  <span>{L('FieldKey')}</span>
+                  {!editingField && (
+                    <Tooltip title="Tự động sinh mã camelCase từ tên trường">
+                      <Button
+                        type="link"
+                        size="small"
+                        icon={<ThunderboltOutlined />}
+                        className="!p-0 !h-auto text-xs text-sky-600"
+                        onClick={() => {
+                          const label = form.getFieldValue('label');
+                          if (label) {
+                            form.setFieldsValue({ key: slugifyToCamelCase(label) });
+                            setIsKeyTouched(false);
+                          }
+                        }}
+                      >
+                        Tự động sinh
+                      </Button>
+                    </Tooltip>
+                  )}
+                </span>
+              }
               rules={[
                 { required: true },
-                { pattern: /^[a-zA-Z0-9_]+$/ },
+                { pattern: /^[a-zA-Z0-9_]+$/, message: 'Mã trường chỉ gồm chữ cái, số và dấu gạch dưới' },
               ]}
+              extra={!editingField ? 'Tự động tạo camelCase từ Tên trường (có thể tự chỉnh sửa)' : undefined}
             >
-              <Input disabled={!!editingField} />
+              <Input
+                disabled={!!editingField}
+                placeholder="vd: hoVaTen, tongTien..."
+                onChange={(e) => {
+                  if (e.target.value) {
+                    setIsKeyTouched(true);
+                  } else {
+                    setIsKeyTouched(false);
+                  }
+                }}
+              />
             </Form.Item>
           </Col>
         </Row>
@@ -204,7 +275,15 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
                     <Row key={key} gutter={8} align="middle">
                       <Col span={7}>
                         <Form.Item name={[name, 'label']} rules={[{ required: true }]} className="!mb-0">
-                          <Input placeholder={L('OptionLabel')} />
+                          <Input
+                            placeholder={L('OptionLabel')}
+                            onChange={(e) => {
+                              const currentKey = form.getFieldValue(['columns', name, 'key']);
+                              if (!currentKey) {
+                                form.setFieldValue(['columns', name, 'key'], slugifyToCamelCase(e.target.value));
+                              }
+                            }}
+                          />
                         </Form.Item>
                       </Col>
                       <Col span={7}>

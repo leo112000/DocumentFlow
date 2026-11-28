@@ -1,7 +1,17 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Form, Input, Modal, Switch } from 'antd';
 import { L } from '@/lib/abpUtility';
+import { removeVietnameseTones } from './FieldConfigModal';
 import type { DocumentTemplateDto } from '@/services/documentTemplateService';
+
+const slugifyToCode = (name: string): string => {
+  if (!name) return '';
+  const clean = removeVietnameseTones(name)
+    .replace(/[^a-zA-Z0-9\s_]/g, ' ')
+    .trim();
+  const words = clean.split(/[\s_]+/).filter(Boolean);
+  return words.map((w) => w.toUpperCase()).join('_');
+};
 
 interface TemplateFormModalProps {
   open: boolean;
@@ -19,9 +29,11 @@ export const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
   onSubmit,
 }) => {
   const [form] = Form.useForm();
+  const [isCodeTouched, setIsCodeTouched] = useState(false);
 
   useEffect(() => {
     if (open) {
+      setIsCodeTouched(false);
       if (editingTemplate) {
         form.setFieldsValue({
           code: editingTemplate.code,
@@ -36,6 +48,13 @@ export const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
     }
   }, [open, editingTemplate, form]);
 
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    if (!editingTemplate && !isCodeTouched) {
+      form.setFieldsValue({ code: slugifyToCode(val) });
+    }
+  };
+
   return (
     <Modal
       open={open}
@@ -49,24 +68,32 @@ export const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
     >
       <Form form={form} layout="vertical" onFinish={onSubmit} className="mt-4">
         <Form.Item
+          name="name"
+          label={L('TemplateName')}
+          rules={[{ required: true }]}
+        >
+          <Input maxLength={256} onChange={handleNameChange} placeholder="vd: Đề xuất mua sắm, Đơn xin nghỉ phép..." />
+        </Form.Item>
+
+        <Form.Item
           name="code"
           label={L('TemplateCode')}
           rules={[{ required: true }]}
+          extra={!editingTemplate ? 'Tự động tạo mã in hoa từ Tên loại hồ sơ (có thể tự chỉnh sửa)' : undefined}
         >
           <Input
             placeholder="MUASAM, NGHIPHEP..."
             disabled={!!editingTemplate}
             maxLength={50}
             className="uppercase"
+            onChange={(e) => {
+              if (e.target.value) {
+                setIsCodeTouched(true);
+              } else {
+                setIsCodeTouched(false);
+              }
+            }}
           />
-        </Form.Item>
-
-        <Form.Item
-          name="name"
-          label={L('TemplateName')}
-          rules={[{ required: true }]}
-        >
-          <Input maxLength={256} />
         </Form.Item>
 
         <Form.Item name="description" label={L('Description')}>
