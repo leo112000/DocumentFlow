@@ -46,10 +46,13 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
     if (open) {
       Promise.all([
         documentTemplateService.getList({ isActive: true, skipCount: 0, maxResultCount: 100 }),
-        organizationUnitService.getAll(),
+        organizationUnitService.getMyOrganizationUnits(),
       ]).then(([tplRes, ouRes]) => {
         setTemplates(tplRes.items.filter((t) => !!t.currentPublishedVersionId));
         setOus(ouRes);
+        if (!editingDoc && ouRes.length === 1) {
+          metaForm.setFieldValue('creatorOuId', ouRes[0].id);
+        }
       });
 
       if (editingDoc) {

@@ -139,7 +139,6 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
                 { required: true },
                 { pattern: /^[a-zA-Z0-9_]+$/, message: 'Mã trường chỉ gồm chữ cái, số và dấu gạch dưới' },
               ]}
-              extra={!editingField ? 'Tự động tạo camelCase từ Tên trường (có thể tự chỉnh sửa)' : undefined}
             >
               <Input
                 disabled={!!editingField}
@@ -177,18 +176,18 @@ export const FieldConfigModal: React.FC<FieldConfigModalProps> = ({
         {(fieldType === FormFieldType.Text ||
           fieldType === FormFieldType.Number ||
           fieldType === FormFieldType.Dropdown) && (
-          <Form.Item name="defaultValue" label={L('DefaultValue')}>
-            {fieldType === FormFieldType.Number ? (
-              <InputNumber
-                className="w-full"
-                formatter={formatVietnameseNumber}
-                parser={parseVietnameseNumber}
-              />
-            ) : (
-              <Input />
-            )}
-          </Form.Item>
-        )}
+            <Form.Item name="defaultValue" label={L('DefaultValue')}>
+              {fieldType === FormFieldType.Number ? (
+                <InputNumber
+                  className="w-full"
+                  formatter={formatVietnameseNumber}
+                  parser={parseVietnameseNumber}
+                />
+              ) : (
+                <Input />
+              )}
+            </Form.Item>
+          )}
 
         {fieldType === FormFieldType.Text && (
           <Row gutter={16}>

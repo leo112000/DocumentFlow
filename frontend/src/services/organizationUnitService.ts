@@ -45,6 +45,11 @@ export const organizationUnitService = {
     return res.data.result.items;
   },
 
+  async getMyOrganizationUnits(): Promise<OrganizationUnitDto[]> {
+    const res = await http.get('api/services/app/OrganizationUnit/GetMyOrganizationUnits');
+    return res.data.result.items;
+  },
+
   async create(input: { parentId?: number | null; displayName: string }): Promise<OrganizationUnitDto> {
     const res = await http.post('api/services/app/OrganizationUnit/CreateOrganizationUnit', input);
     return res.data.result;

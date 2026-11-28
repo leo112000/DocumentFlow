@@ -9,6 +9,8 @@ public interface IOrganizationUnitAppService : IApplicationService
 {
     Task<ListResultDto<OrganizationUnitDto>> GetOrganizationUnits();
 
+    Task<ListResultDto<OrganizationUnitDto>> GetMyOrganizationUnits();
+
     Task<PagedResultDto<OrganizationUnitUserListDto>> GetOrganizationUnitUsers(GetOrganizationUnitUsersInput input);
 
     Task<PagedResultDto<OrganizationUnitRoleListDto>> GetOrganizationUnitRoles(GetOrganizationUnitRolesInput input);

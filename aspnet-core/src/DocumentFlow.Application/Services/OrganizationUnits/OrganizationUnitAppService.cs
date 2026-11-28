@@ -8,6 +8,7 @@ using Abp.Domain.Repositories;
 using Abp.Extensions;
 using Abp.Linq.Extensions;
 using Abp.Organizations;
+using Abp.Runtime.Session;
 using Abp.UI;
 using DocumentFlow.Authorization;
 using DocumentFlow.Authorization.Roles;
@@ -18,7 +19,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DocumentFlow.OrganizationUnits;
 
-[AbpAuthorize(PermissionNames.Pages_OrganizationUnits)]
+[AbpAuthorize]
 public class OrganizationUnitAppService : DocumentFlowAppServiceBase, IOrganizationUnitAppService
 {
     private readonly OrganizationUnitManager _organizationUnitManager;
@@ -44,6 +45,7 @@ public class OrganizationUnitAppService : DocumentFlowAppServiceBase, IOrganizat
         _roleRepository = roleRepository;
     }
 
+    [AbpAuthorize(PermissionNames.Pages_OrganizationUnits)]
     public async Task<ListResultDto<OrganizationUnitDto>> GetOrganizationUnits()
     {
         var organizationUnits = await _organizationUnitRepository.GetAll()
@@ -71,6 +73,34 @@ public class OrganizationUnitAppService : DocumentFlowAppServiceBase, IOrganizat
             return dto;
         }).ToList();
 
+        return new ListResultDto<OrganizationUnitDto>(dtos);
+    }
+
+    [AbpAuthorize]
+    public async Task<ListResultDto<OrganizationUnitDto>> GetMyOrganizationUnits()
+    {
+        var currentUserId = AbpSession.GetUserId();
+        var myOuIds = await _userOrganizationUnitRepository.GetAll()
+            .AsNoTracking()
+            .Where(uou => uou.UserId == currentUserId)
+            .Select(uou => uou.OrganizationUnitId)
+            .ToListAsync();
+
+        var query = _organizationUnitRepository.GetAll().AsNoTracking();
+
+        var canManage = await PermissionChecker.IsGrantedAsync(PermissionNames.Pages_OrganizationUnits);
+        if (myOuIds.Count == 0 && canManage)
+        {
+            var allOus = await query.OrderBy(ou => ou.Code).ToListAsync();
+            return new ListResultDto<OrganizationUnitDto>(ObjectMapper.Map<List<OrganizationUnitDto>>(allOus));
+        }
+
+        var organizationUnits = await query
+            .Where(ou => myOuIds.Contains(ou.Id))
+            .OrderBy(ou => ou.Code)
+            .ToListAsync();
+
+        var dtos = ObjectMapper.Map<List<OrganizationUnitDto>>(organizationUnits);
         return new ListResultDto<OrganizationUnitDto>(dtos);
     }
 

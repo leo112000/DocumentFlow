@@ -21,7 +21,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DocumentFlow.Templates;
 
-[AbpAuthorize(PermissionNames.DocumentFlow_Templates)]
+[AbpAuthorize]
 public class DocumentTemplateAppService : DocumentFlowAppServiceBase, IDocumentTemplateAppService
 {
     private static readonly IReadOnlyDictionary<string, string> AllowedSortColumns =
@@ -50,6 +50,7 @@ public class DocumentTemplateAppService : DocumentFlowAppServiceBase, IDocumentT
         _cacheManager = cacheManager;
     }
 
+    [AbpAuthorize(PermissionNames.DocumentFlow_Templates, PermissionNames.DocumentFlow_Documents_Create)]
     public async Task<PagedResultDto<DocumentTemplateDto>> GetListAsync(GetDocumentTemplatesInput input)
     {
         var query = _templateRepository.GetAll()
@@ -94,6 +95,7 @@ public class DocumentTemplateAppService : DocumentFlowAppServiceBase, IDocumentT
         return new PagedResultDto<DocumentTemplateDto>(totalCount, items);
     }
 
+    [AbpAuthorize(PermissionNames.DocumentFlow_Templates)]
     public async Task<DocumentTemplateDetailDto> GetAsync(Guid id)
     {
         var template = await _templateRepository.GetAll()
@@ -139,6 +141,7 @@ public class DocumentTemplateAppService : DocumentFlowAppServiceBase, IDocumentT
         return template;
     }
 
+    [AbpAuthorize(PermissionNames.DocumentFlow_Templates, PermissionNames.DocumentFlow_Documents, PermissionNames.DocumentFlow_Documents_Create)]
     public async Task<TemplateVersionDto> GetVersionAsync(Guid versionId)
     {
         // P2 Performance: Cache các phiên bản biểu mẫu theo VersionId
