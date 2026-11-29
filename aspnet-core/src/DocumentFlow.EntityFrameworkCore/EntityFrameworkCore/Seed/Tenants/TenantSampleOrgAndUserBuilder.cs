@@ -267,35 +267,19 @@ public class TenantSampleOrgAndUserBuilder
         Dictionary<string, OrganizationUnit> orgUnits,
         Dictionary<string, Role> roles)
     {
-        // Chỉ gán vai trò chung Employee cho cả phòng ban.
-        // Tuyệt đối không gán vai trò quản lý (DepartmentManager, Director) cho toàn bộ OU
-        // để tránh việc nhân viên trong phòng tự động thừa hưởng quyền Trưởng phòng.
+        // Mỗi phòng ban được định biên những vai trò mà thành viên CÓ THỂ mang.
+        // Vai trò quản lý (Director, DepartmentManager) chỉ dùng để gán CÁ NHÂN cụ thể,
+        // KHÔNG tự động thừa hưởng cho mọi thành viên trong OU (ABP OrganizationUnitRoles
+        // chỉ là danh sách định biên, không tự gán quyền cho user).
         var sampleOuRoles = new (string OuKey, string[] RoleNames)[]
         {
-            ("BGD", new[] { "Employee" }),
-            ("TCKT", new[] { "Employee" }),
-            ("CNTT", new[] { "Employee" }),
+            ("BGD", new[] { "Employee", "Director" }),
+            ("TCKT", new[] { "Employee", "Accountant", "DepartmentManager" }),
+            ("CNTT", new[] { "Employee", "DepartmentManager" }),
             ("DEV", new[] { "Employee" }),
-            ("HCNS", new[] { "Employee" }),
-            ("KD", new[] { "Employee" })
+            ("HCNS", new[] { "Employee", "DepartmentManager" }),
+            ("KD", new[] { "Employee", "DepartmentManager" })
         };
-
-        // Dọn dẹp vai trò quản lý nếu đã từng bị gán nhầm cho toàn bộ OU
-        var managerRoleNames = new[] { "DepartmentManager", "Director" };
-        var managerRoleIds = roles.Values
-            .Where(r => managerRoleNames.Contains(r.Name))
-            .Select(r => r.Id)
-            .ToList();
-
-        var invalidOuRoles = _context.OrganizationUnitRoles
-            .IgnoreQueryFilters()
-            .Where(our => our.TenantId == _tenantId && managerRoleIds.Contains(our.RoleId))
-            .ToList();
-
-        if (invalidOuRoles.Count > 0)
-        {
-            _context.OrganizationUnitRoles.RemoveRange(invalidOuRoles);
-        }
 
         foreach (var item in sampleOuRoles)
         {
