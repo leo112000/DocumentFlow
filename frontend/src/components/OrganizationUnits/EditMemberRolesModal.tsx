@@ -31,8 +31,8 @@ export const EditMemberRolesModal: React.FC<EditMemberRolesModalProps> = ({
   useEffect(() => {
     if (!open || !member) return;
 
-    // Khởi tạo các vai trò hiện tại của thành viên
-    const currentRoleIds = member.roles ? member.roles.map((r) => r.roleId) : [];
+    // Khởi tạo các vai trò hiện tại của thành viên (ép về number để khớp với options.value)
+    const currentRoleIds = member.roles ? member.roles.map((r) => Number(r.roleId)) : [];
     setSelectedRoleIds(currentRoleIds);
 
     // Tải danh sách vai trò đã định biên cho phòng ban này
@@ -120,7 +120,7 @@ export const EditMemberRolesModal: React.FC<EditMemberRolesModalProps> = ({
               onChange={setSelectedRoleIds}
               options={availableRoles.map((r) => ({
                 label: `${r.displayName} (${r.name})`,
-                value: r.id,
+                value: Number(r.id),
               }))}
             />
           </div>
