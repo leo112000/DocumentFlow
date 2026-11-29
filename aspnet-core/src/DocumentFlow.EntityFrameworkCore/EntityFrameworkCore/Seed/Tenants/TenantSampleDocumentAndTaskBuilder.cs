@@ -130,6 +130,19 @@ public class TenantSampleDocumentAndTaskBuilder
             now);
     }
 
+    private sealed record SeedCompletedStep(
+        string NodeId,
+        string StepName,
+        User Actor,
+        AssigneeAction Action,
+        string Comment,
+        DateTime ActedTime);
+
+    private sealed record SeedPendingStep(
+        string NodeId,
+        string StepName,
+        User[] Assignees);
+
     private void EnsureSampleDocumentsAndTasks(
         User adminUser,
         User giamdoc,
@@ -163,9 +176,16 @@ public class TenantSampleDocumentAndTaskBuilder
             submittedTime: now.AddDays(-5),
             completedTime: now.AddDays(-3),
             templates: templates,
-            assignees: Array.Empty<User>(),
-            taskStepName: null,
-            reviewer: tpHcns);
+            completedSteps: new[]
+            {
+                new SeedCompletedStep(
+                    "step_manager",
+                    "Trưởng phòng duyệt",
+                    tpHcns,
+                    AssigneeAction.Approved,
+                    "Đồng ý duyệt nghỉ phép theo kế hoạch.",
+                    now.AddDays(-3))
+            });
 
         // 2. Hồ sơ 2: Đang xử lý -> Bước 1: Trưởng phòng CNTT duyệt (tp_cntt) + Admin đồng duyệt
         EnsureDocument(
@@ -175,13 +195,15 @@ public class TenantSampleDocumentAndTaskBuilder
             creator: nvCntt1,
             ouId: ouCntt,
             status: DocumentStatus.InProgress,
-            currentStepName: "Trưởng phòng phê duyệt",
+            currentStepName: "Trưởng phòng duyệt",
             data: "{\"purpose\":\"Phục vụ công tác thiết kế giao diện và kiểm thử màn hình độ phân giải cao\",\"neededDate\":\"2026-12-05\",\"items\":[{\"itemName\":\"Dell UltraSharp U2723QE 27 inch 4K\",\"quantity\":2,\"unitPrice\":12500000,\"note\":\"Bảo hành chính hãng 3 năm\"}],\"totalAmount\":25000000}",
             submittedTime: now.AddHours(-18),
             completedTime: null,
             templates: templates,
-            assignees: new[] { tpCntt, adminUser },
-            taskStepName: "Trưởng phòng phê duyệt");
+            pendingStep: new SeedPendingStep(
+                "step_manager",
+                "Trưởng phòng duyệt",
+                new[] { tpCntt, adminUser }));
 
         // 3. Hồ sơ 3: Đang xử lý -> Kế toán trưởng duyệt (ketoantruong) + Admin đồng duyệt
         EnsureDocument(
@@ -191,15 +213,27 @@ public class TenantSampleDocumentAndTaskBuilder
             creator: tpCntt,
             ouId: ouCntt,
             status: DocumentStatus.InProgress,
-            currentStepName: "Kế toán trưởng phê duyệt",
+            currentStepName: "Kế toán duyệt chi",
             data: "{\"beneficiary\":\"Công ty Cổ phần Giải pháp Đám Mây\",\"bankAccount\":\"19034567890123\",\"bankName\":\"Techcombank\",\"amount\":18500000,\"paymentTerm\":\"immediate\",\"reason\":\"Gia hạn cụm máy chủ Cloud Server Production tháng 11/2026\"}",
             submittedTime: now.AddHours(-12),
             completedTime: null,
             templates: templates,
-            assignees: new[] { ketoantruong, adminUser },
-            taskStepName: "Kế toán trưởng phê duyệt");
+            completedSteps: new[]
+            {
+                new SeedCompletedStep(
+                    "step_manager",
+                    "Trưởng phòng xác nhận",
+                    tpCntt,
+                    AssigneeAction.Approved,
+                    "Xác nhận nhu cầu gia hạn hạ tầng Cloud Server Q4/2026.",
+                    now.AddHours(-10))
+            },
+            pendingStep: new SeedPendingStep(
+                "step_accountant",
+                "Kế toán duyệt chi",
+                new[] { ketoantruong, adminUser }));
 
-        // 4. Hồ sơ 4: Đang xử lý -> Ban Giám đốc phê duyệt (giamdoc) + Admin đồng duyệt
+        // 4. Hồ sơ 4: Đang xử lý -> Giám đốc phê duyệt (giamdoc) + Admin đồng duyệt
         EnsureDocument(
             documentNo: "PR-2026-0002",
             templateCode: "PURCHASE_REQ",
@@ -207,13 +241,32 @@ public class TenantSampleDocumentAndTaskBuilder
             creator: tpCntt,
             ouId: ouCntt,
             status: DocumentStatus.InProgress,
-            currentStepName: "Ban Giám đốc phê duyệt",
+            currentStepName: "Giám đốc phê duyệt",
             data: "{\"purpose\":\"Nghiên cứu ứng dụng trí tuệ nhân tạo hỗ trợ phân tích và duyệt tài liệu tự động\",\"neededDate\":\"2026-12-10\",\"items\":[{\"itemName\":\"NVIDIA RTX 4090 Workstation\",\"quantity\":1,\"unitPrice\":85000000,\"note\":\"Máy trạm AI chuyên dụng\"}],\"totalAmount\":85000000}",
             submittedTime: now.AddHours(-8),
             completedTime: null,
             templates: templates,
-            assignees: new[] { giamdoc, adminUser },
-            taskStepName: "Ban Giám đốc phê duyệt");
+            completedSteps: new[]
+            {
+                new SeedCompletedStep(
+                    "step_manager",
+                    "Trưởng phòng duyệt",
+                    tpCntt,
+                    AssigneeAction.Approved,
+                    "Đồng ý đề xuất trang bị máy trạm AI phục vụ R&D.",
+                    now.AddHours(-7)),
+                new SeedCompletedStep(
+                    "step_accountant_high",
+                    "Kế toán thẩm định (> 10tr)",
+                    ketoantruong,
+                    AssigneeAction.Approved,
+                    "Đã thẩm định ngân sách và báo giá hợp lệ, trình Giám đốc phê duyệt.",
+                    now.AddHours(-5))
+            },
+            pendingStep: new SeedPendingStep(
+                "step_director",
+                "Giám đốc phê duyệt",
+                new[] { giamdoc, adminUser }));
 
         // 5. Hồ sơ 5: Đang xử lý -> Trưởng phòng CNTT duyệt nghỉ phép (tp_cntt) + Admin đồng duyệt
         EnsureDocument(
@@ -223,15 +276,17 @@ public class TenantSampleDocumentAndTaskBuilder
             creator: nvCntt1,
             ouId: ouCntt,
             status: DocumentStatus.InProgress,
-            currentStepName: "Trưởng phòng duyệt nghỉ phép",
+            currentStepName: "Trưởng phòng duyệt",
             data: "{\"leaveType\":\"personal\",\"startDate\":\"2026-12-01\",\"endDate\":\"2026-12-03\",\"totalDays\":3,\"reason\":\"Về quê giải quyết công việc gia đình\",\"handoverNote\":\"Đã bàn giao tài liệu cho Hoàng Minh Tú tiếp quản\"}",
             submittedTime: now.AddHours(-4),
             completedTime: null,
             templates: templates,
-            assignees: new[] { tpCntt, adminUser },
-            taskStepName: "Trưởng phòng duyệt nghỉ phép");
+            pendingStep: new SeedPendingStep(
+                "step_manager",
+                "Trưởng phòng duyệt",
+                new[] { tpCntt, adminUser }));
 
-        // 6. Hồ sơ 6: Đang xử lý -> Kế toán viên kiểm tra (ketoan, ketoantruong) + Admin đồng duyệt
+        // 6. Hồ sơ 6: Đang xử lý -> Kế toán duyệt chi (ketoan, ketoantruong) + Admin đồng duyệt
         EnsureDocument(
             documentNo: "PAY-2026-0002",
             templateCode: "PAYMENT_REQ",
@@ -239,13 +294,25 @@ public class TenantSampleDocumentAndTaskBuilder
             creator: tpHcns,
             ouId: ouHcns,
             status: DocumentStatus.InProgress,
-            currentStepName: "Kiểm tra hồ sơ thanh toán",
+            currentStepName: "Kế toán duyệt chi",
             data: "{\"beneficiary\":\"VNPT Telecom Hà Nội\",\"bankAccount\":\"0011002233445\",\"bankName\":\"Vietcombank\",\"amount\":6200000,\"paymentTerm\":\"regular\",\"reason\":\"Thanh toán định kỳ bảo dưỡng hệ thống switch mạng nội bộ tầng 2 và tầng 3\"}",
             submittedTime: now.AddHours(-2),
             completedTime: null,
             templates: templates,
-            assignees: new[] { ketoan, ketoantruong, adminUser },
-            taskStepName: "Kiểm tra hồ sơ thanh toán");
+            completedSteps: new[]
+            {
+                new SeedCompletedStep(
+                    "step_manager",
+                    "Trưởng phòng xác nhận",
+                    tpHcns,
+                    AssigneeAction.Approved,
+                    "Xác nhận đã nghiệm thu bảo trì mạng văn phòng.",
+                    now.AddHours(-1))
+            },
+            pendingStep: new SeedPendingStep(
+                "step_accountant",
+                "Kế toán duyệt chi",
+                new[] { ketoan, ketoantruong, adminUser }));
 
         // 7. Hồ sơ 7: Bị trả lại (Returned) - Người trả lại là tpHcns
         EnsureDocument(
@@ -260,9 +327,16 @@ public class TenantSampleDocumentAndTaskBuilder
             submittedTime: now.AddDays(-2),
             completedTime: null,
             templates: templates,
-            assignees: Array.Empty<User>(),
-            taskStepName: null,
-            reviewer: tpHcns);
+            completedSteps: new[]
+            {
+                new SeedCompletedStep(
+                    "step_manager",
+                    "Trưởng phòng duyệt",
+                    tpHcns,
+                    AssigneeAction.Returned,
+                    "Cần bổ sung thêm báo giá 3 bên cạnh tranh và giải trình rõ nhu cầu.",
+                    now.AddDays(-1))
+            });
 
         // 8. Hồ sơ 8: Hồ sơ đề xuất của phòng Kinh Doanh -> Trưởng phòng KD (tp_kinhdoanh) + Admin
         EnsureDocument(
@@ -272,13 +346,15 @@ public class TenantSampleDocumentAndTaskBuilder
             creator: nvKd,
             ouId: ouKd,
             status: DocumentStatus.InProgress,
-            currentStepName: "Trưởng phòng phê duyệt",
+            currentStepName: "Trưởng phòng duyệt",
             data: "{\"purpose\":\"In ấn tài liệu tiếp thị cho hội thảo doanh nghiệp đầu năm 2027\",\"neededDate\":\"2026-12-15\",\"items\":[{\"itemName\":\"Cuốn Catalogue giới thiệu hệ thống DocumentFlow (A4 màu)\",\"quantity\":500,\"unitPrice\":17000,\"note\":\"Bìa cán màng mờ\"}],\"totalAmount\":8500000}",
             submittedTime: now.AddHours(-1),
             completedTime: null,
             templates: templates,
-            assignees: new[] { tpKd, adminUser },
-            taskStepName: "Trưởng phòng phê duyệt");
+            pendingStep: new SeedPendingStep(
+                "step_manager",
+                "Trưởng phòng duyệt",
+                new[] { tpKd, adminUser }));
 
         // 9. Hồ sơ 9: Bản nháp (Draft)
         EnsureDocument(
@@ -292,9 +368,7 @@ public class TenantSampleDocumentAndTaskBuilder
             data: "{\"beneficiary\":\"Ban Công đoàn nội bộ\",\"bankAccount\":\"1234567890\",\"bankName\":\"Vietcombank\",\"amount\":45000000,\"reason\":\"Kế hoạch kinh phí tổ chức dã ngoại gắn kết nhân sự cuối năm 2026\"}",
             submittedTime: null,
             completedTime: null,
-            templates: templates,
-            assignees: Array.Empty<User>(),
-            taskStepName: null);
+            templates: templates);
     }
 
     private void EnsureDocument(
@@ -309,9 +383,8 @@ public class TenantSampleDocumentAndTaskBuilder
         DateTime? submittedTime,
         DateTime? completedTime,
         Dictionary<string, DocumentTemplate> templates,
-        User[] assignees,
-        string taskStepName = null,
-        User reviewer = null)
+        SeedCompletedStep[] completedSteps = null,
+        SeedPendingStep pendingStep = null)
     {
         DocumentTemplate template;
         if (!templates.TryGetValue(templateCode, out template) && templates.Count > 0)
@@ -363,11 +436,41 @@ public class TenantSampleDocumentAndTaskBuilder
 
             _context.Documents.Add(doc);
 
+            WorkflowInstance instance = null;
+            if (status != DocumentStatus.Draft)
+            {
+                var instanceId = Guid.NewGuid();
+                instance = new WorkflowInstance(
+                    id: instanceId,
+                    documentId: doc.Id,
+                    templateVersionId: version.Id,
+                    roundNo: 1,
+                    startedTime: submittedTime ?? DateTime.UtcNow,
+                    tenantId: _tenantId);
+
+                if (status == DocumentStatus.Approved)
+                {
+                    instance.Finish(WorkflowInstanceStatus.Completed, completedTime ?? DateTime.UtcNow);
+                }
+                else if (status == DocumentStatus.Returned)
+                {
+                    var returnedTime = completedSteps?.LastOrDefault()?.ActedTime ?? DateTime.UtcNow;
+                    instance.Finish(WorkflowInstanceStatus.Returned, returnedTime);
+                }
+                else if (status == DocumentStatus.Rejected)
+                {
+                    instance.Finish(WorkflowInstanceStatus.Rejected, completedTime ?? DateTime.UtcNow);
+                }
+
+                _context.WorkflowInstances.Add(instance);
+            }
+
             // Ghi lịch sử tạo / gửi
             _context.DocumentHistories.Add(new DocumentHistory(
                 documentId: doc.Id,
                 action: DocumentHistoryAction.Created,
                 actorUserId: creator.Id,
+                instanceId: instance?.Id,
                 comment: "Tạo mới hồ sơ từ biểu mẫu " + template.Name,
                 tenantId: _tenantId));
 
@@ -377,48 +480,100 @@ public class TenantSampleDocumentAndTaskBuilder
                     documentId: doc.Id,
                     action: DocumentHistoryAction.Submitted,
                     actorUserId: creator.Id,
+                    instanceId: instance?.Id,
                     comment: "Gửi hồ sơ vào quy trình phê duyệt",
                     tenantId: _tenantId));
             }
 
-            if (status == DocumentStatus.Approved)
+            // Tạo các bước đã hoàn tất trước đó (nếu có)
+            if (instance != null && completedSteps != null)
+            {
+                foreach (var step in completedSteps)
+                {
+                    var tokenId = Guid.NewGuid();
+                    var token = new ExecutionToken(
+                        id: tokenId,
+                        instanceId: instance.Id,
+                        nodeId: step.NodeId,
+                        creationTime: step.ActedTime.AddMinutes(-30));
+
+                    if (step.Action == AssigneeAction.Approved)
+                    {
+                        token.Complete(step.ActedTime);
+                    }
+                    else
+                    {
+                        token.Cancel();
+                    }
+
+                    _context.ExecutionTokens.Add(token);
+
+                    var taskId = Guid.NewGuid();
+                    var task = new WorkflowTask(
+                        id: taskId,
+                        instanceId: instance.Id,
+                        documentId: doc.Id,
+                        tokenId: token.Id,
+                        nodeId: step.NodeId,
+                        stepName: step.StepName,
+                        approvalMode: ApprovalMode.Any,
+                        creationTime: step.ActedTime.AddMinutes(-30),
+                        dueTime: step.ActedTime.AddDays(3),
+                        tenantId: _tenantId);
+
+                    var taskStatus = step.Action switch
+                    {
+                        AssigneeAction.Approved => WorkflowTaskStatus.Approved,
+                        AssigneeAction.Returned => WorkflowTaskStatus.Returned,
+                        _ => WorkflowTaskStatus.Rejected
+                    };
+                    task.Complete(taskStatus, step.ActedTime);
+                    _context.WorkflowTasks.Add(task);
+
+                    var assignee = new WorkflowTaskAssignee(
+                        taskId: task.Id,
+                        userId: step.Actor.Id);
+                    assignee.RecordAction(step.Action, step.Comment, step.ActedTime);
+                    _context.WorkflowTaskAssignees.Add(assignee);
+
+                    var historyAction = step.Action switch
+                    {
+                        AssigneeAction.Approved => DocumentHistoryAction.Approved,
+                        AssigneeAction.Returned => DocumentHistoryAction.Returned,
+                        _ => DocumentHistoryAction.Rejected
+                    };
+                    _context.DocumentHistories.Add(new DocumentHistory(
+                        documentId: doc.Id,
+                        action: historyAction,
+                        actorUserId: step.Actor.Id,
+                        instanceId: instance.Id,
+                        taskId: task.Id,
+                        nodeId: step.NodeId,
+                        stepName: step.StepName,
+                        comment: step.Comment,
+                        tenantId: _tenantId));
+                }
+            }
+
+            if (instance != null && status == DocumentStatus.Approved)
             {
                 _context.DocumentHistories.Add(new DocumentHistory(
                     documentId: doc.Id,
-                    action: DocumentHistoryAction.Approved,
-                    actorUserId: reviewer?.Id ?? creator.Id,
-                    comment: "Hồ sơ đã được phê duyệt hoàn tất.",
+                    action: DocumentHistoryAction.Completed,
+                    actorUserId: null,
+                    instanceId: instance.Id,
+                    comment: "Hồ sơ đã hoàn tất phê duyệt",
                     tenantId: _tenantId));
             }
 
-            if (status == DocumentStatus.Returned)
+            // Tạo ExecutionToken và Task đang chờ duyệt (khớp NodeId trong WorkflowDefinition)
+            if (instance != null && pendingStep != null && pendingStep.Assignees != null && pendingStep.Assignees.Length > 0)
             {
-                _context.DocumentHistories.Add(new DocumentHistory(
-                    documentId: doc.Id,
-                    action: DocumentHistoryAction.Returned,
-                    actorUserId: reviewer?.Id ?? creator.Id,
-                    comment: "Cần bổ sung thêm báo giá 3 bên cạnh tranh và giải trình rõ nhu cầu.",
-                    tenantId: _tenantId));
-            }
-
-            // Tạo WorkflowInstance, ExecutionToken và Task chờ duyệt nếu có assignees
-            if (assignees != null && assignees.Length > 0)
-            {
-                var instanceId = Guid.NewGuid();
-                var instance = new WorkflowInstance(
-                    id: instanceId,
-                    documentId: doc.Id,
-                    templateVersionId: version.Id,
-                    roundNo: 1,
-                    startedTime: submittedTime ?? DateTime.UtcNow,
-                    tenantId: _tenantId);
-                _context.WorkflowInstances.Add(instance);
-
                 var tokenId = Guid.NewGuid();
                 var token = new ExecutionToken(
                     id: tokenId,
                     instanceId: instance.Id,
-                    nodeId: "step_node_" + Guid.NewGuid().ToString("N")[..8],
+                    nodeId: pendingStep.NodeId,
                     creationTime: submittedTime ?? DateTime.UtcNow);
                 _context.ExecutionTokens.Add(token);
 
@@ -428,16 +583,15 @@ public class TenantSampleDocumentAndTaskBuilder
                     instanceId: instance.Id,
                     documentId: doc.Id,
                     tokenId: token.Id,
-                    nodeId: token.NodeId,
-                    stepName: taskStepName ?? currentStepName ?? "Duyệt hồ sơ",
+                    nodeId: pendingStep.NodeId,
+                    stepName: pendingStep.StepName,
                     approvalMode: ApprovalMode.Any,
                     creationTime: submittedTime ?? DateTime.UtcNow,
                     dueTime: DateTime.UtcNow.AddDays(3),
                     tenantId: _tenantId);
                 _context.WorkflowTasks.Add(task);
 
-                // Gán quyền xử lý cho các assignees được chỉ định
-                foreach (var assigneeUser in assignees.DistinctBy(u => u.Id))
+                foreach (var assigneeUser in pendingStep.Assignees.DistinctBy(u => u.Id))
                 {
                     _context.WorkflowTaskAssignees.Add(new WorkflowTaskAssignee(
                         taskId: task.Id,
@@ -450,7 +604,7 @@ public class TenantSampleDocumentAndTaskBuilder
         else
         {
             // Hồ sơ đã tồn tại: tự động bù đắp các assignees còn thiếu nếu có task đang chờ
-            if (assignees != null && assignees.Length > 0)
+            if (pendingStep?.Assignees != null && pendingStep.Assignees.Length > 0)
             {
                 var pendingTask = _context.WorkflowTasks
                     .IgnoreQueryFilters()
@@ -458,7 +612,7 @@ public class TenantSampleDocumentAndTaskBuilder
 
                 if (pendingTask != null)
                 {
-                    foreach (var assigneeUser in assignees.DistinctBy(u => u.Id))
+                    foreach (var assigneeUser in pendingStep.Assignees.DistinctBy(u => u.Id))
                     {
                         var alreadyAssigned = _context.WorkflowTaskAssignees
                             .IgnoreQueryFilters()

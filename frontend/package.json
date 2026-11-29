@@ -13,6 +13,7 @@
   "dependencies": {
     "@ant-design/icons": "^5.5.1",
     "@microsoft/signalr": "^8.0.7",
+    "@xyflow/react": "^13.0.3",
     "antd": "^5.22.2",
     "axios": "^1.7.9",
     "qs": "^6.13.1",

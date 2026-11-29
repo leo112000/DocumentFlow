@@ -30,6 +30,9 @@ export const tokenAuthService = {
   async logOut(): Promise<void> {
     await http.post('/api/TokenAuth/LogOut');
   },
+  async revokeSessions(userId?: number): Promise<void> {
+    await http.post('/api/TokenAuth/RevokeSessions', userId ? { userId } : {});
+  },
 };
 
 // --- AbpUserConfiguration ---

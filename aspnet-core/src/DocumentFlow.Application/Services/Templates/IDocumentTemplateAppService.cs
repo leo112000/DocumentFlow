@@ -17,4 +17,5 @@ public interface IDocumentTemplateAppService : IApplicationService
     Task<TemplateVersionDto> SaveDraftAsync(SaveTemplateDraftInput input);
     Task<TemplateVersionDto> PublishVersionAsync(PublishTemplateVersionInput input);
     Task<TemplateVersionDto> CreateNewDraftAsync(CreateNewDraftInput input);
+    Task<WorkflowAssigneeLookupsDto> GetWorkflowAssigneeLookupsAsync();
 }

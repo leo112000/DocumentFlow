@@ -1,4 +1,5 @@
 using Abp.Runtime.Security;
+using DocumentFlow.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -47,7 +48,13 @@ namespace DocumentFlow.Web.Host.Startup
 
                     options.Events = new JwtBearerEvents
                     {
-                        OnMessageReceived = QueryStringTokenResolver
+                        OnMessageReceived = QueryStringTokenResolver,
+                        OnTokenValidated = async context =>
+                        {
+                            var validator = context.HttpContext.RequestServices
+                                .GetRequiredService<JwtTokenUserValidator>();
+                            await validator.ValidateAsync(context);
+                        }
                     };
                 });
             }

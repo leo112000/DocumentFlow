@@ -109,3 +109,30 @@ public class CreateNewDraftInput
 
     public static implicit operator CreateNewDraftInput(Guid templateId) => new(templateId);
 }
+
+public class WorkflowUserLookupDto
+{
+    public long Id { get; set; }
+    public string UserName { get; set; }
+    public string FullName { get; set; }
+}
+
+public class WorkflowRoleLookupDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public string DisplayName { get; set; }
+}
+
+public class WorkflowOuLookupDto
+{
+    public long Id { get; set; }
+    public string DisplayName { get; set; }
+}
+
+public class WorkflowAssigneeLookupsDto
+{
+    public List<WorkflowUserLookupDto> Users { get; set; } = new();
+    public List<WorkflowRoleLookupDto> Roles { get; set; } = new();
+    public List<WorkflowOuLookupDto> OrganizationUnits { get; set; } = new();
+}

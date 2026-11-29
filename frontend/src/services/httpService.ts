@@ -89,21 +89,30 @@ http.interceptors.response.use(
       originalRequest._retry = true;
       isRefreshing = true;
 
-      const refreshToken = localStorage.getItem('df_refresh_token');
+      const abp = getAbp();
+      const tenantId = abp?.multiTenancy?.getTenantIdCookie?.();
+      const baseUrl = (AppConsts.remoteServiceBaseUrl || '').replace(/\/+$/, '');
 
       try {
         const { data } = await axios.post(
-          `${AppConsts.remoteServiceBaseUrl}/api/TokenAuth/RefreshToken`,
-          { refreshToken: refreshToken || undefined },
-          { withCredentials: true }
+          `${baseUrl}/api/TokenAuth/RefreshToken`,
+          {},
+          {
+            withCredentials: true,
+            headers: tenantId !== null && tenantId !== undefined ? { 'Abp-TenantId': tenantId } : undefined,
+          }
         );
 
         const res = data?.result;
         if (res?.accessToken) {
-          const abp = getAbp();
           abp.auth.setToken(res.accessToken);
-          if (res.refreshToken) {
-            localStorage.setItem('df_refresh_token', res.refreshToken);
+          if (res.encryptedAccessToken) {
+            abp?.utils?.setCookieValue?.(
+              AppConsts.authorization.encryptedAuthTokenName,
+              res.encryptedAccessToken,
+              undefined,
+              abp.appPath
+            );
           }
 
           processQueue(null, res.accessToken);

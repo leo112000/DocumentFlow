@@ -8,6 +8,7 @@ interface AuthState {
   loading: boolean;
   login: (username: string, password: string, rememberMe: boolean) => Promise<void>;
   logout: () => void;
+  revokeAllSessions: () => Promise<void>;
   changeTenant: (tenancyName?: string) => Promise<{ ok: boolean; message?: string }>;
   isAuthenticated: () => boolean;
 }
@@ -31,9 +32,6 @@ export const useAuthStore = create<AuthState>((set) => ({
       const abp = getAbp();
       const expireDate = rememberMe ? new Date(Date.now() + 1000 * result.expireInSeconds) : undefined;
       abp.auth.setToken(result.accessToken, expireDate);
-      if (result.refreshToken) {
-        localStorage.setItem('df_refresh_token', result.refreshToken);
-      }
       abp.utils.setCookieValue(
         AppConsts.authorization.encryptedAuthTokenName,
         result.encryptedAccessToken,
@@ -52,6 +50,18 @@ export const useAuthStore = create<AuthState>((set) => ({
     const abp = getAbp();
     abp?.auth?.clearToken?.();
     window.location.href = '/user/login';
+  },
+
+  revokeAllSessions: async () => {
+    try {
+      await tokenAuthService.revokeSessions();
+    } finally {
+      localStorage.clear();
+      sessionStorage.clear();
+      const abp = getAbp();
+      abp?.auth?.clearToken?.();
+      window.location.href = '/user/login';
+    }
   },
 
   changeTenant: async (tenancyName) => {

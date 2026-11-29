@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Script xóa dữ liệu cho dự án DocumentFlow.
 .DESCRIPTION

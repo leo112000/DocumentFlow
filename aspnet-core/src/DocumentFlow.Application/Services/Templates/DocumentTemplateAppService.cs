@@ -9,11 +9,14 @@ using Abp.Authorization;
 using Abp.Domain.Repositories;
 using Abp.Extensions;
 using Abp.Linq.Extensions;
+using Abp.Organizations;
 using Abp.Runtime.Caching;
 using Abp.Runtime.Session;
 using Abp.Timing;
 using Abp.UI;
 using DocumentFlow.Authorization;
+using DocumentFlow.Authorization.Roles;
+using DocumentFlow.Authorization.Users;
 using DocumentFlow.Documents;
 using DocumentFlow.Templates.Dto;
 using DocumentFlow.Workflows.Engine;
@@ -36,17 +39,26 @@ public class DocumentTemplateAppService : DocumentFlowAppServiceBase, IDocumentT
     private readonly IRepository<DocumentTemplate, Guid> _templateRepository;
     private readonly IRepository<TemplateVersion, Guid> _versionRepository;
     private readonly IRepository<Document, Guid> _documentRepository;
+    private readonly IRepository<User, long> _userRepository;
+    private readonly IRepository<Role, int> _roleRepository;
+    private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
     private readonly ICacheManager _cacheManager;
 
     public DocumentTemplateAppService(
         IRepository<DocumentTemplate, Guid> templateRepository,
         IRepository<TemplateVersion, Guid> versionRepository,
         IRepository<Document, Guid> documentRepository,
+        IRepository<User, long> userRepository,
+        IRepository<Role, int> roleRepository,
+        IRepository<OrganizationUnit, long> organizationUnitRepository,
         ICacheManager cacheManager)
     {
         _templateRepository = templateRepository;
         _versionRepository = versionRepository;
         _documentRepository = documentRepository;
+        _userRepository = userRepository;
+        _roleRepository = roleRepository;
+        _organizationUnitRepository = organizationUnitRepository;
         _cacheManager = cacheManager;
     }
 
@@ -403,6 +415,55 @@ public class DocumentTemplateAppService : DocumentFlowAppServiceBase, IDocumentT
         await CurrentUnitOfWork.SaveChangesAsync();
 
         return ObjectMapper.Map<TemplateVersionDto>(newDraft);
+    }
+
+    /// <summary>
+    /// Trả về danh sách rút gọn người dùng, vai trò và đơn vị để cấu hình người duyệt trong thiết kế quy trình
+    /// mà không yêu cầu quyền quản trị hệ thống (Pages.Users / Pages.Roles / Pages.OrganizationUnits).
+    /// </summary>
+    [AbpAuthorize(PermissionNames.DocumentFlow_Templates, PermissionNames.DocumentFlow_Documents_Create)]
+    public async Task<WorkflowAssigneeLookupsDto> GetWorkflowAssigneeLookupsAsync()
+    {
+        var users = await _userRepository.GetAll()
+            .AsNoTracking()
+            .Where(u => u.IsActive)
+            .OrderBy(u => u.Name)
+            .ThenBy(u => u.Surname)
+            .Select(u => new WorkflowUserLookupDto
+            {
+                Id = u.Id,
+                UserName = u.UserName,
+                FullName = (u.Surname + " " + u.Name).Trim()
+            })
+            .ToListAsync();
+
+        var roles = await _roleRepository.GetAll()
+            .AsNoTracking()
+            .OrderBy(r => r.DisplayName)
+            .Select(r => new WorkflowRoleLookupDto
+            {
+                Id = r.Id,
+                Name = r.Name,
+                DisplayName = r.DisplayName
+            })
+            .ToListAsync();
+
+        var ous = await _organizationUnitRepository.GetAll()
+            .AsNoTracking()
+            .OrderBy(o => o.Code)
+            .Select(o => new WorkflowOuLookupDto
+            {
+                Id = o.Id,
+                DisplayName = o.DisplayName
+            })
+            .ToListAsync();
+
+        return new WorkflowAssigneeLookupsDto
+        {
+            Users = users,
+            Roles = roles,
+            OrganizationUnits = ous
+        };
     }
 
     private static string ResolveSorting(string sorting)

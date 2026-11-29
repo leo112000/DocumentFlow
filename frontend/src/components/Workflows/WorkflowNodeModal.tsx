@@ -55,6 +55,7 @@ export const WorkflowNodeModal: React.FC<WorkflowNodeModalProps> = ({
       id: values.id.trim(),
       type: values.type,
       label: values.label?.trim(),
+      position: editingNode?.position,
     };
     if (values.type === WorkflowNodeType.Approval) {
       cleaned.approvalMode = values.approvalMode ?? ApprovalMode.Any;

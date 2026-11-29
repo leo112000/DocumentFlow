@@ -4,6 +4,7 @@ import {
   KeyOutlined,
   LogoutOutlined,
   MenuOutlined,
+  SafetyOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { getAbp, L } from '@/lib/abpUtility';
@@ -20,6 +21,7 @@ interface AppHeaderProps {
   onOpenProfile: () => void;
   onOpenChangePassword: () => void;
   onLogout: () => void;
+  onRevokeAllSessions: () => void;
 }
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
@@ -30,6 +32,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onOpenProfile,
   onOpenChangePassword,
   onLogout,
+  onRevokeAllSessions,
 }) => {
   const abp = getAbp();
   const languages: Array<{ name: string; displayName: string }> =
@@ -75,6 +78,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
       icon: <KeyOutlined />,
       label: L('ChangePassword') || L('UpdatePassword') || 'Đổi mật khẩu',
       onClick: onOpenChangePassword,
+    },
+    {
+      key: 'revoke-all-sessions',
+      icon: <SafetyOutlined />,
+      label: 'Đăng xuất mọi thiết bị',
+      onClick: onRevokeAllSessions,
     },
     {
       key: 'logout',

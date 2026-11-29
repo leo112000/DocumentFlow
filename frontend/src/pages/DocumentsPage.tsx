@@ -14,7 +14,7 @@ import StatusPill, { documentStatusToTone } from '@/components/Common/StatusPill
 import DocumentDetailModal from '@/components/Documents/DocumentDetailModal';
 import DocumentFormModal from '@/components/Documents/DocumentFormModal';
 import { PermissionNames } from '@/lib/appconst';
-import { isGranted, L } from '@/lib/abpUtility';
+import { getAbp, isGranted, L } from '@/lib/abpUtility';
 import { DocumentStatus, DocumentStatusKey, getDocumentStatusOptions } from '@/lib/enum';
 import {
   documentService,
@@ -42,6 +42,11 @@ export const DocumentsPage: React.FC = () => {
   const [exporting, setExporting] = useState(false);
 
   const canCreate = isGranted(PermissionNames.DocumentFlow_Documents_Create);
+  const currentUserId = getAbp()?.session?.userId;
+  const canEditDocument = (row: DocumentDto) =>
+    canCreate &&
+    row.creatorUserId === currentUserId &&
+    (row.status === DocumentStatus.Draft || row.status === DocumentStatus.Returned);
 
   const fetchList = useCallback(async (kw = debouncedKeyword, st = statusFilter, p = page) => {
     setLoading(true);
@@ -201,8 +206,7 @@ export const DocumentsPage: React.FC = () => {
       align: 'right' as const,
       width: 130,
       render: (_: unknown, row: DocumentDto) => {
-        const isEditable =
-          canCreate && (row.status === DocumentStatus.Draft || row.status === DocumentStatus.Returned);
+        const isEditable = canEditDocument(row);
         return (
           <Space>
             <Tooltip title={L('View')}>
@@ -327,8 +331,7 @@ export const DocumentsPage: React.FC = () => {
         }}
         renderMobileCard={(row) => {
           const meta = DocumentStatusKey[row.status];
-          const isEditable =
-            canCreate && (row.status === DocumentStatus.Draft || row.status === DocumentStatus.Returned);
+          const isEditable = canEditDocument(row);
           return (
             <MobileTouchCard
               code={row.documentNo || 'DRAFT'}

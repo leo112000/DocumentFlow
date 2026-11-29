@@ -58,6 +58,7 @@ export const AppLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const logout = useAuthStore((s) => s.logout);
+  const revokeAllSessions = useAuthStore((s) => s.revokeAllSessions);
   const { currentLogin, fetchCurrentLoginInformations } = useSessionStore();
 
   useEffect(() => {
@@ -210,6 +211,7 @@ export const AppLayout: React.FC = () => {
           onOpenProfile={() => setProfileOpen(true)}
           onOpenChangePassword={() => setChangePassOpen(true)}
           onLogout={logout}
+          onRevokeAllSessions={revokeAllSessions}
         />
 
         <Content className="min-w-0 px-2.5 py-2.5 pb-20 sm:p-4 md:pb-4">

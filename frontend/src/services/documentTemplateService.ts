@@ -16,6 +16,7 @@ export interface WorkflowNode {
   label?: string;
   approvalMode?: ApprovalMode;
   assigneeConfig?: AssigneeConfig;
+  position?: { x: number; y: number };
 }
 
 export interface ConditionAstNode {
@@ -163,6 +164,15 @@ export const documentTemplateService = {
   async createNewDraft(input: { templateId: string; sourceVersionId?: string } | string): Promise<TemplateVersionDto> {
     const payload = typeof input === 'string' ? { templateId: input } : input;
     const res = await http.post('/api/services/app/DocumentTemplate/CreateNewDraft', payload);
+    return res.data.result;
+  },
+
+  async getWorkflowAssigneeLookups(): Promise<{
+    users: { id: number; userName: string; fullName: string }[];
+    roles: { id: number; name: string; displayName: string }[];
+    organizationUnits: { id: number; displayName: string }[];
+  }> {
+    const res = await http.get('/api/services/app/DocumentTemplate/GetWorkflowAssigneeLookups');
     return res.data.result;
   },
 };

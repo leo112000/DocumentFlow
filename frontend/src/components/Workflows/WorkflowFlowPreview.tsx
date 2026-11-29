@@ -1,18 +1,22 @@
 import React, { useMemo } from 'react';
 import { Card, Tag, Typography } from 'antd';
 import { ArrowDownOutlined } from '@ant-design/icons';
+import { formatConditionText } from '@/components/Workflows/workflowLayout';
 import { L } from '@/lib/abpUtility';
 import { AssigneeTypeKey, WorkflowNodeType, WorkflowNodeTypeKey } from '@/lib/enum';
-import { formatVietnameseNumber } from '@/lib/formatUtility';
 import type { WorkflowDefinitionModel, WorkflowNode } from '@/services/documentTemplateService';
 
 const { Text } = Typography;
 
 interface WorkflowFlowPreviewProps {
   workflow: WorkflowDefinitionModel;
+  bare?: boolean;
 }
 
-export const WorkflowFlowPreview: React.FC<WorkflowFlowPreviewProps> = ({ workflow }) => {
+export const WorkflowFlowPreview: React.FC<WorkflowFlowPreviewProps> = ({
+  workflow,
+  bare = false,
+}) => {
   const layers = useMemo(() => {
     if (workflow.nodes.length === 0) return [];
 
@@ -61,64 +65,60 @@ export const WorkflowFlowPreview: React.FC<WorkflowFlowPreviewProps> = ({ workfl
     return null;
   }
 
+  const content = (
+    <div className="flex flex-col items-center gap-2 py-2">
+      {layers.map((layerNodes, layerIdx) => (
+        <React.Fragment key={layerIdx}>
+          {layerIdx > 0 && <ArrowDownOutlined className="text-base text-slate-400" />}
+          <div className="flex flex-wrap justify-center gap-3">
+            {layerNodes.map((node) => {
+              const meta = WorkflowNodeTypeKey[node.type] || { key: node.type, color: 'default' };
+              const incomingLabels = workflow.edges
+                .filter((e) => e.target === node.id && (e.label || e.condition))
+                .map((e) => e.label || formatConditionText(e));
+
+              return (
+                <div
+                  key={node.id}
+                  className="flex min-w-[200px] max-w-[280px] flex-col items-center rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm"
+                >
+                  {incomingLabels.length > 0 && (
+                    <div className="mb-1 flex flex-wrap justify-center gap-1">
+                      {incomingLabels.map((lbl, idx) => (
+                        <Tag key={idx} color="amber" className="!m-0 text-[11px]">
+                          {lbl}
+                        </Tag>
+                      ))}
+                    </div>
+                  )}
+                  <Tag color={meta.color} className="!m-0 mb-1">
+                    {L(meta.key)}
+                  </Tag>
+                  <div className="text-center text-sm font-semibold text-slate-800">
+                    {node.label || node.id}
+                  </div>
+                  {node.type === WorkflowNodeType.Approval && node.assigneeConfig && (
+                    <Text type="secondary" className="mt-0.5 text-center text-[11px]">
+                      {L(AssigneeTypeKey[node.assigneeConfig.type])}
+                      {node.assigneeConfig.roleName ? `: ${node.assigneeConfig.roleName}` : ''}
+                    </Text>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </React.Fragment>
+      ))}
+    </div>
+  );
+
+  if (bare) {
+    return content;
+  }
+
   return (
     <Card title={L('WorkflowPreviewTitle')} size="small" className="mb-4 bg-slate-50/70">
-      <div className="flex flex-col items-center gap-2 py-2">
-        {layers.map((layerNodes, layerIdx) => (
-          <React.Fragment key={layerIdx}>
-            {layerIdx > 0 && <ArrowDownOutlined className="text-base text-slate-400" />}
-            <div className="flex flex-wrap justify-center gap-3">
-              {layerNodes.map((node) => {
-                const meta = WorkflowNodeTypeKey[node.type] || { key: node.type, color: 'default' };
-                const incomingLabels = workflow.edges
-                  .filter((e) => e.target === node.id && (e.label || e.condition))
-                  .map((e) =>
-                    e.label
-                      ? e.label
-                      : `${e.condition?.left?.field} ${e.condition?.op} ${
-                          typeof e.condition?.right?.const === 'number' ||
-                          (!Number.isNaN(Number(e.condition?.right?.const)) &&
-                            e.condition?.right?.const !== '' &&
-                            e.condition?.right?.const !== null &&
-                            e.condition?.right?.const !== undefined)
-                            ? formatVietnameseNumber(e.condition?.right?.const as any)
-                            : String(e.condition?.right?.const ?? '')
-                        }`
-                  );
-
-                return (
-                  <div
-                    key={node.id}
-                    className="flex min-w-[200px] max-w-[280px] flex-col items-center rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm"
-                  >
-                    {incomingLabels.length > 0 && (
-                      <div className="mb-1 flex flex-wrap justify-center gap-1">
-                        {incomingLabels.map((lbl, idx) => (
-                          <Tag key={idx} color="amber" className="!m-0 text-[11px]">
-                            {lbl}
-                          </Tag>
-                        ))}
-                      </div>
-                    )}
-                    <Tag color={meta.color} className="!m-0 mb-1">
-                      {L(meta.key)}
-                    </Tag>
-                    <div className="text-center text-sm font-semibold text-slate-800">
-                      {node.label || node.id}
-                    </div>
-                    {node.type === WorkflowNodeType.Approval && node.assigneeConfig && (
-                      <Text type="secondary" className="mt-0.5 text-center text-[11px]">
-                        {L(AssigneeTypeKey[node.assigneeConfig.type])}
-                        {node.assigneeConfig.roleName ? `: ${node.assigneeConfig.roleName}` : ''}
-                      </Text>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </React.Fragment>
-        ))}
-      </div>
+      {content}
     </Card>
   );
 };

@@ -99,7 +99,17 @@ namespace DocumentFlow
             tokenAuthConfig.Issuer = _appConfiguration["Authentication:JwtBearer:Issuer"];
             tokenAuthConfig.Audience = _appConfiguration["Authentication:JwtBearer:Audience"];
             tokenAuthConfig.SigningCredentials = new SigningCredentials(tokenAuthConfig.SecurityKey, SecurityAlgorithms.HmacSha256);
-            tokenAuthConfig.Expiration = TimeSpan.FromDays(1);
+            var expirationMinutes = 15.0;
+            if (double.TryParse(
+                _appConfiguration["Authentication:JwtBearer:AccessTokenExpirationMinutes"],
+                System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out var configuredMinutes) && configuredMinutes > 0)
+            {
+                expirationMinutes = configuredMinutes;
+            }
+
+            tokenAuthConfig.Expiration = TimeSpan.FromMinutes(expirationMinutes);
         }
 
         // Anyone who knows the project name can forge tokens signed with the template key,

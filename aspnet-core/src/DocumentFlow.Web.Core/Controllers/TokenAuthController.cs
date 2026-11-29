@@ -68,8 +68,8 @@ namespace DocumentFlow.Controllers
 
             var accessToken = CreateAccessToken(CreateJwtClaims(loginResult.Identity));
 
-            // P2 Security: Tạo và lưu trữ mã băm RefreshToken kèm Rotation (RTR)
-            var (rawRefreshToken, refreshExpiry) = await CreateAndSaveRefreshTokenAsync(
+            // P2 Security: Tạo và lưu trữ mã băm RefreshToken vào DB + HttpOnly Cookie (không trả plain text về JSON)
+            var refreshExpiry = await CreateAndSaveRefreshTokenAsync(
                 loginResult.User,
                 model.RememberClient);
 
@@ -79,13 +79,12 @@ namespace DocumentFlow.Controllers
                 EncryptedAccessToken = GetEncryptedAccessToken(accessToken),
                 ExpireInSeconds = (int)_configuration.Expiration.TotalSeconds,
                 UserId = loginResult.User.Id,
-                RefreshToken = rawRefreshToken,
                 RefreshTokenExpireDate = refreshExpiry
             };
         }
 
         [HttpPost]
-        public async Task<AuthenticateResultModel> RefreshToken([FromBody] RefreshTokenModel model)
+        public async Task<ActionResult<AuthenticateResultModel>> RefreshToken([FromBody] RefreshTokenModel model = null)
         {
             var rawToken = model?.RefreshToken;
             if (string.IsNullOrWhiteSpace(rawToken))
@@ -95,7 +94,7 @@ namespace DocumentFlow.Controllers
 
             if (string.IsNullOrWhiteSpace(rawToken))
             {
-                throw new UserFriendlyException("Refresh token không hợp lệ hoặc không tìm thấy.");
+                return Unauthorized(new { message = "Refresh token không hợp lệ hoặc không tìm thấy." });
             }
 
             var tokenHash = ComputeSha256Hash(rawToken);
@@ -108,27 +107,35 @@ namespace DocumentFlow.Controllers
             if (existingToken == null)
             {
                 // Cảnh báo bảo mật: Nếu token không tìm thấy, có thể token cũ đã bị sử dụng lại (Token Reuse Attack)
-                throw new UserFriendlyException("Phiên làm việc không hợp lệ hoặc đã bị thu hồi. Vui lòng đăng nhập lại.");
+                DeleteRefreshTokenCookie();
+                return Unauthorized(new { message = "Phiên làm việc không hợp lệ hoặc đã bị thu hồi. Vui lòng đăng nhập lại." });
             }
 
             if (existingToken.ExpireDate.HasValue && existingToken.ExpireDate.Value < DateTime.UtcNow)
             {
                 await _userTokenRepository.DeleteAsync(existingToken);
-                throw new UserFriendlyException("Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.");
+                DeleteRefreshTokenCookie();
+                return Unauthorized(new { message = "Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại." });
             }
 
             var user = await _userManager.FindByIdAsync(existingToken.UserId.ToString());
             if (user == null || !user.IsActive)
             {
-                throw new UserFriendlyException("Tài khoản người dùng không tồn tại hoặc đã bị vô hiệu hóa.");
+                await _userTokenRepository.DeleteAsync(existingToken);
+                DeleteRefreshTokenCookie();
+                return Unauthorized(new { message = "Tài khoản người dùng không tồn tại hoặc đã bị vô hiệu hóa." });
             }
 
-            // Refresh Token Rotation (RTR): Hủy bỏ ngay token hiện tại và sinh token mới
-            await _userTokenRepository.DeleteAsync(existingToken);
+            // Bảo toàn chế độ rememberClient ban đầu (7 ngày vs 30 ngày)
+            var rememberClient = existingToken.ExpireDate.HasValue &&
+                                 (existingToken.ExpireDate.Value - DateTime.UtcNow).TotalDays > 7;
 
-            var (newRawRefreshToken, newExpiry) = await CreateAndSaveRefreshTokenAsync(
-                user,
-                rememberClient: true);
+            // Refresh Token Rotation (RTR): Hủy bỏ ngay token hiện tại và flush xuống DB trước khi tạo token mới
+            // (tránh việc EF Core ChangeTracker giữ EntityState.Deleted khiến SetAuthenticationTokenAsync bị xóa nhầm)
+            await _userTokenRepository.DeleteAsync(existingToken);
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            var newExpiry = await CreateAndSaveRefreshTokenAsync(user, rememberClient);
 
             var principal = await _claimsPrincipalFactory.CreateAsync(user);
             var newAccessToken = CreateAccessToken(CreateJwtClaims((ClaimsIdentity)principal.Identity));
@@ -139,7 +146,6 @@ namespace DocumentFlow.Controllers
                 EncryptedAccessToken = GetEncryptedAccessToken(newAccessToken),
                 ExpireInSeconds = (int)_configuration.Expiration.TotalSeconds,
                 UserId = user.Id,
-                RefreshToken = newRawRefreshToken,
                 RefreshTokenExpireDate = newExpiry
             };
         }
@@ -147,7 +153,7 @@ namespace DocumentFlow.Controllers
         [HttpPost]
         public async Task LogOut()
         {
-            Response.Cookies.Delete(RefreshTokenCookieName);
+            DeleteRefreshTokenCookie();
 
             if (AbpSession.UserId.HasValue)
             {
@@ -159,7 +165,46 @@ namespace DocumentFlow.Controllers
             }
         }
 
-        private async Task<(string rawToken, DateTime expiry)> CreateAndSaveRefreshTokenAsync(
+        /// <summary>
+        /// Thu hồi toàn bộ phiên đăng nhập (xóa Refresh Token và đổi SecurityStamp) của chính mình hoặc user chỉ định (Admin).
+        /// </summary>
+        [HttpPost]
+        [AbpAuthorize]
+        public async Task<IActionResult> RevokeSessions([FromBody] RevokeSessionsInput input = null)
+        {
+            if (!AbpSession.UserId.HasValue)
+            {
+                return Unauthorized();
+            }
+
+            var currentUserId = AbpSession.UserId.Value;
+            var targetUserId = input?.UserId ?? currentUserId;
+
+            if (targetUserId != currentUserId)
+            {
+                await PermissionChecker.AuthorizeAsync(PermissionNames.Pages_Users);
+            }
+
+            await _userTokenRepository.DeleteAsync(t =>
+                t.UserId == targetUserId &&
+                t.LoginProvider == RefreshTokenProvider &&
+                t.Name == RefreshTokenName);
+
+            var targetUser = await _userManager.FindByIdAsync(targetUserId.ToString());
+            if (targetUser != null)
+            {
+                await _userManager.UpdateSecurityStampAsync(targetUser);
+            }
+
+            if (targetUserId == currentUserId)
+            {
+                DeleteRefreshTokenCookie();
+            }
+
+            return Ok(new { revokedUserId = targetUserId });
+        }
+
+        private async Task<DateTime> CreateAndSaveRefreshTokenAsync(
             User user,
             bool rememberClient)
         {
@@ -167,21 +212,41 @@ namespace DocumentFlow.Controllers
             var tokenHash = ComputeSha256Hash(rawToken);
             var expiry = rememberClient ? DateTime.UtcNow.AddDays(30) : DateTime.UtcNow.AddDays(7);
 
-            // Lưu hash token thông qua UserManager
+            // Lưu hash token thông qua UserManager và đồng bộ ExpireDate vào bảng AbpUserTokens
             await _userManager.SetAuthenticationTokenAsync(user, RefreshTokenProvider, RefreshTokenName, tokenHash);
+            await CurrentUnitOfWork.SaveChangesAsync();
 
-            // Gắn HttpOnly & Secure cookie vào response
-            var cookieOptions = new CookieOptions
+            var savedToken = await _userTokenRepository.FirstOrDefaultAsync(t =>
+                t.UserId == user.Id &&
+                t.LoginProvider == RefreshTokenProvider &&
+                t.Name == RefreshTokenName);
+
+            if (savedToken != null)
+            {
+                savedToken.ExpireDate = expiry;
+                await _userTokenRepository.UpdateAsync(savedToken);
+            }
+
+            Response.Cookies.Append(RefreshTokenCookieName, rawToken, BuildRefreshCookieOptions(expiry));
+
+            return expiry;
+        }
+
+        private void DeleteRefreshTokenCookie()
+        {
+            Response.Cookies.Delete(RefreshTokenCookieName, BuildRefreshCookieOptions(DateTime.UtcNow.AddDays(-1)));
+        }
+
+        private static CookieOptions BuildRefreshCookieOptions(DateTime expires)
+        {
+            return new CookieOptions
             {
                 HttpOnly = true,
                 Secure = true,
-                SameSite = SameSiteMode.Lax,
-                Expires = expiry,
+                SameSite = SameSiteMode.None,
+                Expires = expires,
                 Path = "/"
             };
-            Response.Cookies.Append(RefreshTokenCookieName, rawToken, cookieOptions);
-
-            return (rawToken, expiry);
         }
 
         private static string ComputeSha256Hash(string rawData)
